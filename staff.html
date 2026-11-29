@@ -204,7 +204,7 @@
       </button>
       <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-23-10</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-29-1</div>
     </div>
   </div>
 
@@ -324,6 +324,7 @@
     <div class="field" id="ihAddEntryWrap">
       <button class="small-btn" id="ihAddEntryBtn" style="width:100%;background:#6C8EBF;color:#fff;font-size:13px;padding:12px 8px;">② ＋ 新增到府紀錄</button>
     </div>
+<div style="padding:0 22px 12px;"><button id="ihAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
     <div class="glabel" style="padding:18px 22px 0;margin:0;">到府紀錄</div>
     <div id="ihEntryList" style="padding:8px 22px 0;"></div>
     <div class="field" id="ihFinishWrap">
@@ -585,6 +586,7 @@
 
     <div class="today-section">
       <h2>今日紀錄</h2>
+      <div style="padding:0 22px 12px;"><button id="dcAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
       <div class="summary-strip" id="dcSummaryStrip"></div>
       <div id="dcLogList"><div class="empty-note">目前還沒有紀錄</div></div>
     </div>
@@ -1037,6 +1039,9 @@
       <button id="confirmLineBoundBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%;font-size:11px;">📋 複製綁定確認訊息(貼給家長 LINE)</button>
     </div>
     <div class="field">
+      <button id="albumBtn" class="small-btn" style="display:none;background:var(--card);color:var(--pine);border:1px solid var(--line);width:100%;font-size:12px;padding:10px 6px;font-weight:700;">📷 相簿</button>
+    </div>
+    <div class="field">
       <button id="staySummaryToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%;font-size:11px;padding:9px 6px;">📋 住宿重點摘要</button>
     </div>
     <div class="field" id="staySummaryPanelWrap" style="display:none;">
@@ -1317,6 +1322,11 @@
           <div><label class="glabel">餵食(g)</label><input type="number" min="0" id="ftFreshGrams"></div>
           <div><label class="glabel">剩餘棄置(g)</label><input type="number" min="0" id="ftFreshLeftover"></div>
         </div>
+      </div>
+
+      <div class="sub-group" data-ftpart="eat">
+        <label class="glabel">餵食次數(次,選填)</label>
+        <input type="number" min="0" id="ftFeedTimes" placeholder="這次一共餵了幾次(可不填)">
       </div>
 
       <div class="sub-group" data-ftpart="eat">
@@ -1740,9 +1750,11 @@
       <div class="summary-strip" id="mhSummaryStrip"></div>
       <div id="mhMoodRow" style="padding:0 22px 4px;font-size:11.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;"></div>
       <div id="mhHighlight" style="padding:0 22px 12px;font-size:11.5px;color:var(--ink-soft);"></div>
+<div style="padding:0 22px 12px;"><button id="mhAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
       <div id="mhTimeline"></div>
       <div class="field">
         <button class="small-btn" id="mhPrintBtn" style="background:var(--ochre);width:100%;">匯出並列印這次紀錄</button>
+        <button class="small-btn" id="mhCardBtn" style="background:var(--pine);color:#fff;width:100%;margin-top:8px;">🖨 列印退房QR小卡(家長掃描看紀錄)</button>
       </div>
     </div>
 
@@ -1831,6 +1843,7 @@
     <textarea id="checkoutCopyModalText" readonly style="width:100%;min-height:220px;font-size:12.5px;line-height:1.6;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#2A2A2C;"></textarea>
     <div style="display:flex;gap:8px;margin-top:14px;">
       <button id="checkoutCopyModalCopyBtn" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--pine);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;">複製文字</button>
+      <button id="checkoutCardPrintBtn" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--ochre);color:#2A2A2C;font-weight:700;font-size:13px;cursor:pointer;">🖨 列印QR小卡</button>
       <button id="checkoutCopyModalCloseBtn" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#2A2A2C;font-weight:700;font-size:13.5px;cursor:pointer;">關閉</button>
     </div>
   </div>
@@ -14460,6 +14473,29 @@ var qrcode = function() {
 
   const LINE_PUSH_FUNCTION_URL = 'https://send-line-message-1090283293954.asia-east1.run.app';
   const STAFF_BASE_URL = 'https://planetofpaws.github.io/-inn-heart-app/staff.html';
+  const PARENT_BASE_URL = 'https://planetofpaws.github.io/-inn-heart-app/';
+  // 退房小卡 QR:家長掃描後登入,直接看到這一筆紀錄。kind: s=住宿(id=roomId::stayId) d=安親 h=到府
+  function parentRecUrl(kind, id){ return PARENT_BASE_URL + '?rec=' + encodeURIComponent(kind + ':' + id); }
+  function printParentRecordCard(kind, id, petName, rangeText){
+    const url = parentRecUrl(kind, id);
+    const label = { s: '住宿', d: '安親', h: '到府保母' }[kind] || '';
+    document.getElementById('printArea').innerHTML = `
+      <div style="max-width:380px;margin:0 auto;text-align:center;font-family:'Noto Sans TC',sans-serif;">
+        <h1 style="font-size:18px;margin-bottom:2px;">(inn)heart 寶貝紀錄小卡</h1>
+        <p style="font-size:12px;color:#888;margin:0 0 6px;">${label}照護紀錄</p>
+        <p style="font-size:20px;font-weight:700;margin:8px 0 2px;">${(petName || '').replace(/</g,'&lt;')}</p>
+        <p style="font-size:12px;color:#555;margin:0;">${(rangeText || '').replace(/</g,'&lt;')}</p>
+        <img src="${generateQrDataUrl(url)}" style="width:240px;height:240px;margin:14px 0;">
+        <p style="font-size:12.5px;color:#333;margin:0 0 8px;">📱 手機掃描 QR Code,即可查看寶貝這次的完整紀錄與照片</p>
+        <p style="font-size:11px;color:#777;text-align:left;border-top:1px solid #ddd;padding-top:10px;margin:0;">
+          ・第一次請輸入寶貝登記的手機號碼(已綁定 LINE 者會自動進入)。<br>
+          ・照片保留至結束後 5 天,文字紀錄永久保存。<br>
+          ・QR Code 只會帶您到登入頁,沒有手機號碼驗證看不到任何資料,仍請避免公開轉傳。
+        </p>
+      </div>`;
+    printWhenImagesReady();
+  }
+  let lastCheckoutCard = null;
 
   function buildVerifyUrl(verifyToken){
     return STAFF_BASE_URL + '?pickupVerify=' + encodeURIComponent(verifyToken);
@@ -15555,7 +15591,9 @@ var qrcode = function() {
       showScreen('screenRooms');
       renderRooms();
 
-      document.getElementById('checkoutCopyModalText').value = buildHomecomingReminder(room.area) + '\n\n' + buildCheckoutCopyText(room, lastCleanTimes, summaryAuto, specialNote);
+      lastCheckoutCard = room.stayId ? { kind: 's', id: currentRoomId + '::' + room.stayId, name: room.name, range: (room.checkinDate || '') + ' ~ ' + new Date().toLocaleDateString('zh-TW') } : null;
+      document.getElementById('checkoutCardPrintBtn').style.display = lastCheckoutCard ? '' : 'none';
+      document.getElementById('checkoutCopyModalText').value = buildHomecomingReminder(room.area) + '\n\n' + buildCheckoutCopyText(room, lastCleanTimes, summaryAuto, specialNote) + (lastCheckoutCard ? '\n\n📱 查看這次住宿完整紀錄:\n' + parentRecUrl('s', lastCheckoutCard.id) : '');
       document.getElementById('checkoutCopyModal').style.display = 'flex';
     } catch (err) {
       alert('退房時發生錯誤:' + err.message + '\n請把這則訊息截圖回報。');
@@ -15565,6 +15603,9 @@ var qrcode = function() {
     }
   });
 
+  document.getElementById('checkoutCardPrintBtn').addEventListener('click', () => {
+    if (lastCheckoutCard) printParentRecordCard(lastCheckoutCard.kind, lastCheckoutCard.id, lastCheckoutCard.name, lastCheckoutCard.range);
+  });
   document.getElementById('checkoutCopyModalCopyBtn').addEventListener('click', async () => {
     const textEl = document.getElementById('checkoutCopyModalText');
     try {
@@ -16296,6 +16337,105 @@ var qrcode = function() {
     if (hasEmergency) showEmergencyAlert(flags);
   }
 
+  // ================= 住宿相簿(共用) =================
+  function albumCollect(entries){
+    const out = [], seen = new Set();
+    (entries || []).slice().sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0)).forEach(e => {
+      const urls = (e.photoUrls && e.photoUrls.length) ? e.photoUrls : (e.photoUrl ? [e.photoUrl] : []);
+      urls.forEach(u => { if (u && !seen.has(u)){ seen.add(u); out.push({ url: u, label: (e.dateStr || '') + ' ' + (e.timeStr || e.time || '') }); } });
+    });
+    return out;
+  }
+  function albumSetButton(btnId, photos, title){
+    const b = document.getElementById(btnId);
+    if (!b) return;
+    if (!photos.length){ b.style.display = 'none'; return; }
+    b.style.display = '';
+    b.textContent = '📷 相簿(' + photos.length + ' 張)';
+    b.onclick = () => albumOpen(photos, title);
+  }
+  function albumOpen(photos, title){
+    let ov = document.getElementById('albumOverlay');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'albumOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#1e1e1e;color:#eee;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit;';
+    const sel = new Set();
+    const render = () => {
+      ov.innerHTML = '<div style="position:sticky;top:0;background:#1e1e1e;padding:12px 14px;display:flex;align-items:center;gap:8px;z-index:2;border-bottom:1px solid #333;">'
+        + '<button id="albClose" style="background:none;border:none;color:#eee;font-size:14px;cursor:pointer;">✕ 關閉</button>'
+        + '<div style="flex:1;text-align:center;font-size:13px;font-weight:700;">' + (title || '相簿') + '(' + photos.length + ')</div>'
+        + '<button id="albAll" style="background:#333;border:none;color:#eee;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;">' + (sel.size === photos.length ? '取消全選' : '全選') + '</button>'
+        + '<button id="albDl" style="background:#4DB6AC;border:none;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;">' + (sel.size ? '下載(' + sel.size + ')' : '下載') + '</button></div>'
+        + '<div id="albMsg" style="padding:6px 14px;font-size:11px;color:#aaa;">點照片放大;要批量下載請先勾選右上角圓圈,再按「下載」。</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;padding:4px 10px 30px;">'
+        + photos.map((p, i) => '<div style="position:relative;aspect-ratio:1/1;background:#333;border-radius:6px;overflow:hidden;">'
+          + '<img data-i="' + i + '" class="albImg" src="' + p.url + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;cursor:pointer;">'
+          + '<div data-s="' + i + '" class="albSel" style="position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:' + (sel.has(i) ? '#4DB6AC' : 'rgba(0,0,0,.35)') + ';color:#fff;font-size:13px;line-height:18px;text-align:center;cursor:pointer;">' + (sel.has(i) ? '✓' : '') + '</div>'
+          + '<div style="position:absolute;left:0;right:0;bottom:0;font-size:9px;padding:8px 5px 3px;background:linear-gradient(transparent,rgba(0,0,0,.6));">' + p.label + '</div></div>').join('')
+        + '</div>';
+      ov.querySelector('#albClose').onclick = () => ov.remove();
+      ov.querySelector('#albAll').onclick = () => { if (sel.size === photos.length) sel.clear(); else photos.forEach((_, i) => sel.add(i)); const y = ov.scrollTop; render(); ov.scrollTop = y; };
+      ov.querySelectorAll('.albSel').forEach(el => el.onclick = () => { const i = +el.dataset.s; sel.has(i) ? sel.delete(i) : sel.add(i); const y = ov.scrollTop; render(); ov.scrollTop = y; });
+      ov.querySelectorAll('.albImg').forEach(el => el.onclick = () => albumLightbox(photos, +el.dataset.i));
+      ov.querySelector('#albDl').onclick = () => albumDownload(photos, sel.size ? [...sel] : photos.map((_, i) => i), ov.querySelector('#albMsg'));
+    };
+    document.body.appendChild(ov);
+    render();
+  }
+  function albumLightbox(photos, start){
+    let i = start;
+    const lb = document.createElement('div');
+    lb.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;flex-direction:column;';
+    const draw = () => {
+      lb.innerHTML = '<img src="' + photos[i].url + '" style="max-width:100%;max-height:82%;object-fit:contain;">'
+        + '<div style="color:#ccc;font-size:12px;margin-top:10px;">' + photos[i].label + '(' + (i+1) + '/' + photos.length + ')</div>'
+        + '<div style="color:#888;font-size:10.5px;margin-top:4px;">手機可長按照片儲存</div>'
+        + '<div style="position:absolute;top:12px;right:16px;color:#fff;font-size:22px;cursor:pointer;" id="lbX">✕</div>'
+        + '<div style="position:absolute;left:8px;top:50%;color:#fff;font-size:30px;padding:10px;cursor:pointer;" id="lbP">‹</div>'
+        + '<div style="position:absolute;right:8px;top:50%;color:#fff;font-size:30px;padding:10px;cursor:pointer;" id="lbN">›</div>';
+      lb.querySelector('#lbX').onclick = () => lb.remove();
+      lb.querySelector('#lbP').onclick = () => { i = (i - 1 + photos.length) % photos.length; draw(); };
+      lb.querySelector('#lbN').onclick = () => { i = (i + 1) % photos.length; draw(); };
+    };
+    document.body.appendChild(lb);
+    draw();
+  }
+  async function albumDownload(photos, idxs, msgEl){
+    const say = t => { if (msgEl) msgEl.textContent = t; };
+    say('準備中…(0/' + idxs.length + ')');
+    const files = [];
+    try {
+      for (let k = 0; k < idxs.length; k++){
+        const r = await fetch(photos[idxs[k]].url);
+        if (!r.ok) throw new Error('http ' + r.status);
+        const b = await r.blob();
+        const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        files.push(new File([b], 'innheart_' + String(idxs[k] + 1).padStart(2, '0') + '.' + ext, { type: b.type || 'image/jpeg' }));
+        say('準備中…(' + (k + 1) + '/' + idxs.length + ')');
+      }
+    } catch (err){
+      say('此瀏覽器無法一次下載。請點開照片後長按儲存(電腦版可在照片上按右鍵「另存圖片」)。');
+      return;
+    }
+    try {
+      if (navigator.canShare && navigator.canShare({ files })){
+        await navigator.share({ files });
+        say('已開啟分享選單,選「儲存影像」即可存到手機相簿。');
+        return;
+      }
+    } catch (err){
+      if (err && err.name === 'AbortError'){ say('已取消'); return; }
+    }
+    files.forEach((f, k) => setTimeout(() => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }, k * 350));
+    say('已開始下載 ' + files.length + ' 張照片(若瀏覽器詢問是否允許多檔下載,請按允許)。');
+  }
+
   async function renderLog(){
     const list = document.getElementById('logList');
     list.innerHTML = '讀取中...';
@@ -16304,6 +16444,7 @@ var qrcode = function() {
       const entriesSnap = await getDocs(query(collection(db, 'rooms', currentRoomId, 'entries'), where('stayId', '==', stayId)));
       const entries = [];
       entriesSnap.forEach(d => { entries.push({ ...d.data(), id: d.id }); });
+      albumSetButton('albumBtn', albumCollect(entries), (allRooms[currentRoomId].petName || allRooms[currentRoomId].name || '') + ' 住宿相簿');
 
       currentEntriesByDate = {};
       entries.forEach(e => {
@@ -16402,12 +16543,13 @@ var qrcode = function() {
     document.getElementById('dayHighlight').innerHTML = formatLastCleanLine(computeLastCleanTimes(Object.values(currentEntriesByDate).flat()));
 
     const totalGrams = dayEntries.reduce((s,e) => s + (e.grams || 0), 0);
+    const totalFeedTimes = dayEntries.reduce((s,e) => s + (e.feedTimes || 0), 0);
     const totalWater = dayEntries.reduce((s,e) => s + (e.waterMl || 0), 0);
     const totalPoop = dayEntries.reduce((s,e) => s + (e.poopGrams || 0), 0);
     const totalPoopCount = dayEntries.reduce((s,e) => s + (e.poopCount || 0), 0);
 
     let summaryHtml = `
-      <div class="summary-item"><div class="num">${totalGrams}g</div><div class="lbl">今日進食量</div></div>
+      <div class="summary-item"><div class="num">${fmtAmount(totalGrams, totalFeedTimes)}</div><div class="lbl">今日進食量</div></div>
       <div class="summary-item"><div class="num">${totalWater}ml</div><div class="lbl">今日飲水量</div></div>
       <div class="summary-item"><div class="num">${fmtAmount(totalPoop, totalPoopCount)}</div><div class="lbl">今日排便量</div></div>
     `;
@@ -16520,7 +16662,7 @@ var qrcode = function() {
     const area = allRooms[currentRoomId] ? allRooms[currentRoomId].area : 'cat';
     let content = '';
     let warn = false;
-    let grams = null, waterMl = null, peeGrams = null, peeCount = null, peeDiaperGrams = null, poopGrams = null, peeTimes = null, poopCount = null;
+    let grams = null, waterMl = null, peeGrams = null, peeCount = null, peeDiaperGrams = null, poopGrams = null, peeTimes = null, poopCount = null, feedTimes = null;
     let pendingSnapshot = {};
     let roomUpdates = {};
     const parts = [];
@@ -16658,6 +16800,7 @@ var qrcode = function() {
         parts.push('鮮食餵了' + served + 'g' + (left ? '，剩餘' + left + 'g已倒掉' : ''));
       }
       if (foods.length) grams = foodTotal;
+      { const ft = numVal('ftFeedTimes'); if (ft !== null){ feedTimes = ft; parts.push('餵食' + ft + '次'); } }
 
       const waterGive = numVal('ftWaterGiveMl');
       const waterDiscard = numVal('ftWaterDiscardMl');
@@ -16848,7 +16991,7 @@ var qrcode = function() {
 
     return {
       content, contentParts, warn,
-      grams, waterMl, peeGrams, peeCount, peeDiaperGrams, poopGrams, peeTimes, poopCount,
+      grams, waterMl, peeGrams, peeCount, peeDiaperGrams, poopGrams, peeTimes, poopCount, feedTimes,
       roomUpdates, pendingSnapshot, noteFieldId, timeFieldId, hiddenNote
     };
   }
@@ -16895,7 +17038,7 @@ var qrcode = function() {
       panelId,
       content: fields.content, contentParts: fields.contentParts, warn: fields.warn,
       grams: fields.grams, waterMl: fields.waterMl, peeGrams: fields.peeGrams, peeCount: fields.peeCount,
-      peeDiaperGrams: fields.peeDiaperGrams, poopGrams: fields.poopGrams, peeTimes: fields.peeTimes, poopCount: fields.poopCount, staffNote: fields.hiddenNote || null,
+      peeDiaperGrams: fields.peeDiaperGrams, poopGrams: fields.poopGrams, peeTimes: fields.peeTimes, poopCount: fields.poopCount, feedTimes: fields.feedTimes, staffNote: fields.hiddenNote || null,
       pendingSnapshot: fields.pendingSnapshot,
       formSnapshot: captureFormSnapshot(panelId),
       photoUrl: photoUrls[0] ? photoUrls[0].url : null,
@@ -16969,7 +17112,7 @@ var qrcode = function() {
       panelId,
       content: fields.content, contentParts: fields.contentParts, warn: fields.warn,
       grams: fields.grams, waterMl: fields.waterMl, peeGrams: fields.peeGrams, peeCount: fields.peeCount,
-      peeDiaperGrams: fields.peeDiaperGrams, poopGrams: fields.poopGrams, peeTimes: fields.peeTimes, poopCount: fields.poopCount, staffNote: fields.hiddenNote || null,
+      peeDiaperGrams: fields.peeDiaperGrams, poopGrams: fields.poopGrams, peeTimes: fields.peeTimes, poopCount: fields.poopCount, feedTimes: fields.feedTimes, staffNote: fields.hiddenNote || null,
       pendingSnapshot: fields.pendingSnapshot,
       formSnapshot: captureFormSnapshot(panelId),
       photoUrl: mergedPhotoUrls[0] || null,
@@ -17221,9 +17364,13 @@ var qrcode = function() {
     document.getElementById('mhDaycareTimeline').innerHTML = `
       <div class="loc">安親照護・${record.checkinDate || ''}</div>
       <h2 style="margin:4px 0 16px;">${record.petName}</h2>
-      <button class="small-btn" id="mhDcPrintBtn" style="background:var(--ochre);width:100%;margin-bottom:14px;">匯出並列印這次紀錄</button>
+      <button class="small-btn" id="mhDcPrintBtn" style="background:var(--ochre);width:100%;margin-bottom:8px;">匯出並列印這次紀錄</button>
+      <button class="small-btn" id="mhDcCardBtn" style="background:var(--pine);color:#fff;width:100%;margin-bottom:8px;">🖨 列印QR小卡(家長掃描看紀錄)</button>
+      <button id="mhDcAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-weight:700;color:var(--pine);cursor:pointer;margin-bottom:14px;">📷 相簿</button>
       ${entriesHtml}
     `;
+    albumSetButton('mhDcAlbumBtn', albumCollect(entries), record.petName + ' 安親相簿');
+    document.getElementById('mhDcCardBtn').onclick = () => printParentRecordCard('d', record.id, record.petName, (record.checkinDate || '') + ' ~ ' + (record.checkedOutAt || ''));
     document.getElementById('mhDcPrintBtn').onclick = () => {
       const meta = record.petName + '・' + (record.area === 'cat' ? '貓貓' : '狗狗') + '・入托時間 ' + (record.checkinDate || '') + ' ' + (record.checkinTime || '');
       const itemsText = record.items ? [...(record.items.list || []), ...(record.items.other ? ['其他:' + record.items.other] : [])].join('、') || '無' : '無';
@@ -17261,10 +17408,14 @@ var qrcode = function() {
       <div class="loc">到府保母照護・${ihEsc(record.checkinDate || '')} ~ ${ihEsc(record.checkedOutAt || '')}</div>
       <h2 style="margin:4px 0 4px;">${ihEsc(record.petName)}</h2>
       <div class="meta" style="margin-bottom:12px;">${ihEsc(record.address || '')}</div>
-      <button class="small-btn" id="mhIhPrintBtn" style="background:var(--ochre);width:100%;margin-bottom:14px;">匯出並列印這次紀錄</button>
+      <button class="small-btn" id="mhIhPrintBtn" style="background:var(--ochre);width:100%;margin-bottom:8px;">匯出並列印這次紀錄</button>
+      <button class="small-btn" id="mhIhCardBtn" style="background:var(--pine);color:#fff;width:100%;margin-bottom:8px;">🖨 列印QR小卡(家長掃描看紀錄)</button>
+      <button id="mhIhAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-weight:700;color:var(--pine);cursor:pointer;margin-bottom:14px;">📷 相簿</button>
       ${visitHtml}
       ${entriesHtml}
     `;
+    albumSetButton('mhIhAlbumBtn', albumCollect(record.entries || []), record.petName + ' 到府相簿');
+    document.getElementById('mhIhCardBtn').onclick = () => printParentRecordCard('h', record.id, record.petName, (record.checkinDate || '') + ' ~ ' + (record.checkedOutAt || ''));
     document.getElementById('mhIhPrintBtn').onclick = () => {
       const asc = (record.entries || []).slice().sort((a,b) => (a.createdAtMs||0) - (b.createdAtMs||0));
       let h = '<h1>到府保母照護紀錄・' + ihEsc(record.petName) + '</h1><div class="meta">' + ihEsc(record.address || '') + '・' + ihEsc(record.checkinDate || '') + ' ~ ' + ihEsc(record.checkedOutAt || '') + '</div>';
@@ -17292,6 +17443,7 @@ var qrcode = function() {
     document.getElementById('mhSummaryStrip').innerHTML = '';
     document.getElementById('mhMoodRow').innerHTML = '';
     document.getElementById('mhHighlight').textContent = '讀取中...';
+    document.getElementById('mhAlbumBtn').style.display = 'none';
     document.getElementById('mhTimeline').innerHTML = '';
 
     // archived「住宿重點摘要」(saved at checkout time) — only present on stays recorded after this feature shipped
@@ -17344,16 +17496,18 @@ var qrcode = function() {
       return;
     }
 
+    albumSetButton('mhAlbumBtn', albumCollect(entries), (h.petName || '') + ' 住宿相簿');
     const mood = computeMoodIcon(entries, h.area);
     document.getElementById('mhMoodRow').innerHTML = mood ? '<span style="font-size:18px;">' + mood.icon + '</span><span>目前精神狀態:' + mood.label + '</span>' : '';
     document.getElementById('mhHighlight').textContent = '';
 
     const totalGrams = entries.reduce((s,e) => s + (e.grams || 0), 0);
+    const totalFeedTimes = entries.reduce((s,e) => s + (e.feedTimes || 0), 0);
     const totalWater = entries.reduce((s,e) => s + (e.waterMl || 0), 0);
     const totalPoop = entries.reduce((s,e) => s + (e.poopGrams || 0), 0);
     const totalPoopCount = entries.reduce((s,e) => s + (e.poopCount || 0), 0);
     let summaryHtml = `
-      <div class="summary-item"><div class="num">${totalGrams}g</div><div class="lbl">進食量</div></div>
+      <div class="summary-item"><div class="num">${fmtAmount(totalGrams, totalFeedTimes)}</div><div class="lbl">進食量</div></div>
       <div class="summary-item"><div class="num">${totalWater}ml</div><div class="lbl">飲水量</div></div>
       <div class="summary-item"><div class="num">${fmtAmount(totalPoop, totalPoopCount)}</div><div class="lbl">排便量</div></div>
     `;
@@ -17381,6 +17535,8 @@ var qrcode = function() {
       </div>`;
     }).join('');
 
+    document.getElementById('mhCardBtn').style.display = (h.roomId && h.stayId) ? '' : 'none';
+    document.getElementById('mhCardBtn').onclick = () => printParentRecordCard('s', h.roomId + '::' + h.stayId, h.petName, (h.checkinDate || '') + ' ~ ' + (h.checkedOutAt || ''));
     document.getElementById('mhPrintBtn').onclick = () => {
       const byDate = {};
       entries.forEach(en => {
@@ -18459,6 +18615,7 @@ var qrcode = function() {
     document.getElementById('ihAddEntryWrap').style.display = done ? 'none' : 'block';
     document.getElementById('ihFinishWrap').style.display = done ? 'none' : 'block';
     const entries = (d.entries || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    albumSetButton('ihAlbumBtn', albumCollect(entries), (d.name || '') + ' 到府相簿');
     const el = document.getElementById('ihEntryList');
     if (!entries.length){ el.innerHTML = '<div class="empty-note">還沒有到府紀錄</div>'; return; }
     el.innerHTML = entries.map(e => '<div class="log-entry"' + (e.warn ? ' style="border-color:var(--danger);"' : '') + '>'
@@ -19201,6 +19358,11 @@ var qrcode = function() {
         </div>
 
         <div class="sub-group">
+          <label class="glabel">餵食次數(次,選填)</label>
+          <input type="number" min="0" id="dcFtFeedTimes" placeholder="這次一共餵了幾次(可不填)">
+        </div>
+
+        <div class="sub-group">
           <div class="glabel-row"><span class="glabel" style="margin:0;">飲水紀錄</span><label class="photo-mini">📷<input type="file" accept="image/*" class="mini-photo-input"></label></div>
           <div class="two-col">
             <div><label class="glabel">給水量(ML)</label><input type="number" min="0" id="dcFtWaterGiveMl"></div>
@@ -19815,7 +19977,7 @@ var qrcode = function() {
       let content = '', warn = false;
       let docUpdates = {};
       let pendingSnapshot = {};
-      let grams = null, waterMl = null, peeGrams = null, peeCount = null, peeDiaperGrams = null, poopGrams = null, peeTimes = null, poopCount = null;
+      let grams = null, waterMl = null, peeGrams = null, peeCount = null, peeDiaperGrams = null, poopGrams = null, peeTimes = null, poopCount = null, feedTimes = null;
       let staffNote = ''; // 備註: stored on the entry, not shown in the timeline
       if (kind === 'feedtoilet'){
         const isCat = currentDaycareArea === 'cat';
@@ -19868,6 +20030,7 @@ var qrcode = function() {
           parts.push('鮮食餵了' + served + 'g' + (left ? '，剩餘' + left + 'g已倒掉' : ''));
         }
         if (foods.length) grams = foodTotal;
+        { const ft = numVal('dcFtFeedTimes'); if (ft !== null){ feedTimes = ft; parts.push('餵食' + ft + '次'); } }
 
         const snackItem = txtVal('dcFtSnackItem');
         const snackTiming = txtVal('dcFtSnackTiming');
@@ -20171,6 +20334,7 @@ var qrcode = function() {
       if (peeDiaperGrams !== null) entry.peeDiaperGrams = peeDiaperGrams;
       if (poopGrams !== null) entry.poopGrams = poopGrams;
       if (peeTimes !== null) entry.peeTimes = peeTimes;
+      if (feedTimes !== null) entry.feedTimes = feedTimes;
       if (poopCount !== null) entry.poopCount = poopCount;
       if (staffNote) entry.staffNote = staffNote;
       if (Object.keys(pendingSnapshot).length) entry.pendingSnapshot = pendingSnapshot;
@@ -20224,13 +20388,15 @@ var qrcode = function() {
       rawEntries = data.entries || [];
     }
     const entries = rawEntries.slice().sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
+    albumSetButton('dcAlbumBtn', albumCollect(entries), ((document.getElementById('dcRecordName') || {}).textContent || '') + ' 安親相簿');
 
     const totalGrams = entries.reduce((s,e) => s + (e.grams || 0), 0);
+    const totalFeedTimes = entries.reduce((s,e) => s + (e.feedTimes || 0), 0);
     const totalWater = entries.reduce((s,e) => s + (e.waterMl || 0), 0);
     const totalPoop = entries.reduce((s,e) => s + (e.poopGrams || 0), 0);
     const totalPoopCount = entries.reduce((s,e) => s + (e.poopCount || 0), 0);
     let summaryHtml = `
-      <div class="summary-item"><div class="num">${totalGrams}g</div><div class="lbl">今日進食量</div></div>
+      <div class="summary-item"><div class="num">${fmtAmount(totalGrams, totalFeedTimes)}</div><div class="lbl">今日進食量</div></div>
       <div class="summary-item"><div class="num">${totalWater}ml</div><div class="lbl">今日飲水量</div></div>
       <div class="summary-item"><div class="num">${fmtAmount(totalPoop, totalPoopCount)}</div><div class="lbl">今日排便量</div></div>
     `;
