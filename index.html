@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-11-23-11</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-11-29-1</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -142,6 +142,7 @@
     <div class="summary-strip" id="daycareSummaryStrip"></div>
     <div id="daycareHighlight" style="padding:0 22px 12px;font-size:11.5px;color:var(--ink-soft);"></div>
 
+    <div style="padding:0 22px 12px;"><button id="dcAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
     <div class="timeline" id="daycareTimeline"></div>
     <p class="footer-note" style="margin-top:14px;">📷 照片會保留 5 天,之後自動清除,文字紀錄則會永久保存。</p>
   </div>
@@ -161,6 +162,7 @@
       </div>
     </div>
     <div style="height:14px;"></div>
+    <div style="padding:0 22px 12px;"><button id="ihAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
     <div class="timeline" id="ihTimeline"></div>
     <p class="footer-note" style="margin-top:14px;">📷 照片會在服務結束後保留 5 天,之後自動清除,文字紀錄則會永久保存。</p>
   </div>
@@ -227,6 +229,7 @@
     <div id="moodRow" style="padding:0 22px 4px;font-size:11.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;"></div>
     <div id="dayHighlight" style="padding:0 22px 12px;font-size:11.5px;color:var(--ink-soft);"></div>
 
+    <div style="padding:0 22px 12px;"><button id="albumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
     <div class="day-tabs" id="dayTabs"></div>
     <div class="timeline" id="timeline"></div>
     <p class="footer-note" style="margin-top:14px;">📷 照片會在住宿期間及退房後 5 天內保留,之後自動清除,文字紀錄則會永久保存。</p>
@@ -376,6 +379,34 @@
     else if (mode === 'daycare') enterDaycareView();
     else if (mode === 'inhome'){
       enterInhomeView();
+    }
+    const rec = new URLSearchParams(window.location.search).get('rec');
+    if (rec) openRecDeepLink(rec);
+  }
+
+  // 退房小卡 QR:?rec=s:<roomId>::<stayId> / d:<安親id> / h:<到府id>,登入後直接開啟那一筆紀錄
+  function openRecDeepLink(rec){
+    const i = rec.indexOf(':');
+    const kind = rec.slice(0, i), id = rec.slice(i + 1);
+    const notFound = () => alert('找不到這筆紀錄。請確認是用寶貝登記的手機號碼登入,或洽詢櫃檯。');
+    if (kind === 's'){
+      const s = myStays.find(x => x.stayId && (x.id + '::' + x.stayId) === id);
+      if (!s){ notFound(); return; }
+      viewMode = s.isActive ? 'current' : 'history';
+      visibleStays = [s]; currentIdx = 0;
+      document.getElementById('screenMenu').classList.remove('active');
+      document.getElementById('screenMain').classList.add('active');
+      document.getElementById('petTabs').innerHTML = '';
+      renderPet();
+    } else if (kind === 'd' || kind === 'h'){
+      const wanted = kind === 'd' ? 'daycare' : 'inhome';
+      const exists = (kind === 'd' ? myDaycareHistory : myInhomeDone).some(x => x.id === id);
+      if (!exists){ notFound(); return; }
+      enterMenuView('history');
+      let rec2 = null;
+      historyPets.forEach(pt => pt.records.forEach(r => { if (r.historyType === wanted && r.id === id) rec2 = r; }));
+      if (!rec2){ notFound(); return; }
+      if (kind === 'd') openDaycareHistoryDetail(rec2); else openInhomeHistoryDetail(rec2);
     }
   }
 
@@ -701,7 +732,9 @@
           <h1>${ihX(record.name)}</h1>
         </div>
       </div>
+      <div style="margin-top:12px;"><button id="dcHistAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
       <div style="margin-top:16px;">${h || '<div class="empty-note">沒有留下紀錄</div>'}</div>`;
+    albumSetButton('dcHistAlbumBtn', albumCollect(entries), ihX(record.name) + ' 到府相簿');
   }
 
   function openDaycareHistoryDetail(record){
@@ -728,8 +761,10 @@
           <h1>${record.name}</h1>
         </div>
       </div>
+      <div style="margin-top:12px;"><button id="dcHistAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
       <div style="margin-top:16px;">${entriesHtml}</div>
     `;
+    albumSetButton('dcHistAlbumBtn', albumCollect(entries), record.name + ' 安親相簿');
   }
 
   document.getElementById('menuCurrentBtn').addEventListener('click', () => enterMenuView('current'));
@@ -832,6 +867,7 @@
     if (it.avatarUrl){ av.style.background = 'none'; av.innerHTML = '<img src="' + it.avatarUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">'; }
     else { av.style.background = 'radial-gradient(circle at 30% 30%,#E8DCC8,transparent 60%),linear-gradient(155deg,#D8CBAE,#B9A47D)'; av.innerHTML = ''; }
     const entries = (it.entries || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    albumSetButton('ihAlbumBtn', albumCollect(entries), it.name + ' 到府相簿');
     const tl = document.getElementById('ihTimeline');
     if (!entries.length){ tl.innerHTML = '<div class="status-msg">目前還沒有到府紀錄</div>'; return; }
     let lastDate = '', h = '';
@@ -1102,14 +1138,16 @@
 
     const entries = (it.entries || []).slice().sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
 
+    albumSetButton('dcAlbumBtn', albumCollect(entries), it.name + ' 安親相簿');
     document.getElementById('daycareHighlight').innerHTML = formatDcLastCleanLine(it);
 
     const totalGrams = entries.reduce((s,e) => s + (e.grams || 0), 0);
+    const totalFeedTimes = entries.reduce((s,e) => s + (e.feedTimes || 0), 0);
     const totalWater = entries.reduce((s,e) => s + (e.waterMl || 0), 0);
     const totalPoop = entries.reduce((s,e) => s + (e.poopGrams || 0), 0);
     const totalPoopCount = entries.reduce((s,e) => s + (e.poopCount || 0), 0);
     let summaryHtml = `
-      <div class="summary-item"><div class="num">${totalGrams}g</div><div class="lbl">今日進食量</div></div>
+      <div class="summary-item"><div class="num">${fmtAmount(totalGrams, totalFeedTimes)}</div><div class="lbl">今日進食量</div></div>
       <div class="summary-item"><div class="num">${totalWater}ml</div><div class="lbl">今日飲水量</div></div>
       <div class="summary-item"><div class="num">${fmtAmount(totalPoop, totalPoopCount)}</div><div class="lbl">今日排便量</div></div>
     `;
@@ -1284,6 +1322,7 @@
 
     document.getElementById('summaryStrip').innerHTML = '';
     document.getElementById('dayTabs').innerHTML = '';
+    document.getElementById('albumBtn').style.display = 'none';
     document.getElementById('timeline').innerHTML = '<div class="status-msg">讀取中...</div>';
     try {
       const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('讀取逾時,請檢查網路連線')), 15000));
@@ -1291,6 +1330,7 @@
       const entries = [];
       entriesSnap.forEach(d => { const data = d.data(); if (data.stayId === room.stayId) entries.push(data); });
 
+      albumSetButton('albumBtn', albumCollect(entries), (room.name || '') + ' 住宿相簿');
       currentEntriesByDate = {};
       entries.forEach(e => {
         const ds = e.dateStr || dateStrOf(new Date(e.createdAtMs || Date.now()));
@@ -1320,6 +1360,105 @@
       document.getElementById('timeline').innerHTML = '<div class="status-msg" style="color:#E57373;">讀取失敗:' + err.message + '(請截圖回報)</div><div style="text-align:center;margin-top:8px;"><button id="retryRenderPetBtn" style="background:#B39DDB;border:none;border-radius:12px;padding:9px 20px;font-size:12px;cursor:pointer;">重試</button></div>';
       document.getElementById('retryRenderPetBtn').addEventListener('click', renderPet);
     }
+  }
+
+  // ================= 住宿相簿(共用) =================
+  function albumCollect(entries){
+    const out = [], seen = new Set();
+    (entries || []).slice().sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0)).forEach(e => {
+      const urls = (e.photoUrls && e.photoUrls.length) ? e.photoUrls : (e.photoUrl ? [e.photoUrl] : []);
+      urls.forEach(u => { if (u && !seen.has(u)){ seen.add(u); out.push({ url: u, label: (e.dateStr || '') + ' ' + (e.timeStr || e.time || '') }); } });
+    });
+    return out;
+  }
+  function albumSetButton(btnId, photos, title){
+    const b = document.getElementById(btnId);
+    if (!b) return;
+    if (!photos.length){ b.style.display = 'none'; return; }
+    b.style.display = '';
+    b.textContent = '📷 相簿(' + photos.length + ' 張)';
+    b.onclick = () => albumOpen(photos, title);
+  }
+  function albumOpen(photos, title){
+    let ov = document.getElementById('albumOverlay');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'albumOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#1e1e1e;color:#eee;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit;';
+    const sel = new Set();
+    const render = () => {
+      ov.innerHTML = '<div style="position:sticky;top:0;background:#1e1e1e;padding:12px 14px;display:flex;align-items:center;gap:8px;z-index:2;border-bottom:1px solid #333;">'
+        + '<button id="albClose" style="background:none;border:none;color:#eee;font-size:14px;cursor:pointer;">✕ 關閉</button>'
+        + '<div style="flex:1;text-align:center;font-size:13px;font-weight:700;">' + (title || '相簿') + '(' + photos.length + ')</div>'
+        + '<button id="albAll" style="background:#333;border:none;color:#eee;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;">' + (sel.size === photos.length ? '取消全選' : '全選') + '</button>'
+        + '<button id="albDl" style="background:#4DB6AC;border:none;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;">' + (sel.size ? '下載(' + sel.size + ')' : '下載') + '</button></div>'
+        + '<div id="albMsg" style="padding:6px 14px;font-size:11px;color:#aaa;">點照片放大;要批量下載請先勾選右上角圓圈,再按「下載」。</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;padding:4px 10px 30px;">'
+        + photos.map((p, i) => '<div style="position:relative;aspect-ratio:1/1;background:#333;border-radius:6px;overflow:hidden;">'
+          + '<img data-i="' + i + '" class="albImg" src="' + p.url + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;cursor:pointer;">'
+          + '<div data-s="' + i + '" class="albSel" style="position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:' + (sel.has(i) ? '#4DB6AC' : 'rgba(0,0,0,.35)') + ';color:#fff;font-size:13px;line-height:18px;text-align:center;cursor:pointer;">' + (sel.has(i) ? '✓' : '') + '</div>'
+          + '<div style="position:absolute;left:0;right:0;bottom:0;font-size:9px;padding:8px 5px 3px;background:linear-gradient(transparent,rgba(0,0,0,.6));">' + p.label + '</div></div>').join('')
+        + '</div>';
+      ov.querySelector('#albClose').onclick = () => ov.remove();
+      ov.querySelector('#albAll').onclick = () => { if (sel.size === photos.length) sel.clear(); else photos.forEach((_, i) => sel.add(i)); const y = ov.scrollTop; render(); ov.scrollTop = y; };
+      ov.querySelectorAll('.albSel').forEach(el => el.onclick = () => { const i = +el.dataset.s; sel.has(i) ? sel.delete(i) : sel.add(i); const y = ov.scrollTop; render(); ov.scrollTop = y; });
+      ov.querySelectorAll('.albImg').forEach(el => el.onclick = () => albumLightbox(photos, +el.dataset.i));
+      ov.querySelector('#albDl').onclick = () => albumDownload(photos, sel.size ? [...sel] : photos.map((_, i) => i), ov.querySelector('#albMsg'));
+    };
+    document.body.appendChild(ov);
+    render();
+  }
+  function albumLightbox(photos, start){
+    let i = start;
+    const lb = document.createElement('div');
+    lb.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;flex-direction:column;';
+    const draw = () => {
+      lb.innerHTML = '<img src="' + photos[i].url + '" style="max-width:100%;max-height:82%;object-fit:contain;">'
+        + '<div style="color:#ccc;font-size:12px;margin-top:10px;">' + photos[i].label + '(' + (i+1) + '/' + photos.length + ')</div>'
+        + '<div style="color:#888;font-size:10.5px;margin-top:4px;">手機可長按照片儲存</div>'
+        + '<div style="position:absolute;top:12px;right:16px;color:#fff;font-size:22px;cursor:pointer;" id="lbX">✕</div>'
+        + '<div style="position:absolute;left:8px;top:50%;color:#fff;font-size:30px;padding:10px;cursor:pointer;" id="lbP">‹</div>'
+        + '<div style="position:absolute;right:8px;top:50%;color:#fff;font-size:30px;padding:10px;cursor:pointer;" id="lbN">›</div>';
+      lb.querySelector('#lbX').onclick = () => lb.remove();
+      lb.querySelector('#lbP').onclick = () => { i = (i - 1 + photos.length) % photos.length; draw(); };
+      lb.querySelector('#lbN').onclick = () => { i = (i + 1) % photos.length; draw(); };
+    };
+    document.body.appendChild(lb);
+    draw();
+  }
+  async function albumDownload(photos, idxs, msgEl){
+    const say = t => { if (msgEl) msgEl.textContent = t; };
+    say('準備中…(0/' + idxs.length + ')');
+    const files = [];
+    try {
+      for (let k = 0; k < idxs.length; k++){
+        const r = await fetch(photos[idxs[k]].url);
+        if (!r.ok) throw new Error('http ' + r.status);
+        const b = await r.blob();
+        const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        files.push(new File([b], 'innheart_' + String(idxs[k] + 1).padStart(2, '0') + '.' + ext, { type: b.type || 'image/jpeg' }));
+        say('準備中…(' + (k + 1) + '/' + idxs.length + ')');
+      }
+    } catch (err){
+      say('此瀏覽器無法一次下載。請點開照片後長按儲存(電腦版可在照片上按右鍵「另存圖片」)。');
+      return;
+    }
+    try {
+      if (navigator.canShare && navigator.canShare({ files })){
+        await navigator.share({ files });
+        say('已開啟分享選單,選「儲存影像」即可存到手機相簿。');
+        return;
+      }
+    } catch (err){
+      if (err && err.name === 'AbortError'){ say('已取消'); return; }
+    }
+    files.forEach((f, k) => setTimeout(() => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }, k * 350));
+    say('已開始下載 ' + files.length + ' 張照片(若瀏覽器詢問是否允許多檔下載,請按允許)。');
   }
 
   const moodIconMap = { '活潑':'😄', '一般':'🙂', '較安靜':'😌', '休息或是睡眠較多':'😴', '反應異常':'⚠️' };
@@ -1363,12 +1502,13 @@
     document.getElementById('dayHighlight').innerHTML = formatLastCleanLine(computeLastCleanTimes(allStayEntries));
 
     const totalGrams = dayEntries.reduce((s,e) => s + (e.grams || 0), 0);
+    const totalFeedTimes = dayEntries.reduce((s,e) => s + (e.feedTimes || 0), 0);
     const totalWater = dayEntries.reduce((s,e) => s + (e.waterMl || 0), 0);
     const totalPoop = dayEntries.reduce((s,e) => s + (e.poopGrams || 0), 0);
     const totalPoopCount = dayEntries.reduce((s,e) => s + (e.poopCount || 0), 0);
 
     let summaryHtml = `
-      <div class="summary-item"><div class="num">${totalGrams}g</div><div class="lbl">今日進食量</div></div>
+      <div class="summary-item"><div class="num">${fmtAmount(totalGrams, totalFeedTimes)}</div><div class="lbl">今日進食量</div></div>
       <div class="summary-item"><div class="num">${totalWater}ml</div><div class="lbl">今日飲水量</div></div>
       <div class="summary-item"><div class="num">${fmtAmount(totalPoop, totalPoopCount)}</div><div class="lbl">今日排便量</div></div>
     `;
