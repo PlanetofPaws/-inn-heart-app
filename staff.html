@@ -204,7 +204,7 @@
       </button>
       <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-30-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-30-2</div>
     </div>
   </div>
 
@@ -547,7 +547,10 @@
 
     <div class="field" style="display:flex;gap:8px;">
       <button id="dcPrintBtn" class="small-btn" style="background:var(--ochre);flex:1;font-size:11px;padding:9px 6px;">匯出並列印紀錄</button>
+    </div>
+    <div class="field" style="display:flex;gap:8px;">
       <button id="dcPickupCardToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);flex:1;font-size:11px;padding:9px 6px;">🎫 接回小卡管理</button>
+      <button id="dcCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;flex:1;font-size:11px;padding:9px 6px;font-weight:700;">🖨 QR小卡(先下載/列印)</button>
     </div>
     <div class="field" id="dcPickupCardPanelWrap" style="display:none;">
       <div style="display:flex;gap:8px;">
@@ -588,7 +591,6 @@
     <div class="today-section">
       <h2>今日紀錄</h2>
       <div style="padding:0 22px 12px;"><button id="dcAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
-      <div style="padding:0 22px 4px;"><button id="dcCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;width:100%;font-size:12px;padding:10px 6px;font-weight:700;margin-top:8px;">🖨 QR小卡(先下載/列印)</button></div>
       <div class="summary-strip" id="dcSummaryStrip"></div>
       <div id="dcLogList"><div class="empty-note">目前還沒有紀錄</div></div>
     </div>
@@ -1042,7 +1044,6 @@
     </div>
     <div class="field">
       <button id="albumBtn" class="small-btn" style="display:none;background:var(--card);color:var(--pine);border:1px solid var(--line);width:100%;font-size:12px;padding:10px 6px;font-weight:700;">📷 相簿</button>
-      <button id="stayCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;width:100%;font-size:12px;padding:10px 6px;font-weight:700;margin-top:8px;">🖨 QR小卡(先下載/列印)</button>
     </div>
     <div class="field">
       <button id="staySummaryToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%;font-size:11px;padding:9px 6px;">📋 住宿重點摘要</button>
@@ -1061,7 +1062,10 @@
     <div class="field" style="display:flex;gap:8px;">
       <button id="printBtn" class="small-btn" style="background:var(--ochre);flex:1;font-size:11px;padding:9px 6px;">匯出並列印紀錄</button>
       <button id="roomManageToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);flex:1;font-size:11px;padding:9px 6px;">🏠 房間管理</button>
+    </div>
+    <div class="field" style="display:flex;gap:8px;">
       <button id="pickupCardToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);flex:1;font-size:11px;padding:9px 6px;">🎫 接回小卡管理</button>
+      <button id="stayCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;flex:1;font-size:11px;padding:9px 6px;font-weight:700;">🖨 QR小卡(先下載/列印)</button>
     </div>
     <div class="field" id="roomManagePanelWrap" style="display:none;">
       <div style="display:flex;gap:8px;">
