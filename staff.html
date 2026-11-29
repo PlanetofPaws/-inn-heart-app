@@ -204,7 +204,7 @@
       </button>
       <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-29-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-30-1</div>
     </div>
   </div>
 
@@ -325,6 +325,7 @@
       <button class="small-btn" id="ihAddEntryBtn" style="width:100%;background:#6C8EBF;color:#fff;font-size:13px;padding:12px 8px;">② ＋ 新增到府紀錄</button>
     </div>
 <div style="padding:0 22px 12px;"><button id="ihAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
+    <div style="padding:0 22px;"><button id="ihCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;width:100%;font-size:12px;padding:10px 6px;font-weight:700;margin-top:8px;">🖨 QR小卡(先下載/列印)</button></div>
     <div class="glabel" style="padding:18px 22px 0;margin:0;">到府紀錄</div>
     <div id="ihEntryList" style="padding:8px 22px 0;"></div>
     <div class="field" id="ihFinishWrap">
@@ -587,6 +588,7 @@
     <div class="today-section">
       <h2>今日紀錄</h2>
       <div style="padding:0 22px 12px;"><button id="dcAlbumBtn" style="display:none;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12.5px;font-weight:700;color:var(--pine);cursor:pointer;">📷 相簿</button></div>
+      <div style="padding:0 22px 4px;"><button id="dcCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;width:100%;font-size:12px;padding:10px 6px;font-weight:700;margin-top:8px;">🖨 QR小卡(先下載/列印)</button></div>
       <div class="summary-strip" id="dcSummaryStrip"></div>
       <div id="dcLogList"><div class="empty-note">目前還沒有紀錄</div></div>
     </div>
@@ -1040,6 +1042,7 @@
     </div>
     <div class="field">
       <button id="albumBtn" class="small-btn" style="display:none;background:var(--card);color:var(--pine);border:1px solid var(--line);width:100%;font-size:12px;padding:10px 6px;font-weight:700;">📷 相簿</button>
+      <button id="stayCardBtn" class="small-btn" style="display:none;background:var(--pine);color:#fff;width:100%;font-size:12px;padding:10px 6px;font-weight:700;margin-top:8px;">🖨 QR小卡(先下載/列印)</button>
     </div>
     <div class="field">
       <button id="staySummaryToggleBtn" class="small-btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);width:100%;font-size:11px;padding:9px 6px;">📋 住宿重點摘要</button>
@@ -14476,7 +14479,7 @@ var qrcode = function() {
   const PARENT_BASE_URL = 'https://planetofpaws.github.io/-inn-heart-app/';
   // 退房小卡 QR:家長掃描後登入,直接看到這一筆紀錄。kind: s=住宿(id=roomId::stayId) d=安親 h=到府
   function parentRecUrl(kind, id){ return PARENT_BASE_URL + '?rec=' + encodeURIComponent(kind + ':' + id); }
-  function printParentRecordCard(kind, id, petName, rangeText){
+  function doPrintParentRecordCard(kind, id, petName, rangeText){
     const url = parentRecUrl(kind, id);
     const label = { s: '住宿', d: '安親', h: '到府保母' }[kind] || '';
     document.getElementById('printArea').innerHTML = `
@@ -14494,6 +14497,54 @@ var qrcode = function() {
         </p>
       </div>`;
     printWhenImagesReady();
+  }
+  function parentCardLabel(kind){ return { s: '住宿', d: '安親', h: '到府保母' }[kind] || ''; }
+  function downloadParentRecordCard(kind, id, petName, rangeText){
+    const url = parentRecUrl(kind, id);
+    const img = new Image();
+    img.onload = () => {
+      const W = 720, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.fillStyle = '#222';
+      const F = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+      g.font = '700 38px ' + F; g.fillText('(inn)heart 寶貝紀錄小卡', W/2, 80);
+      g.fillStyle = '#888'; g.font = '26px ' + F; g.fillText(parentCardLabel(kind) + '照護紀錄', W/2, 124);
+      g.fillStyle = '#222'; g.font = '700 46px ' + F; g.fillText(petName || '', W/2, 200);
+      g.fillStyle = '#555'; g.font = '26px ' + F; g.fillText(rangeText || '', W/2, 246);
+      g.imageSmoothingEnabled = false; g.drawImage(img, 120, 290, 480, 480);
+      g.fillStyle = '#333'; g.font = '27px ' + F; g.fillText('手機掃描 QR Code,查看寶貝這次的完整紀錄', W/2, 835);
+      g.fillStyle = '#777'; g.font = '22px ' + F; g.textAlign = 'left';
+      ['・第一次請輸入寶貝登記的手機號碼(已綁定 LINE 者自動進入)', '・照片保留至結束後 5 天,文字紀錄永久保存', '・沒有手機號碼驗證看不到任何資料,仍請避免公開轉傳'].forEach((t, i) => g.fillText(t, 50, 900 + i * 34));
+      cv.toBlob(b => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'QR小卡_' + (petName || '寶貝') + '_' + parentCardLabel(kind) + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }, 'image/png');
+    };
+    img.src = generateQrDataUrl(url);
+  }
+  function printParentRecordCard(kind, id, petName, rangeText){
+    const old = document.getElementById('parentCardModal'); if (old) old.remove();
+    const url = parentRecUrl(kind, id);
+    const m = document.createElement('div');
+    m.id = 'parentCardModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML = '<div style="background:#fff;color:#222;border-radius:18px;padding:20px 18px;max-width:360px;width:100%;text-align:center;">'
+      + '<div style="font-size:15px;font-weight:700;">' + parentCardLabel(kind) + '紀錄 QR 小卡</div>'
+      + '<div style="font-size:13px;margin:6px 0 2px;">' + String(petName || '').replace(/</g,'&lt;') + '</div>'
+      + '<div style="font-size:11px;color:#777;">' + String(rangeText || '').replace(/</g,'&lt;') + '</div>'
+      + '<img src="' + generateQrDataUrl(url) + '" style="width:200px;height:200px;margin:12px auto;display:block;">'
+      + '<div style="font-size:11px;color:#777;margin-bottom:12px;">家長掃描後登入,會直接看到這一筆紀錄。退房前就可以先下載、先印好。</div>'
+      + '<div style="display:flex;gap:8px;"><button id="pcPrint" style="flex:1;padding:11px;border-radius:12px;border:none;background:#4DB6AC;color:#fff;font-weight:700;cursor:pointer;">🖨 列印</button>'
+      + '<button id="pcDl" style="flex:1;padding:11px;border-radius:12px;border:none;background:#C9A24B;color:#222;font-weight:700;cursor:pointer;">⬇ 下載圖片</button></div>'
+      + '<button id="pcClose" style="margin-top:10px;width:100%;padding:10px;border-radius:12px;border:1px solid #ddd;background:#fff;cursor:pointer;">關閉</button></div>';
+    document.body.appendChild(m);
+    m.querySelector('#pcPrint').onclick = () => doPrintParentRecordCard(kind, id, petName, rangeText);
+    m.querySelector('#pcDl').onclick = () => downloadParentRecordCard(kind, id, petName, rangeText);
+    m.querySelector('#pcClose').onclick = () => m.remove();
   }
   let lastCheckoutCard = null;
 
@@ -16445,6 +16496,9 @@ var qrcode = function() {
       const entries = [];
       entriesSnap.forEach(d => { entries.push({ ...d.data(), id: d.id }); });
       albumSetButton('albumBtn', albumCollect(entries), (allRooms[currentRoomId].petName || allRooms[currentRoomId].name || '') + ' 住宿相簿');
+      { const rm = allRooms[currentRoomId], cb = document.getElementById('stayCardBtn');
+        if (rm && rm.stayId){ cb.style.display = ''; cb.onclick = () => printParentRecordCard('s', currentRoomId + '::' + rm.stayId, rm.name, (rm.checkinDate || '') + ' 入住'); }
+        else cb.style.display = 'none'; }
 
       currentEntriesByDate = {};
       entries.forEach(e => {
@@ -18616,6 +18670,8 @@ var qrcode = function() {
     document.getElementById('ihFinishWrap').style.display = done ? 'none' : 'block';
     const entries = (d.entries || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
     albumSetButton('ihAlbumBtn', albumCollect(entries), (d.name || '') + ' 到府相簿');
+    { const cb = document.getElementById('ihCardBtn'); cb.style.display = ihCtx.id ? '' : 'none';
+      cb.onclick = () => printParentRecordCard('h', ihCtx.id, d.name || '', '到府保母照護' + (d.period ? '・' + d.period : '')); }
     const el = document.getElementById('ihEntryList');
     if (!entries.length){ el.innerHTML = '<div class="empty-note">還沒有到府紀錄</div>'; return; }
     el.innerHTML = entries.map(e => '<div class="log-entry"' + (e.warn ? ' style="border-color:var(--danger);"' : '') + '>'
@@ -20389,6 +20445,8 @@ var qrcode = function() {
     }
     const entries = rawEntries.slice().sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
     albumSetButton('dcAlbumBtn', albumCollect(entries), ((document.getElementById('dcRecordName') || {}).textContent || '') + ' 安親相簿');
+    { const cb = document.getElementById('dcCardBtn'); cb.style.display = currentDaycareId ? '' : 'none';
+      cb.onclick = () => printParentRecordCard('d', currentDaycareId, (document.getElementById('dcRecordName') || {}).textContent || '', '安親照護'); }
 
     const totalGrams = entries.reduce((s,e) => s + (e.grams || 0), 0);
     const totalFeedTimes = entries.reduce((s,e) => s + (e.feedTimes || 0), 0);
