@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-11-29-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-11-30-1</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -380,8 +380,8 @@
     else if (mode === 'inhome'){
       enterInhomeView();
     }
-    const rec = new URLSearchParams(window.location.search).get('rec');
-    if (rec) openRecDeepLink(rec);
+    const rec = new URLSearchParams(window.location.search).get('rec') || takePendingRec();
+    if (rec){ try { localStorage.removeItem('pendingRec'); } catch (e) {} openRecDeepLink(rec); }
   }
 
   // 退房小卡 QR:?rec=s:<roomId>::<stayId> / d:<安親id> / h:<到府id>,登入後直接開啟那一筆紀錄
@@ -518,6 +518,18 @@
     if (dbg) dbg.textContent = msg;
   }
 
+  (function savePendingRec(){
+    const r = new URLSearchParams(window.location.search).get('rec');
+    if (r){ try { localStorage.setItem('pendingRec', JSON.stringify({ r, t: Date.now() })); } catch (e) {} }
+  })();
+  function takePendingRec(){
+    try {
+      const raw = localStorage.getItem('pendingRec'); if (!raw) return null;
+      localStorage.removeItem('pendingRec');
+      const o = JSON.parse(raw);
+      return (o && o.r && Date.now() - o.t < 30 * 60 * 1000) ? o.r : null;
+    } catch (e) { return null; }
+  }
   let liffReadyPromise = (async function tryLineAutoLogin(){
     if (new URLSearchParams(window.location.search).get('consent')) return; // 同意書簽署頁不需要登入
     if (typeof liff === 'undefined'){ setLiffDebug('LIFF SDK 未載入(非LINE瀏覽器或離線)'); return; }
