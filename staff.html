@@ -203,8 +203,10 @@
         會員資料管理<span id="pendingBindingsBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:6px;">0</span>
       </button>
       <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
+      <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
+      <div id="priceListLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">💰 價目表設定</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-03-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-04-2</div>
     </div>
   </div>
 
@@ -1801,28 +1803,74 @@
     <div id="teListWho" style="font-size:13px;font-weight:700;margin:6px 0 10px;"></div>
     <div id="teListBody"></div>
     <div style="display:flex;margin-top:14px;">
+      <button class="small-btn" id="teListQuoteBtn" style="flex:1;background:var(--pine);color:#fff;margin-right:8px;">🧾 只出估價單</button>
       <button class="small-btn" id="teListCloseBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">關閉</button>
     </div>
+  </div>
+</div>
+<div id="priceEditModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1003;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;">
+  <div style="background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;max-width:560px;width:100%;margin:auto;">
+    <div style="font-size:17px;font-weight:700;">💰 價目表設定</div>
+    <div style="font-size:11.5px;color:var(--ink-soft);margin:2px 0 10px;">改好按「儲存」,之後新做的費用試算就會用新價格(已存的評估表不受影響)。</div>
+    <div id="pePriceBody"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="small-btn" id="peSaveBtn" style="flex:2;background:var(--pine);color:#fff;">儲存價目表</button>
+      <button class="small-btn" id="peCancelBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">取消</button>
+    </div>
+    <button class="small-btn" id="peResetBtn" style="width:100%;margin-top:8px;background:transparent;color:#d9534f;border:1px solid #d9534f;">還原成預設價目表</button>
   </div>
 </div>
 <div id="trialEvalModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1001;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;">
   <div style="background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;max-width:560px;width:100%;margin:auto;">
     <div style="font-size:17px;font-weight:700;">住宿試安親評估表</div>
     <div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:10px;">放心小寶貝寵物旅館 (inn)Heart</div>
+    <style>#trialEvalModal.te-quote-only .te-evalonly{display:none !important;}#trialEvalModal:not(.te-quote-only) .te-quoteonly{display:none;}</style>
     <div id="teWho" style="font-size:13px;font-weight:700;margin-bottom:8px;"></div>
-    <div class="field"><label>評估日期時間(自動帶入,可調整)</label><input type="datetime-local" id="teDate"></div>
-    <div class="field"><label>體重</label><input type="text" id="teWeight" placeholder="例如 5.2 kg"></div>
-    <div id="teBody"></div>
-    <div class="submit-row" style="margin-top:16px;">
+    <div class="te-quoteonly" style="display:flex;gap:8px;">
+      <div class="field" style="flex:1;margin-bottom:8px;"><label>寶貝名字</label><input type="text" id="teQName" placeholder="選填"></div>
+      <div class="field" style="flex:1;margin-bottom:8px;"><label>家長電話</label><input type="text" id="teQPhone" placeholder="選填"></div>
+    </div>
+    <div class="field te-evalonly"><label>評估日期時間(自動帶入,可調整)</label><input type="datetime-local" id="teDate"></div>
+    <div class="field te-evalonly"><label>體重</label><input type="text" id="teWeight" placeholder="例如 5.2 kg"></div>
+    <div id="teBody" class="te-evalonly"></div>
+    <div id="teFeeBox" style="margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:700;font-size:13.5px;">💰 住宿費用試算</div>
+        <span id="teFeeEditPriceLink" style="font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;">⚙ 編輯價目表</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>預計入住日</label><input type="date" id="teFeeIn"></div>
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>預計退房日</label><input type="date" id="teFeeOut"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>平日晚數</label><input type="number" min="0" id="teFeeWd" placeholder="0"></div>
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>假日晚數</label><input type="number" min="0" id="teFeeHd" placeholder="0"></div>
+      </div>
+      <div style="font-size:11px;color:var(--ink-soft);margin:-2px 0 8px;">選好日期會自動算晚數(週五、週六晚算假日);遇連假請手動調整平日/假日晚數。</div>
+      <div class="field" style="margin-bottom:8px;"><label>房型</label>
+        <select id="teFeeRoom"><option value="">(不試算)</option></select></div>
+      <div class="field" id="teFeeModeWrap" style="margin-bottom:8px;display:none;"><label>計價方式</label><select id="teFeeMode"></select></div>
+      <div class="field" id="teFeeJoinWrap" style="margin-bottom:8px;display:none;"><label>左右打通(隔壁未售出才可,每晚加價)</label><select id="teFeeJoin"></select></div>
+      <div id="teFeeAddons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>折扣</label><select id="teFeeDiscount"></select></div>
+        <div class="field" style="flex:1;margin-bottom:8px;"><label>自訂折扣金額(元,選填)</label><input type="number" min="0" id="teFeeCustomDisc" placeholder="例如 200"></div>
+      </div>
+      <div class="field" style="margin-bottom:8px;"><label>自訂折扣名稱(選填)</label><input type="text" id="teFeeCustomDiscName" placeholder="例如 老客戶優惠"></div>
+      <div id="teFeeResult" style="font-size:12.5px;line-height:1.7;"></div>
+      <div style="font-size:11px;color:#C0562B;margin-top:6px;line-height:1.5;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>
+      <button class="small-btn" id="teQuotePrintBtn" style="width:100%;margin-top:10px;background:var(--pine);color:#fff;">🖨 只列印估價單(A4)</button>
+    </div>
+    <div class="submit-row te-evalonly" style="margin-top:16px;">
       <button class="submit-btn" id="teSaveBtn">儲存評估表</button>
       <button class="small-btn" id="teDraftBtn" style="width:100%;margin-top:8px;background:var(--ochre);color:#2A2A2C;">💾 暫存草稿(之後再繼續填)</button>
     </div>
     <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="small-btn" id="tePrintBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">🖨 列印</button>
+      <button class="small-btn te-evalonly" id="tePrintBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">🖨 列印</button>
       <button class="small-btn" id="teCloseBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">返回列表</button>
     </div>
-    <button class="small-btn" id="teUnlockBtn" style="display:none;width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);">🔓 解除鎖定,修改這份評估表</button>
-    <button class="small-btn" id="teDeleteBtn" style="display:none;width:100%;margin-top:8px;background:transparent;color:#d9534f;border:1px solid #d9534f;">刪除這份評估表</button>
+    <button class="small-btn te-evalonly" id="teUnlockBtn" style="display:none;width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);">🔓 解除鎖定,修改這份評估表</button>
+    <button class="small-btn te-evalonly" id="teDeleteBtn" style="display:none;width:100%;margin-top:8px;background:transparent;color:#d9534f;border:1px solid #d9534f;">刪除這份評估表</button>
   </div>
 </div>
 <div id="lineCopyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;padding:20px;">
@@ -20610,7 +20658,7 @@ var qrcode = function() {
       { k:'stroller', q:'是否習慣乘坐推車', o:['可','不可'] }
     ]},
     { title:'二、營養狀況', rows:[
-      { k:'eating', q:'進食狀況', multi:true, o:['不吃','吃很快','要吃不吃'] },
+      { k:'eating', q:'進食狀況', multi:true, o:['不吃','吃很快','要吃不吃','當次未用餐'] },
       { k:'drinking', q:'喝水狀況', multi:true, o:['會喝','幾乎不喝','需提醒喝水'] },
       { k:'treat', q:'對零食的反應', o:['不愛','非常愛'] }
     ]},
@@ -20621,7 +20669,7 @@ var qrcode = function() {
     ]},
     { title:'四、試安親評估結果', rows:[
       { k:'overall', q:'總體適應能力(可複選)', multi:true, o:['可住宿','可再評估','建議轉居家'], noNote:true },
-      { k:'rooms', q:'建議入住房間(可複選)', multi:true, o:['上層有陽台(面內)','上層有陽台(面外)','上層有陽台(面內/窗邊)','下層有陽台(面內)','下層有陽台(面外)','1F半開放最大區','加圍簾','改半開放'], noNote:true },
+      { k:'rooms', q:'建議入住房間(可複選)', multi:true, o:[], dyn:'rooms', noNote:true },
       { k:'suggest', q:'住宿建議說明', o:[], extra:'說明', textOnly:true },
       { k:'validity', q:'此安親評估可用效期', o:['半年','1年'], noNote:true }
     ]}
@@ -20629,7 +20677,7 @@ var qrcode = function() {
   let teLocked = false;
   function teSetLocked(on){
     teLocked = on;
-    document.querySelectorAll('#trialEvalModal input, #trialEvalModal textarea').forEach(i => { i.disabled = on; });
+    document.querySelectorAll('#trialEvalModal input, #trialEvalModal textarea, #trialEvalModal select').forEach(i => { i.disabled = on; });
     document.querySelectorAll('#teBody .te-chip').forEach(c => { c.style.opacity = on && !c.classList.contains('on') ? '0.45' : '1'; c.style.cursor = on ? 'default' : 'pointer'; });
     document.getElementById('teSaveBtn').parentElement.style.display = on ? 'none' : 'block';
     document.getElementById('teUnlockBtn').style.display = on ? 'block' : 'none';
@@ -20645,7 +20693,7 @@ var qrcode = function() {
       sec.rows.forEach(r => {
         const sel = ans[r.k] || [];
         h += '<div class="te-row" data-k="' + r.k + '" data-multi="' + (r.multi ? 1 : 0) + '"><div class="te-q">' + r.q + '</div>';
-        r.o.forEach(o => { h += '<span class="te-chip' + (sel.indexOf(o) >= 0 ? ' on' : '') + '" data-val="' + teEsc(o) + '">' + teEsc(o) + '</span>'; });
+        teRowOptions(r, sel).forEach(o => { h += '<span class="te-chip' + (sel.indexOf(o) >= 0 ? ' on' : '') + '" data-val="' + teEsc(o) + '">' + teEsc(o) + '</span>'; });
         if (r.extra) h += '<input type="text" class="te-extra" placeholder="' + r.extra + '" value="' + teEsc(ext[r.k]) + '">';
         if (r.k === 'validity') h += '<div id="teExpiry" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--pine);"></div>';
         if (!r.noNote && !r.textOnly) h += '<input type="text" class="te-note" placeholder="備註" value="' + teEsc(nts[r.k]) + '">';
@@ -20658,10 +20706,331 @@ var qrcode = function() {
       const row = c.closest('.te-row');
       if (row.dataset.multi !== '1' && !c.classList.contains('on')) row.querySelectorAll('.te-chip').forEach(x => x.classList.remove('on'));
       c.classList.toggle('on');
+      if (row.dataset.k === 'rooms') teFeeFromRooms();
       teUpdateExpiry();
     }));
     teUpdateExpiry();
   }
+  // ----- 住宿費用試算(價目表可在後台修改) -----
+  const TE_FEE_NOTE = '※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。';
+  const TE_PRICE_DEFAULT = {
+    rooms: [
+      { id: 'balcony', name: '一般陽台房', modes: [{ name: '一般', wd: 600, hd: 650 }] },
+      { id: 'window', name: '有窗陽台房', modes: [{ name: '一般', wd: 650, hd: 700 }, { name: '改半開房', wd: 800, hd: 850 }], joins: [{ name: '一間', price: 399 }, { name: '兩間', price: 750 }] },
+      { id: 'normal', name: '一般住宿房', modes: [{ name: '一般', wd: 700, hd: 750 }, { name: '改半開房', wd: 850, hd: 900 }], joins: [{ name: '一間', price: 450 }, { name: '兩間', price: 799 }] },
+      { id: 'xl', name: '超大住宿房', modes: [{ name: '小/中型犬', wd: 800, hd: 850 }, { name: '大型犬', wd: 1050, hd: 1050 }] },
+      { id: 'f1', name: '1F超大半開放', modes: [{ name: '小/中/中大型犬', wd: 950, hd: 1000 }, { name: '大型犬', wd: 1200, hd: 1200 }], joins: [{ name: '一間', price: 450 }, { name: '兩間', price: 799 }] },
+      { id: 'f2', name: '2F全開放式空間(僅限一隻)', modes: [{ name: '小/中/中大型犬', wd: 950, hd: 1000 }, { name: '大型犬', wd: 1200, hd: 1200 }] }
+    ],
+    addons: [{ id: 'sleep', name: '陪睡', price: 500, unit: '天' }, { id: 'curtain', name: '加裝圍簾', price: 50, unit: '次' }],
+    discounts: []
+  };
+  let tePrice = JSON.parse(JSON.stringify(TE_PRICE_DEFAULT));
+  async function teLoadPrice(){
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'global'));
+      const pl = snap.exists() ? snap.data().priceList : null;
+      if (pl && Array.isArray(pl.rooms) && pl.rooms.length) tePrice = { rooms: pl.rooms, addons: pl.addons || [], discounts: pl.discounts || [] };
+    } catch (e) { console.warn('price list load failed', e); }
+  }
+  function teMoney(n){ n = Number(n) || 0; return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString(); }
+  function teFeeRebuild(){
+    const rs = document.getElementById('teFeeRoom');
+    rs.innerHTML = '<option value="">(不試算)</option>' + tePrice.rooms.map(r => '<option value="' + teEsc(r.id) + '">' + teEsc(r.name) + '</option>').join('');
+    document.getElementById('teFeeAddons').innerHTML = (tePrice.addons || []).map(a =>
+      '<div class="field" style="flex:1 1 44%;margin-bottom:8px;"><label>' + teEsc(a.name) + '(+$' + Number(a.price).toLocaleString() + '/' + teEsc(a.unit || '次') + ')</label><input type="number" min="0" data-aid="' + teEsc(a.id) + '" placeholder="不需要請留空"></div>').join('');
+    document.getElementById('teFeeAddons').querySelectorAll('input').forEach(i => { i.addEventListener('input', teFeeRender); });
+    document.getElementById('teFeeDiscount').innerHTML = '<option value="">不折扣</option>' + (tePrice.discounts || []).map(d =>
+      '<option value="' + teEsc(d.id) + '">' + teEsc(d.name) + '(' + (d.type === 'pct' ? '-' + d.value + '%' : '-$' + Number(d.value).toLocaleString()) + ')</option>').join('');
+  }
+  function teFeeParse(v){ if (!v) return null; const a = v.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+  function teFeeAutoNights(){
+    const a = teFeeParse(document.getElementById('teFeeIn').value), b = teFeeParse(document.getElementById('teFeeOut').value);
+    if (!a || !b || b <= a) return;
+    let wd = 0, hd = 0;
+    for (const d = new Date(a); d < b; d.setDate(d.getDate() + 1)){ const w = d.getDay(); if (w === 5 || w === 6) hd++; else wd++; }
+    document.getElementById('teFeeWd').value = wd; document.getElementById('teFeeHd').value = hd;
+  }
+  function teFeeRefreshOptions(keepMode, keepJoin){
+    const rm = tePrice.rooms.find(r => r.id === document.getElementById('teFeeRoom').value);
+    const mw = document.getElementById('teFeeModeWrap'), jw = document.getElementById('teFeeJoinWrap');
+    const ms = document.getElementById('teFeeMode'), js = document.getElementById('teFeeJoin');
+    if (!rm){ mw.style.display = 'none'; jw.style.display = 'none'; return; }
+    const modes = (rm.modes || []).map(m => m.name);
+    ms.innerHTML = modes.map(m => '<option value="' + teEsc(m) + '">' + teEsc(m) + '</option>').join('');
+    if (keepMode && modes.indexOf(keepMode) >= 0) ms.value = keepMode;
+    mw.style.display = modes.length > 1 ? 'block' : 'none';
+    if (rm.joins && rm.joins.length){
+      js.innerHTML = '<option value="">不打通</option>' + rm.joins.map(j => '<option value="' + teEsc(j.name) + '">打通' + teEsc(j.name) + '(+' + Number(j.price).toLocaleString() + '元/晚)</option>').join('');
+      if (keepJoin) js.value = keepJoin;
+      jw.style.display = 'block';
+    } else { js.innerHTML = ''; jw.style.display = 'none'; }
+  }
+  function teFeeCompute(f){
+    const lines = []; let total = 0;
+    const rm = tePrice.rooms.find(r => r.id === f.room); if (!rm) return { lines, total };
+    const md = (rm.modes || []).find(m => m.name === f.mode) || (rm.modes || [])[0];
+    const wd = Math.max(0, Number(f.wd) || 0), hd = Math.max(0, Number(f.hd) || 0), n = wd + hd;
+    const add = (label, amount) => { lines.push({ label, amount }); total += amount; };
+    if (md){
+      const tag = rm.name + ((rm.modes || []).length > 1 ? '(' + md.name + ')' : '');
+      if (Number(md.wd) === Number(md.hd)){ if (n > 0) add(tag + ' ' + n + '晚 × ' + md.wd, n * md.wd); }
+      else {
+        if (wd > 0) add(tag + ' 平日 ' + wd + '晚 × ' + md.wd, wd * md.wd);
+        if (hd > 0) add(tag + ' 假日 ' + hd + '晚 × ' + md.hd, hd * md.hd);
+      }
+    }
+    const jn = (rm.joins || []).find(j => j.name === f.join);
+    if (jn && n > 0) add('左右打通' + jn.name + ' ' + n + '晚 × ' + jn.price, n * jn.price);
+    (tePrice.addons || []).forEach(a => {
+      const q = Math.max(0, Number((f.addons || {})[a.id]) || 0);
+      if (q > 0) add(a.name + ' ' + q + (a.unit || '次') + ' × ' + a.price, q * a.price);
+    });
+    const subtotal = total;
+    const dc = (tePrice.discounts || []).find(d => d.id === f.discount);
+    if (dc && subtotal > 0){
+      const amt = dc.type === 'pct' ? Math.round(subtotal * Number(dc.value) / 100) : Number(dc.value);
+      add('折扣:' + dc.name + (dc.type === 'pct' ? '(' + dc.value + '%)' : ''), -Math.min(amt, subtotal));
+    }
+    const cd = Math.max(0, Number(f.customDisc) || 0);
+    if (cd > 0 && total > 0) add('折扣:' + (f.customDiscName || '其他折扣'), -Math.min(cd, total));
+    return { lines, total: Math.max(0, total) };
+  }
+  function teFeeCollect(){
+    const room = document.getElementById('teFeeRoom').value;
+    if (!room) return null;
+    const addons = {};
+    document.querySelectorAll('#teFeeAddons input[data-aid]').forEach(i => { const v = Number(i.value) || 0; if (v > 0) addons[i.dataset.aid] = v; });
+    const f = {
+      checkin: document.getElementById('teFeeIn').value, checkout: document.getElementById('teFeeOut').value,
+      wd: Number(document.getElementById('teFeeWd').value) || 0, hd: Number(document.getElementById('teFeeHd').value) || 0,
+      room, mode: document.getElementById('teFeeMode').value || '', join: document.getElementById('teFeeJoin').value || '',
+      addons, discount: document.getElementById('teFeeDiscount').value || '',
+      customDisc: Number(document.getElementById('teFeeCustomDisc').value) || 0,
+      customDiscName: document.getElementById('teFeeCustomDiscName').value.trim()
+    };
+    const c = teFeeCompute(f); f.lines = c.lines; f.total = c.total;
+    return f;
+  }
+  function teFeeRender(){
+    const el = document.getElementById('teFeeResult');
+    const f = teFeeCollect();
+    if (!f){ el.innerHTML = '<span style="color:var(--ink-soft);">選擇房型後會自動試算費用</span>'; return; }
+    if (!f.lines.length){ el.innerHTML = '<span style="color:var(--ink-soft);">請填入住/退房日期或晚數</span>'; return; }
+    el.innerHTML = f.lines.map(l => '<div style="display:flex;justify-content:space-between;gap:8px;' + (l.amount < 0 ? 'color:#C0562B;' : '') + '"><span>' + teEsc(l.label) + '</span><span>' + teMoney(l.amount) + '</span></div>').join('')
+      + '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:700;font-size:14px;"><span>試算總計</span><span>' + teMoney(f.total) + '</span></div>';
+  }
+  function teFeeFill(f){
+    f = f || {};
+    teFeeRebuild();
+    document.getElementById('teFeeIn').value = f.checkin || ''; document.getElementById('teFeeOut').value = f.checkout || '';
+    document.getElementById('teFeeWd').value = f.wd || ''; document.getElementById('teFeeHd').value = f.hd || '';
+    document.getElementById('teFeeRoom').value = f.room || '';
+    if (f.room && document.getElementById('teFeeRoom').value !== f.room) document.getElementById('teFeeRoom').value = '';
+    teFeeRefreshOptions(f.mode, (f.join === '一間' || f.join === '兩間' || f.join) ? f.join : '');
+    const ad = f.addons || { sleep: f.sleep, curtain: f.curtain };
+    document.querySelectorAll('#teFeeAddons input[data-aid]').forEach(i => { i.value = ad[i.dataset.aid] || ''; });
+    document.getElementById('teFeeDiscount').value = f.discount || '';
+    document.getElementById('teFeeCustomDisc').value = f.customDisc || '';
+    document.getElementById('teFeeCustomDiscName').value = f.customDiscName || '';
+    teFeeRender();
+  }
+  ['teFeeIn', 'teFeeOut'].forEach(id => document.getElementById(id).addEventListener('change', () => { teFeeAutoNights(); teFeeRender(); }));
+  document.getElementById('teFeeRoom').addEventListener('change', () => { teFeeRefreshOptions(); teFeeRender(); });
+  ['teFeeWd', 'teFeeHd', 'teFeeMode', 'teFeeJoin', 'teFeeDiscount', 'teFeeCustomDisc', 'teFeeCustomDiscName'].forEach(id => { const e = document.getElementById(id); e.addEventListener('input', teFeeRender); e.addEventListener('change', teFeeRender); });
+  // 建議入住房間的勾選 → 自動帶入費用試算(只在欄位還是空的時候)
+  function teRowOptions(r, sel){
+    if (!r.dyn) return r.o;
+    const base = tePrice.rooms.map(x => x.name).concat(['改半開房']).concat((tePrice.addons || []).map(a => a.name));
+    (sel || []).forEach(v => { if (base.indexOf(v) < 0) base.push(v); });
+    return base;
+  }
+  function teFeeFromRooms(){
+    const row = document.querySelector('#teBody .te-row[data-k="rooms"]'); if (!row) return;
+    const sel = Array.from(row.querySelectorAll('.te-chip.on')).map(c => c.dataset.val);
+    const rm = tePrice.rooms.find(r => sel.indexOf(r.name) >= 0);
+    if (rm && !document.getElementById('teFeeRoom').value){ document.getElementById('teFeeRoom').value = rm.id; teFeeRefreshOptions(); }
+    const nights = (Number(document.getElementById('teFeeWd').value) || 0) + (Number(document.getElementById('teFeeHd').value) || 0);
+    (tePrice.addons || []).forEach(a => {
+      if (sel.indexOf(a.name) < 0) return;
+      const inp = document.querySelector('#teFeeAddons input[data-aid="' + a.id + '"]');
+      if (inp && !inp.value) inp.value = (a.unit === '天' || a.unit === '晚') && nights ? nights : 1;
+    });
+    teFeeRender();
+  }
+  // ----- 估價單(獨立一張 A4) -----
+  function teQuoteMeta(){
+    if (teQuoteOnly) return { pet: document.getElementById('teQName').value.trim(), phone: document.getElementById('teQPhone').value.trim() };
+    return { pet: (teCtx && teCtx.pet) || '', phone: (teCtx && teCtx.rawPhone) || '' };
+  }
+  function teQuoteHtml(f){
+    if (!f || !f.lines || !f.lines.length) return '';
+    const m = teQuoteMeta();
+    const td = 'border:1px solid #666;padding:7px 10px;';
+    const nights = (f.wd || 0) + (f.hd || 0);
+    const range = (f.checkin && f.checkout) ? (f.checkin.replace(/-/g, '/') + ' ~ ' + f.checkout.replace(/-/g, '/') + '(' + nights + '晚:平日 ' + (f.wd || 0) + '、假日 ' + (f.hd || 0) + ')') : (nights ? nights + '晚(平日 ' + (f.wd || 0) + '、假日 ' + (f.hd || 0) + ')' : '');
+    return '<div style="font-family:\'Noto Sans TC\',sans-serif;color:#111;width:100%;font-size:13px;line-height:1.6;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px;">'
+      + '<div style="font-size:24px;font-weight:700;">住宿費用估價單</div><div style="font-size:12px;">放心小寶貝寵物旅館 (inn)Heart</div></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px 28px;font-size:13.5px;margin-bottom:14px;">'
+      + (m.pet ? '<span>寶貝:<b>' + teEsc(m.pet) + '</b></span>' : '') + (m.phone ? '<span>家長電話:' + teEsc(m.phone) + '</span>' : '')
+      + '<span>估價日期:' + teFmtDate(new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">預計住宿:' + teEsc(range) + '</span>' : '') + '</div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:14px;"><tr style="background:#f3f3f3;"><td style="' + td + 'font-weight:700;">項目</td><td style="' + td + 'font-weight:700;width:120px;text-align:right;">金額</td></tr>'
+      + f.lines.map(l => '<tr><td style="' + td + (l.amount < 0 ? 'color:#C0562B;' : '') + '">' + teEsc(l.label) + '</td><td style="' + td + 'text-align:right;' + (l.amount < 0 ? 'color:#C0562B;' : '') + '">' + teMoney(l.amount) + '</td></tr>').join('')
+      + '<tr style="background:#f3f3f3;"><td style="' + td + 'font-weight:700;font-size:16px;">試算總計</td><td style="' + td + 'text-align:right;font-weight:700;font-size:16px;">' + teMoney(f.total) + '</td></tr></table>'
+      + '<div style="margin-top:14px;font-size:12.5px;color:#C0562B;font-weight:700;">' + TE_FEE_NOTE + '</div>'
+      + '<div style="margin-top:8px;font-size:11.5px;color:#555;">・平日/假日以入住當晚計算;價格以本店現行價目表為準。<br>・具有攻擊性的寶貝不提供服務;首次及超過半年未來住宿的寶貝,需先安排一次安親評估。</div>'
+      + '</div>';
+  }
+  function tePrintNow(h){
+    document.getElementById('printArea').innerHTML = h;
+    const old = document.getElementById('tePrintPage'); if (old) old.remove();
+    const st = document.createElement('style');
+    st.id = 'tePrintPage';
+    st.textContent = '@page{size:A4 portrait;margin:10mm 12mm;}';
+    document.head.appendChild(st);
+    const cleanup = () => { const e = document.getElementById('tePrintPage'); if (e) e.remove(); window.removeEventListener('afterprint', cleanup); };
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(() => { window.print(); }, 100);
+  }
+  document.getElementById('teQuotePrintBtn').addEventListener('click', () => {
+    const f = teFeeCollect();
+    if (!f || !f.lines.length){ alert('請先選好房型,並填入住/退房日期(或晚數),才能列印估價單。'); return; }
+    tePrintNow(teQuoteHtml(f));
+  });
+  // ----- 只出估價單(不用先填評估) -----
+  let teQuoteOnly = false;
+  async function openQuoteOnly(name, phone){
+    await teLoadPrice();
+    teQuoteOnly = true;
+    teCtx = { phone: normalizePhone(phone || ''), pet: name || '', rawPhone: phone || '', daycareId: null, editId: null };
+    const m = document.getElementById('trialEvalModal');
+    m.classList.add('te-quote-only');
+    document.getElementById('teWho').textContent = '住宿估價單(不需要先做安親評估)';
+    document.getElementById('teQName').value = name || ''; document.getElementById('teQPhone').value = phone || '';
+    document.getElementById('teCloseBtn').textContent = '關閉';
+    teSetLocked(false);
+    teFeeFill(null);
+    document.getElementById('trialEvalListModal').style.display = 'none';
+    m.style.display = 'flex'; m.scrollTop = 0;
+  }
+  function teLeaveQuoteOnly(){
+    teQuoteOnly = false;
+    document.getElementById('trialEvalModal').classList.remove('te-quote-only');
+    document.getElementById('teCloseBtn').textContent = '返回列表';
+  }
+  document.getElementById('quoteOnlyLink').addEventListener('click', () => openQuoteOnly('', ''));
+  document.getElementById('teListQuoteBtn').addEventListener('click', () => { if (teCtx) openQuoteOnly(teCtx.pet, teCtx.rawPhone); });
+
+  // ----- 價目表設定(後台可修改) -----
+  let pe = null;
+  async function askAdminPassword(){
+    let correct = 'innheart2026';
+    try { const snap = await getDoc(doc(db, 'settings', 'global')); if (snap.exists() && snap.data().adminPassword) correct = snap.data().adminPassword; } catch (e) {}
+    const v = prompt('修改價目表需要管理員密碼:');
+    if (v === null) return false;
+    if (v.trim() !== correct){ alert('密碼錯誤。'); return false; }
+    return true;
+  }
+  async function openPriceEditor(){
+    if (!(await askAdminPassword())) return;
+    await teLoadPrice();
+    pe = JSON.parse(JSON.stringify(tePrice));
+    peRender();
+    document.getElementById('priceEditModal').style.display = 'flex';
+    document.getElementById('priceEditModal').scrollTop = 0;
+  }
+  function peRender(){
+    const inp = (path, val, ph, num, w) => '<input data-p="' + path + '"' + (num ? ' data-num="1" type="number" min="0"' : ' type="text"') + ' value="' + teEsc(val == null ? '' : val) + '" placeholder="' + (ph || '') + '" style="' + (w ? 'width:' + w + ';flex:none;' : 'flex:1;min-width:0;') + 'padding:7px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:#2A2A2C;">';
+    const del = (act, i, j) => '<button data-act="' + act + '" data-i="' + i + '" data-j="' + (j == null ? '' : j) + '" style="flex:none;border:none;background:transparent;color:#d9534f;font-size:15px;cursor:pointer;">✕</button>';
+    const addb = (act, i, label) => '<button data-act="' + act + '" data-i="' + (i == null ? '' : i) + '" style="border:1px dashed var(--line);background:transparent;color:var(--ink-soft);border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;margin:4px 6px 0 0;">' + label + '</button>';
+    let h = '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">🏠 房型與價格</div>';
+    pe.rooms.forEach((r, i) => {
+      h += '<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">' + inp('rooms.' + i + '.name', r.name, '房型名稱') + del('delroom', i) + '</div>';
+      h += '<div style="font-size:11px;color:var(--ink-soft);">計價方式:名稱、平日價、假日價(不分平假日就填一樣)</div>';
+      (r.modes || []).forEach((m, j) => { h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;">' + inp('rooms.' + i + '.modes.' + j + '.name', m.name, '例如 一般') + inp('rooms.' + i + '.modes.' + j + '.wd', m.wd, '平日', true, '78px') + inp('rooms.' + i + '.modes.' + j + '.hd', m.hd, '假日', true, '78px') + del('delmode', i, j) + '</div>'; });
+      h += addb('addmode', i, '＋ 新增計價方式');
+      h += '<div style="font-size:11px;color:var(--ink-soft);margin-top:8px;">左右打通(每晚加價,沒有就不用填)</div>';
+      (r.joins || []).forEach((jn, j) => { h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;">' + inp('rooms.' + i + '.joins.' + j + '.name', jn.name, '例如 一間') + inp('rooms.' + i + '.joins.' + j + '.price', jn.price, '加價', true, '90px') + del('deljoin', i, j) + '</div>'; });
+      h += addb('addjoin', i, '＋ 新增打通選項') + '</div>';
+    });
+    h += addb('addroom', null, '＋ 新增房型');
+    h += '<div style="font-weight:700;font-size:13.5px;margin:16px 0 6px;">➕ 加購項目(名稱、單價、單位)</div>';
+    (pe.addons || []).forEach((a, i) => { h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;">' + inp('addons.' + i + '.name', a.name, '例如 陪睡') + inp('addons.' + i + '.price', a.price, '單價', true, '80px') + inp('addons.' + i + '.unit', a.unit, '單位', false, '56px') + del('deladdon', i) + '</div>'; });
+    h += addb('addaddon', null, '＋ 新增加購項目');
+    h += '<div style="font-weight:700;font-size:13.5px;margin:16px 0 6px;">🏷 折扣(名稱、方式、數值)</div>';
+    (pe.discounts || []).forEach((d, i) => { h += '<div style="display:flex;gap:6px;margin:4px 0;align-items:center;">' + inp('discounts.' + i + '.name', d.name, '例如 老客戶') + '<select data-p="discounts.' + i + '.type" style="flex:none;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:#2A2A2C;"><option value="pct"' + (d.type === 'pct' ? ' selected' : '') + '>打折 %</option><option value="amt"' + (d.type !== 'pct' ? ' selected' : '') + '>折抵 元</option></select>' + inp('discounts.' + i + '.value', d.value, '數值', true, '70px') + del('deldisc', i) + '</div>'; });
+    h += addb('adddisc', null, '＋ 新增折扣');
+    h += '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">打折 % 填「扣掉的百分比」,例如 10 代表打九折;折抵填要少收的金額。</div>';
+    document.getElementById('pePriceBody').innerHTML = h;
+  }
+  function peSet(path, val){
+    const k = path.split('.'); let o = pe;
+    for (let i = 0; i < k.length - 1; i++) o = o[k[i]];
+    o[k[k.length - 1]] = val;
+  }
+  document.getElementById('pePriceBody').addEventListener('input', e => {
+    const t = e.target; if (!t.dataset.p) return;
+    peSet(t.dataset.p, t.dataset.num ? (t.value === '' ? '' : Number(t.value)) : t.value);
+  });
+  document.getElementById('pePriceBody').addEventListener('change', e => {
+    const t = e.target; if (t.tagName === 'SELECT' && t.dataset.p) peSet(t.dataset.p, t.value);
+  });
+  document.getElementById('pePriceBody').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const act = b.dataset.act, i = b.dataset.i === '' ? null : Number(b.dataset.i), j = b.dataset.j === '' || b.dataset.j == null ? null : Number(b.dataset.j);
+    const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    if (act === 'addroom') pe.rooms.push({ id: uid('r'), name: '', modes: [{ name: '一般', wd: '', hd: '' }], joins: [] });
+    else if (act === 'delroom'){ if (!confirm('確定刪除這個房型嗎?')) return; pe.rooms.splice(i, 1); }
+    else if (act === 'addmode') pe.rooms[i].modes.push({ name: '', wd: '', hd: '' });
+    else if (act === 'delmode') pe.rooms[i].modes.splice(j, 1);
+    else if (act === 'addjoin'){ pe.rooms[i].joins = pe.rooms[i].joins || []; pe.rooms[i].joins.push({ name: '', price: '' }); }
+    else if (act === 'deljoin') pe.rooms[i].joins.splice(j, 1);
+    else if (act === 'addaddon') pe.addons.push({ id: uid('a'), name: '', price: '', unit: '次' });
+    else if (act === 'deladdon') pe.addons.splice(i, 1);
+    else if (act === 'adddisc') pe.discounts.push({ id: uid('d'), name: '', type: 'pct', value: '' });
+    else if (act === 'deldisc') pe.discounts.splice(i, 1);
+    peRender();
+  });
+  document.getElementById('peCancelBtn').addEventListener('click', () => { document.getElementById('priceEditModal').style.display = 'none'; });
+  document.getElementById('peResetBtn').addEventListener('click', () => {
+    if (!confirm('確定要還原成最初的預設價目表嗎?(目前的修改會消失,按「儲存」後才會生效)')) return;
+    pe = JSON.parse(JSON.stringify(TE_PRICE_DEFAULT)); peRender();
+  });
+  document.getElementById('peSaveBtn').addEventListener('click', () => guardedSubmit(document.getElementById('peSaveBtn'), '儲存價目表', async () => {
+    const clean = { rooms: [], addons: [], discounts: [] };
+    for (const r of pe.rooms){
+      if (!String(r.name).trim()) { alert('有房型沒有填名稱,請補上或刪除。'); return; }
+      const modes = (r.modes || []).filter(m => String(m.name).trim() || m.wd !== '' || m.hd !== '');
+      if (!modes.length || modes.some(m => !String(m.name).trim() || m.wd === '' || m.hd === '')){ alert('「' + r.name + '」的計價方式請填完整(名稱、平日價、假日價)。'); return; }
+      const joins = (r.joins || []).filter(j => String(j.name).trim() || j.price !== '');
+      if (joins.some(j => !String(j.name).trim() || j.price === '')){ alert('「' + r.name + '」的打通選項請填完整(名稱、加價)。'); return; }
+      clean.rooms.push({ id: r.id, name: String(r.name).trim(), modes: modes.map(m => ({ name: String(m.name).trim(), wd: Number(m.wd), hd: Number(m.hd) })), joins: joins.map(j => ({ name: String(j.name).trim(), price: Number(j.price) })) });
+    }
+    for (const a of (pe.addons || [])){
+      if (!String(a.name).trim() && a.price === '') continue;
+      if (!String(a.name).trim() || a.price === ''){ alert('加購項目請填完整(名稱、單價)。'); return; }
+      clean.addons.push({ id: a.id, name: String(a.name).trim(), price: Number(a.price), unit: String(a.unit || '次').trim() || '次' });
+    }
+    for (const d of (pe.discounts || [])){
+      if (!String(d.name).trim() && d.value === '') continue;
+      if (!String(d.name).trim() || d.value === ''){ alert('折扣請填完整(名稱、數值)。'); return; }
+      clean.discounts.push({ id: d.id, name: String(d.name).trim(), type: d.type === 'amt' ? 'amt' : 'pct', value: Number(d.value) });
+    }
+    if (!clean.rooms.length){ alert('至少要保留一個房型。'); return; }
+    await setDoc(doc(db, 'settings', 'global'), { priceList: clean, priceListUpdatedAt: serverTimestamp() }, { merge: true });
+    tePrice = clean;
+    document.getElementById('priceEditModal').style.display = 'none';
+    if (document.getElementById('trialEvalModal').style.display !== 'none'){
+      const cur = teFeeCollect(); teFeeFill(cur);
+      const row = document.querySelector('#teBody .te-row[data-k="rooms"]');
+      if (row && !teLocked){ /* 房間選項會在下次開啟評估表時更新 */ }
+    }
+    alert('價目表已儲存。');
+  }));
+  document.getElementById('priceListLink').addEventListener('click', openPriceEditor);
+  document.getElementById('teFeeEditPriceLink').addEventListener('click', openPriceEditor);
+
   function teCollect(){
     const answers = {}, extras = {}, notes = {};
     document.querySelectorAll('#teBody .te-row').forEach(row => {
@@ -20676,6 +21045,7 @@ var qrcode = function() {
       weight: document.getElementById('teWeight').value.trim(),
       evaluatedAtMs: dt.getTime(),
       answers, extras, notes,
+      fee: teFeeCollect(),
       staff: currentStaffName || ''
     };
   }
@@ -20730,6 +21100,8 @@ var qrcode = function() {
   let teList = [];
   async function openTrialEval(phone, pet, daycareId){
     teCtx = { phone: normalizePhone(phone), pet, daycareId: daycareId || null, editId: null, rawPhone: phone };
+    teLeaveQuoteOnly();
+    await teLoadPrice();
     await showTeList();
   }
   async function showTeList(){
@@ -20761,6 +21133,7 @@ var qrcode = function() {
   function openTeForm(ev){
     teCtx.editId = ev ? ev.id : null;
     teBuildForm(ev);
+    teFeeFill(ev && ev.fee);
     document.getElementById('teWho').textContent = teCtx.pet + '・家長 ' + teCtx.rawPhone + (ev && ev.draft ? '(草稿・繼續填寫)' : ev ? '(查看／修改)' : '(新增)');
     document.getElementById('teWeight').value = (ev && ev.weight) || '';
     document.getElementById('teDate').value = toDatetimeLocalValue(new Date(ev && ev.evaluatedAtMs ? ev.evaluatedAtMs : Date.now()));
@@ -20777,7 +21150,10 @@ var qrcode = function() {
   });
   document.getElementById('teNewBtn').addEventListener('click', () => openTeForm(null));
   document.getElementById('teListCloseBtn').addEventListener('click', () => { document.getElementById('trialEvalListModal').style.display = 'none'; });
-  document.getElementById('teCloseBtn').addEventListener('click', () => showTeList());
+  document.getElementById('teCloseBtn').addEventListener('click', () => {
+    if (teQuoteOnly){ teLeaveQuoteOnly(); document.getElementById('trialEvalModal').style.display = 'none'; return; }
+    showTeList();
+  });
   function teValidate(){
     const missing = [];
     document.querySelectorAll('#teBody .te-row').forEach(r => { r.style.background = ''; });
@@ -20790,7 +21166,7 @@ var qrcode = function() {
     TE_SECTIONS.forEach(sec => sec.rows.forEach(r => {
       const row = document.querySelector('#teBody .te-row[data-k="' + r.k + '"]');
       let ok;
-      if (r.o.length) ok = row.querySelectorAll('.te-chip.on').length > 0;
+      if (r.o.length || r.dyn) ok = row.querySelectorAll('.te-chip.on').length > 0;
       else { const ex = row.querySelector('.te-extra'); ok = !!(ex && ex.value.trim()); }
       if (!ok){
         missing.push(r.q.replace(/\(可複選\)/, ''));
@@ -20861,7 +21237,7 @@ var qrcode = function() {
         + '<table style="width:100%;border-collapse:collapse;table-layout:fixed;">';
       sec.rows.forEach(r => {
         const sel = ev.answers[r.k] || [];
-        let opts = r.o.map(o => (sel.indexOf(o) >= 0 ? '☑ ' : '□ ') + teEsc(o)).join('　');
+        let opts = teRowOptions(r, sel).map(o => (sel.indexOf(o) >= 0 ? '☑ ' : '□ ') + teEsc(o)).join('　');
         if (r.k === 'validity'){ const xd = teExpiryDate(ev.evaluatedAtMs, sel[0]); if (xd) opts += '　<b>到期日:' + teFmtDate(xd) + '</b>'; }
         if (ev.extras[r.k]) opts += (opts ? '　' : '') + '<u>' + teEsc(r.extra || '') + ':' + teEsc(ev.extras[r.k]) + '</u>';
         const n = ev.notes[r.k] ? teEsc(ev.notes[r.k]) : '';
@@ -20873,6 +21249,7 @@ var qrcode = function() {
       h += '</table>';
     });
     h += '</div>';
+    if (ev.fee && ev.fee.lines && ev.fee.lines.length) h += '<div style="page-break-before:always;break-before:page;">' + teQuoteHtml(ev.fee) + '</div>';
     document.getElementById('printArea').innerHTML = h;
     const st = document.createElement('style');
     st.id = 'tePrintPage';
