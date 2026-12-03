@@ -204,7 +204,7 @@
       </button>
       <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-11-30-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-03-2</div>
     </div>
   </div>
 
@@ -582,6 +582,7 @@
         <div class="chip" data-slot="🐾環境刺激與社交反應">🐾環境刺激與社交反應</div>
         <div class="chip" data-slot="疲勞度與回家狀態">疲勞度與回家狀態</div>
         <div class="chip" data-slot="🎯每日訓練">🎯每日訓練</div>
+        <div class="chip" data-slot="✏️其他">✏️其他</div>
         <div class="chip warn" data-slot="⚠️特殊事件">⚠️特殊事件</div>
       </div>
     </div>
@@ -1814,6 +1815,7 @@
     <div id="teBody"></div>
     <div class="submit-row" style="margin-top:16px;">
       <button class="submit-btn" id="teSaveBtn">儲存評估表</button>
+      <button class="small-btn" id="teDraftBtn" style="width:100%;margin-top:8px;background:var(--ochre);color:#2A2A2C;">💾 暫存草稿(之後再繼續填)</button>
     </div>
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button class="small-btn" id="tePrintBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">🖨 列印</button>
@@ -19308,6 +19310,7 @@ var qrcode = function() {
     '🎯散步時段': 'walk', '💤休息與情緒調節': 'rest',
     '🐾環境刺激與社交反應': 'reactivity', '疲勞度與回家狀態': 'postwalk',
     '🎯每日訓練': 'training',
+    '✏️其他': 'other',
     '⚠️特殊事件': 'special'
   };
 
@@ -19953,6 +19956,15 @@ var qrcode = function() {
         });
       });
     }
+    else if (kind === 'other'){
+      area.innerHTML = `
+        <div class="field">
+          <div class="glabel-row"><label style="margin:0;">其他(自行登打)</label><label class="photo-mini">📷<input type="file" accept="image/*" class="mini-photo-input"></label></div>
+          <textarea id="dcOtherNoteText" style="min-height:140px;" placeholder="想到什麼就記什麼,例如:今天特別黏人、跟誰玩得很開心…"></textarea>
+        </div>
+        <div class="submit-row"><button class="submit-btn" id="dcSlotSubmitBtn">送出</button></div>
+      `;
+    }
     const dcSubmitRow = area.querySelector('.submit-row');
     if (dcSubmitRow){
       dcSubmitRow.insertAdjacentHTML('beforebegin', `
@@ -20375,6 +20387,10 @@ var qrcode = function() {
         if (note) staffNote = note;
         if (!parts.length) throw new Error('請至少填寫特殊事件的詳細內容');
         content = parts.join('；');
+      } else if (kind === 'other'){
+        const t = txtVal('dcOtherNoteText');
+        if (!t) throw new Error('請填寫要記錄的內容');
+        content = t;
       }
 
       if (staffNote) content = content ? (content + '。' + staffNote) : staffNote;
@@ -20692,21 +20708,22 @@ var qrcode = function() {
     const snap = await getDoc(doc(db, 'members', normalizePhone(phone)));
     const m = snap.exists() ? snap.data() : {};
     let list = (m.trialEvalList && m.trialEvalList[pet]) ? m.trialEvalList[pet].slice() : [];
-    if (!list.length && m.trialEvals && m.trialEvals[pet]){ const o = Object.assign({}, m.trialEvals[pet]); o.id = o.id || 'te_legacy'; list = [o]; }
+    if (!list.some(x => !x.draft) && m.trialEvals && m.trialEvals[pet]){ const o = Object.assign({}, m.trialEvals[pet]); o.id = o.id || 'te_legacy'; list = [o]; }
     list.sort((a, b) => (b.evaluatedAtMs || 0) - (a.evaluatedAtMs || 0));
     return list;
   }
   async function refreshTrialEvalButtons(phone, pet, daycareId){
     try {
       const list = await loadTrialEvalList(phone, pet);
-      const ev = list[0];
-      const label = ev ? ('🐾 安親評估表(共 ' + list.length + ' 份・最新 ' + teDateLabel(ev) + (Date.now() > ((teExpiryDate(ev.evaluatedAtMs, ev.answers && ev.answers.validity && ev.answers.validity[0]) || {getTime:()=>Infinity}).getTime()) ? '・已逾效期' : '') + ')') : '';
+      const done = list.filter(x => !x.draft), hasDraft = list.length > done.length;
+      const ev = done[0];
+      const label = ev ? ('🐾 安親評估表(共 ' + done.length + ' 份・最新 ' + teDateLabel(ev) + (Date.now() > ((teExpiryDate(ev.evaluatedAtMs, ev.answers && ev.answers.validity && ev.answers.validity[0]) || {getTime:()=>Infinity}).getTime()) ? '・已逾效期' : '') + (hasDraft ? '・有草稿' : '') + ')') : (hasDraft ? '🐾 安親評估表(有暫存草稿)' : '');
       if (daycareId){
-        document.getElementById('dcTrialEvalBtn').textContent = ev ? label : '🐾 住宿試安親評估';
+        document.getElementById('dcTrialEvalBtn').textContent = label || '🐾 住宿試安親評估';
       } else {
         const w = document.getElementById('recTrialEvalWrap');
-        w.style.display = ev ? 'block' : 'none';
-        if (ev) document.getElementById('recTrialEvalBtn').textContent = label;
+        w.style.display = label ? 'block' : 'none';
+        if (label) document.getElementById('recTrialEvalBtn').textContent = label;
       }
     } catch (e) { console.warn('trial eval lookup failed', e); }
   }
@@ -20722,11 +20739,17 @@ var qrcode = function() {
     if (!teList.length){
       body.innerHTML = '<div style="font-size:12.5px;color:var(--ink-soft);padding:14px 0;">還沒有評估紀錄,點右上角「＋ 新增評估表」開始填寫。</div>';
     } else {
+      const latestIdx = teList.findIndex(x => !x.draft);
       body.innerHTML = teList.map((e, i) => {
         const d = new Date(e.evaluatedAtMs || 0);
+        if (e.draft){
+          return '<div class="te-list-item" data-i="' + i + '" style="border:2px dashed var(--ochre);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff;color:#2A2A2C;">'
+            + '<div style="font-weight:700;font-size:13px;">📝 草稿(尚未完成)　<span style="font-weight:400;font-size:11.5px;color:#666;">' + teEsc(d.toLocaleString('zh-TW', { hour12:false })) + '</span></div>'
+            + '<div style="font-size:12px;margin-top:3px;color:#666;">點進去繼續填寫' + (e.weight ? '・體重 ' + teEsc(e.weight) : '') + (e.staff ? '・' + teEsc(e.staff) : '') + '</div></div>';
+        }
         const overall = ((e.answers && e.answers.overall) || []).join('、') || '未勾選評估結果';
         return '<div class="te-list-item" data-i="' + i + '" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff;color:#2A2A2C;">'
-          + '<div style="font-weight:700;font-size:13px;">' + teEsc(d.toLocaleString('zh-TW', { hour12:false })) + (i === 0 ? '　<span style="color:var(--pine);">最新</span>' : '') + '</div>'
+          + '<div style="font-weight:700;font-size:13px;">' + teEsc(d.toLocaleString('zh-TW', { hour12:false })) + (i === latestIdx ? '　<span style="color:var(--pine);">最新</span>' : '') + '</div>'
           + '<div style="font-size:12px;margin-top:3px;">' + teEsc(overall) + (e.weight ? '・體重 ' + teEsc(e.weight) : '') + '</div>'
           + '<div style="font-size:11.5px;color:#666;margin-top:2px;">' + teEsc(teExpiryText(e)) + (e.staff ? '・' + teEsc(e.staff) : '') + '</div></div>';
       }).join('');
@@ -20738,12 +20761,13 @@ var qrcode = function() {
   function openTeForm(ev){
     teCtx.editId = ev ? ev.id : null;
     teBuildForm(ev);
-    document.getElementById('teWho').textContent = teCtx.pet + '・家長 ' + teCtx.rawPhone + (ev ? '(查看／修改)' : '(新增)');
+    document.getElementById('teWho').textContent = teCtx.pet + '・家長 ' + teCtx.rawPhone + (ev && ev.draft ? '(草稿・繼續填寫)' : ev ? '(查看／修改)' : '(新增)');
     document.getElementById('teWeight').value = (ev && ev.weight) || '';
     document.getElementById('teDate').value = toDatetimeLocalValue(new Date(ev && ev.evaluatedAtMs ? ev.evaluatedAtMs : Date.now()));
     document.getElementById('teDeleteBtn').style.display = ev ? 'block' : 'none';
     teUpdateExpiry();
-    teSetLocked(!!ev);
+    teSetLocked(!!ev && !ev.draft);
+    document.getElementById('teDraftBtn').style.display = (!ev || ev.draft) ? 'block' : 'none';
     document.getElementById('trialEvalListModal').style.display = 'none';
     const m = document.getElementById('trialEvalModal');
     m.style.display = 'flex'; m.scrollTop = 0;
@@ -20787,6 +20811,18 @@ var qrcode = function() {
     return list;
   }
   document.getElementById('teSaveBtn').addEventListener('click', () => { if (!teValidate()) return; teDoSave(); });
+  document.getElementById('teDraftBtn').addEventListener('click', () => guardedSubmit(document.getElementById('teDraftBtn'), '💾 暫存草稿(之後再繼續填)', async () => {
+    if (!teCtx) return;
+    const ev = teCollect();
+    ev.draft = true;
+    ev.id = teCtx.editId || ('te_' + Date.now());
+    const list = (await loadTrialEvalList(teCtx.phone, teCtx.pet)).filter(x => x.id !== ev.id);
+    list.push(ev);
+    await teWriteList(list);
+    refreshTrialEvalButtons(teCtx.phone, teCtx.pet, teCtx.daycareId);
+    alert('已暫存草稿,之後可以從評估表列表點進去繼續填寫(家長端看不到草稿)');
+    await showTeList();
+  }));
   const teDoSave = () => guardedSubmit(document.getElementById('teSaveBtn'), '儲存', async () => {
     if (!teCtx) return;
     const ev = teCollect();
