@@ -159,6 +159,52 @@
     #printArea .summary-table th, #printArea .summary-table td{border:1px solid #999;padding:8px 10px;text-align:left;vertical-align:top;color:#111;}
     #printArea .summary-table th{width:32%;background:#f2f2f2;font-weight:700;}
     #printArea .summary-table td{white-space:pre-line;}
+
+    /* ===== 列印風格:仿放心小寶貝價目表(薰衣草紫外框、圓角白卡、膠囊標籤) ===== */
+    html.pt-on, html.pt-on body{background:#B9B3D9 !important;display:block !important;margin:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    #printArea.pt{display:block !important;width:100% !important;box-sizing:border-box;background:#fff !important;color:#1d1b26;border-radius:26px;padding:9mm 10mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    #printArea.pt *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    #printArea.pt .pt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+    #printArea.pt .pt-brand{font-size:26px;font-weight:900;letter-spacing:2px;}
+    #printArea.pt .pt-sub{font-size:19px;font-weight:900;letter-spacing:2px;}
+    #printArea.pt .pt-sub sup{font-size:9px;letter-spacing:0;}
+    #printArea.pt .pt-tabs{display:flex;background:#E4E1F0;margin-bottom:10px;}
+    #printArea.pt .pt-tabs span{flex:1;text-align:center;padding:7px 4px;font-size:12.5px;font-weight:700;letter-spacing:2px;color:#3a3750;border-left:1.5px solid #1d1b26;}
+    #printArea.pt .pt-tabs span:first-child{border-left:none;}
+    #printArea.pt .pt-tabs span.on{background:#B9B3DC;color:#1d1b26;font-weight:900;}
+    #printArea.pt .pt-title{display:flex;justify-content:center;align-items:center;gap:10px;font-size:29px;font-weight:900;letter-spacing:6px;margin:4px 0 8px;}
+    #printArea.pt .pt-title.left{justify-content:flex-start;font-size:24px;margin:16px 0 6px;}
+    #printArea.pt .pt-bub{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:38px;padding:0 4px;background:#B9B3D9;color:#1d1b26;border-radius:22px 22px 22px 3px;font-size:21px;font-weight:900;letter-spacing:0;}
+    #printArea.pt .pt-hd.cmp .pt-brand{font-size:19px;}
+    #printArea.pt .pt-hd.cmp .pt-sub{font-size:14px;}
+    #printArea.pt .pt-hd.cmp .pt-tabs span{padding:4px 2px;font-size:10.5px;}
+    #printArea.pt .pt-hd.cmp .pt-title{font-size:19px;margin:2px 0 4px;letter-spacing:4px;}
+    #printArea.pt .pt-hd.cmp .pt-bub{min-width:30px;height:26px;font-size:14px;border-radius:15px 15px 15px 3px;}
+    #printArea.pt .pt-hd.cmp .pt-head, #printArea.pt .pt-hd.cmp .pt-tabs{margin-bottom:5px;}
+    #printArea.pt .pt-pill{display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 11px;font-weight:900;letter-spacing:1px;}
+    #printArea.pt .pt-pill.big{font-size:16px;padding:3px 16px;}
+    #printArea.pt .pt-note{background:#E4E1F0;border-top:1.5px solid #1d1b26;border-bottom:1.5px solid #1d1b26;padding:5px 9px;font-weight:700;font-size:12px;line-height:1.55;white-space:pre-line;}
+    #printArea.pt .pt-rule{border-top:1.5px solid #1d1b26;margin:7px 0;}
+    #printArea.pt .pt-dash{border-top:2px dashed #4b4580;margin:8px 0;}
+    #printArea.pt .pt-meta{font-size:12px;color:#3a3750;font-weight:700;margin:2px 0 8px;line-height:1.6;}
+    #printArea.pt .pt-info{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;margin:8px 0 10px;align-items:center;}
+    #printArea.pt .pt-size{font-size:11.5px;text-align:center;font-weight:700;padding:5px 0;border-top:1.5px solid #1d1b26;border-bottom:1.5px solid #1d1b26;margin:8px 0;}
+    #printArea.pt .pt-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 2px;border-bottom:2px dashed #4b4580;font-size:14px;font-weight:700;}
+    #printArea.pt .pt-line .amt{font-size:16px;font-weight:900;white-space:nowrap;}
+    #printArea.pt .pt-line.neg{color:#C0562B;}
+    #printArea.pt .pt-total{display:flex;justify-content:space-between;align-items:center;padding:10px 2px 6px;font-size:26px;font-weight:900;}
+    #printArea.pt .pt-list{margin:0;padding:0;list-style:none;font-size:12.5px;font-weight:700;line-height:1.7;}
+    #printArea.pt .pt-list li:before{content:"•";margin-right:6px;}
+    #printArea.pt .pt-sec{font-size:12px;font-weight:900;letter-spacing:2px;margin:5px 0 2px;display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:0 12px;}
+    #printArea.pt h2{font-size:17px;font-weight:900;letter-spacing:3px;border:none;margin:16px 0 6px;padding:0;}
+    #printArea.pt p{margin:4px 0;}
+    #printArea.pt .pentry{border-bottom:1.5px dashed #4b4580;padding-bottom:8px;}
+    #printArea.pt .pentry .ptime{display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:0 11px;font-weight:900;margin-right:8px;}
+    #printArea.pt .pentry .pcat{color:#4b4580;font-weight:700;}
+    #printArea.pt .pphotos img{border-radius:10px;}
+    #printArea.pt .summary-page{page-break-before:always;break-before:page;}
+    #printArea.pt .summary-table th{background:#E4E1F0;}
+    #printArea.pt .summary-table th, #printArea.pt .summary-table td{border:1px solid #8c86b8;}
   }
   .ft-hide{display:none !important;}
   .te-chip{display:inline-block;padding:6px 11px;margin:3px 4px 3px 0;border-radius:999px;border:1px solid var(--line);background:#fff;color:#2A2A2C;font-size:12.5px;cursor:pointer;user-select:none;}
@@ -206,7 +252,7 @@
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="priceListLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">💰 價目表設定</div>
       <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-04-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-04-5</div>
     </div>
   </div>
 
@@ -1846,7 +1892,7 @@
         <div class="field" style="flex:1;margin-bottom:8px;"><label>平日晚數</label><input type="number" min="0" id="teFeeWd" placeholder="0"></div>
         <div class="field" style="flex:1;margin-bottom:8px;"><label>假日晚數</label><input type="number" min="0" id="teFeeHd" placeholder="0"></div>
       </div>
-      <div style="font-size:11px;color:var(--ink-soft);margin:-2px 0 8px;">選好日期會自動算晚數(週五、週六晚算假日);遇連假請手動調整平日/假日晚數。</div>
+      <div style="font-size:11px;color:var(--ink-soft);margin:-2px 0 8px;">選好日期會自動算晚數(週六、週日晚算假日);遇連假請手動調整平日/假日晚數。</div>
       <div class="field" style="margin-bottom:8px;"><label>房型</label>
         <select id="teFeeRoom"><option value="">(不試算)</option></select></div>
       <div class="field" id="teFeeModeWrap" style="margin-bottom:8px;display:none;"><label>計價方式</label><select id="teFeeMode"></select></div>
@@ -14536,40 +14582,52 @@ var qrcode = function() {
   function doPrintParentRecordCard(kind, id, petName, rangeText){
     const url = parentRecUrl(kind, id);
     const label = { s: '住宿', d: '安親', h: '到府保母' }[kind] || '';
-    document.getElementById('printArea').innerHTML = `
-      <div style="max-width:380px;margin:0 auto;text-align:center;font-family:'Noto Sans TC',sans-serif;">
-        <h1 style="font-size:18px;margin-bottom:2px;">(inn)heart 寶貝紀錄小卡</h1>
-        <p style="font-size:12px;color:#888;margin:0 0 6px;">${label}照護紀錄</p>
-        <p style="font-size:20px;font-weight:700;margin:8px 0 2px;">${(petName || '').replace(/</g,'&lt;')}</p>
-        <p style="font-size:12px;color:#555;margin:0;">${(rangeText || '').replace(/</g,'&lt;')}</p>
-        <img src="${generateQrDataUrl(url)}" style="width:240px;height:240px;margin:14px 0;">
-        <p style="font-size:12.5px;color:#333;margin:0 0 8px;">📱 手機掃描 QR Code,即可查看寶貝這次的完整紀錄與照片</p>
-        <p style="font-size:11px;color:#777;text-align:left;border-top:1px solid #ddd;padding-top:10px;margin:0;">
-          ・第一次請輸入寶貝登記的手機號碼(已綁定 LINE 者會自動進入)。<br>
-          ・照片保留至結束後 5 天,文字紀錄永久保存。<br>
-          ・QR Code 只會帶您到登入頁,沒有手機號碼驗證看不到任何資料,仍請避免公開轉傳。
-        </p>
-      </div>`;
-    printWhenImagesReady();
+    const pk = { s: 'hotel', d: 'daycare', h: 'sitter' }[kind] || 'hotel';
+    const esc = x => String(x || '').replace(/</g, '&lt;');
+    ptPrint(ptHead(pk, '寶貝紀錄小卡', '♥')
+      + '<div style="text-align:center;">'
+      + '<div class="pt-meta">' + label + '照護紀錄</div>'
+      + '<div style="margin:6px 0 4px;"><span class="pt-pill big" style="font-size:24px;padding:4px 26px;">' + esc(petName) + '</span></div>'
+      + '<div style="font-size:13px;font-weight:700;color:#3a3750;">' + esc(rangeText) + '</div>'
+      + '<img src="' + generateQrDataUrl(url) + '" style="width:280px;height:280px;margin:14px 0;border:3px solid #B9B3D9;border-radius:18px;padding:10px;">'
+      + '<div style="font-size:13.5px;font-weight:900;margin-bottom:10px;">📱 手機掃描 QR Code,即可查看寶貝這次的完整紀錄與照片</div></div>'
+      + '<div class="pt-note" style="font-size:11.5px;">・第一次請輸入寶貝登記的手機號碼(已綁定 LINE 者會自動進入)。\n・照片保留至結束後 5 天,文字紀錄永久保存。\n・QR Code 只會帶您到登入頁,沒有手機號碼驗證看不到任何資料,仍請避免公開轉傳。</div>');
   }
   function parentCardLabel(kind){ return { s: '住宿', d: '安親', h: '到府保母' }[kind] || ''; }
   function downloadParentRecordCard(kind, id, petName, rangeText){
     const url = parentRecUrl(kind, id);
     const img = new Image();
     img.onload = () => {
-      const W = 720, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const W = 720, H = 1060, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const g = cv.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-      g.textAlign = 'center'; g.fillStyle = '#222';
       const F = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
-      g.font = '700 38px ' + F; g.fillText('(inn)heart 寶貝紀錄小卡', W/2, 80);
-      g.fillStyle = '#888'; g.font = '26px ' + F; g.fillText(parentCardLabel(kind) + '照護紀錄', W/2, 124);
-      g.fillStyle = '#222'; g.font = '700 46px ' + F; g.fillText(petName || '', W/2, 200);
-      g.fillStyle = '#555'; g.font = '26px ' + F; g.fillText(rangeText || '', W/2, 246);
-      g.imageSmoothingEnabled = false; g.drawImage(img, 120, 290, 480, 480);
-      g.fillStyle = '#333'; g.font = '27px ' + F; g.fillText('手機掃描 QR Code,查看寶貝這次的完整紀錄', W/2, 835);
-      g.fillStyle = '#777'; g.font = '22px ' + F; g.textAlign = 'left';
-      ['・第一次請輸入寶貝登記的手機號碼(已綁定 LINE 者自動進入)', '・照片保留至結束後 5 天,文字紀錄永久保存', '・沒有手機號碼驗證看不到任何資料,仍請避免公開轉傳'].forEach((t, i) => g.fillText(t, 50, 900 + i * 34));
+      const rr = (x, y, w, h, r, fill) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = fill; g.fill(); };
+      g.fillStyle = '#B9B3D9'; g.fillRect(0, 0, W, H);
+      rr(28, 28, W - 56, H - 56, 46, '#fff');
+      const k = { s: [0, '寵物旅館', 'Hotel'], d: [1, '寵物安親', 'Day Care'], h: [2, '居家保姆', 'Sitter'] }[kind] || [0, '寵物旅館', 'Hotel'];
+      g.textBaseline = 'alphabetic';
+      g.textAlign = 'left'; g.fillStyle = '#1d1b26'; g.font = '900 44px ' + F; g.fillText('放心小寶貝', 64, 108);
+      g.textAlign = 'right'; g.font = '900 30px ' + F; g.fillText(k[1] + ' Pet(' + k[2] + ')', W - 64, 106);
+      const tabs = ['寵物旅館 Pet Hotel', '寵物安親 Day Care', '居家保姆 Pet Sitter'], tx = 64, tw = (W - 128) / 3;
+      rr(tx, 132, tw * 3, 46, 0, '#E4E1F0');
+      rr(tx + tw * k[0], 132, tw, 46, 0, '#B9B3DC');
+      g.fillStyle = '#1d1b26'; g.fillRect(tx + tw - 1, 132, 2, 46); g.fillRect(tx + tw * 2 - 1, 132, 2, 46);
+      g.textAlign = 'center'; g.font = '700 20px ' + F; g.fillStyle = '#1d1b26';
+      tabs.forEach((t, i) => g.fillText(t, tx + tw * i + tw / 2, 163));
+      g.font = '900 48px ' + F; g.fillStyle = '#1d1b26'; g.fillText('寶貝紀錄小卡', W / 2 - 30, 262);
+      rr(W / 2 + 130, 226, 60, 50, 26, '#B9B3D9'); g.fillStyle = '#1d1b26'; g.font = '900 28px ' + F; g.fillText('♥', W / 2 + 160, 262);
+      g.font = '700 24px ' + F; g.fillStyle = '#4b4580'; g.fillText(parentCardLabel(kind) + '照護紀錄', W / 2, 308);
+      const name = petName || '';
+      g.font = '900 38px ' + F; const nw = Math.max(200, g.measureText(name).width + 70);
+      rr(W / 2 - nw / 2, 330, nw, 62, 31, '#9A92C9'); g.fillStyle = '#fff'; g.fillText(name, W / 2, 374);
+      g.fillStyle = '#3a3750'; g.font = '700 24px ' + F; g.fillText(rangeText || '', W / 2, 428);
+      rr(130, 452, 460, 460, 26, '#B9B3D9'); rr(136, 458, 448, 448, 22, '#fff');
+      g.imageSmoothingEnabled = false; g.drawImage(img, 156, 478, 408, 408);
+      g.imageSmoothingEnabled = true;
+      g.fillStyle = '#1d1b26'; g.font = '900 25px ' + F; g.fillText('手機掃描 QR Code,查看寶貝這次的完整紀錄', W / 2, 960);
+      g.fillStyle = '#E4E1F0'; g.fillRect(64, 980, W - 128, 4); g.fillRect(64, 980, W - 128, 0);
+      rr(64, 984, W - 128, 4, 0, '#1d1b26'); rr(64, 988, W - 128, 36, 0, '#E4E1F0');
+      g.fillStyle = '#4b4580'; g.font = '700 19px ' + F; g.fillText('第一次請輸入寶貝登記的手機號碼・沒有手機號碼驗證看不到資料', W / 2, 1013);
       cv.toBlob(b => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(b);
@@ -14635,14 +14693,16 @@ var qrcode = function() {
       altText: '(inn)heart 接回小卡',
       contents: {
         type: 'bubble',
+        styles: { header: { backgroundColor: '#B9B3D9' }, body: { backgroundColor: '#FFFFFF' }, footer: { backgroundColor: '#E4E1F0' } },
+        header: { type: 'box', layout: 'vertical', contents: [ { type: 'text', text: '放心小寶貝', weight: 'bold', size: 'lg', color: '#1d1b26' }, { type: 'text', text: '接回小卡', weight: 'bold', size: 'sm', color: '#4b4580' } ] },
         hero: { type: 'image', url: qrImageUrl, size: 'full', aspectRatio: '1:1', aspectMode: 'fit', backgroundColor: '#FFFFFF' },
         body: {
           type: 'box',
           layout: 'vertical',
           contents: [
-            { type: 'text', text: '(inn)heart 接回小卡', weight: 'bold', size: 'md' },
+            { type: 'text', text: '(inn)heart 接回小卡', weight: 'bold', size: 'md', color: '#4b4580' },
             { type: 'text', text: '接回寶貝時,請出示此 QR Code 給工作人員掃描核對', size: 'xs', color: '#888888', wrap: true, margin: 'sm' },
-            ...(verifyToken ? [{ type: 'text', text: '掃描不到時,可直接告知工作人員核對代碼:' + verifyToken, size: 'xs', color: '#3F5D4E', wrap: true, margin: 'md' }] : []),
+            ...(verifyToken ? [{ type: 'text', text: '掃描不到時,可直接告知工作人員核對代碼:' + verifyToken, size: 'xs', color: '#6a62a8', weight: 'bold', wrap: true, margin: 'md' }] : []),
             { type: 'text', text: '⚠️ 為了寶貝安全,條碼禁止隨意傳送或交付給非接送者的其他人。若條碼遺失,請務必立即主動告知,以便旅館更加嚴謹審核接送者身份。', size: 'xs', color: '#E57373', wrap: true, margin: 'md' }
           ]
         }
@@ -15269,16 +15329,12 @@ var qrcode = function() {
 
   function showPickupCard(roomId, verifyToken){
     const localQrDataUrl = generateQrDataUrl(buildVerifyUrl(verifyToken));
-    document.getElementById('printArea').innerHTML = `
-      <div style="max-width:380px;margin:0 auto;text-align:center;font-family:'Noto Sans TC',sans-serif;">
-        <h1 style="font-size:18px;margin-bottom:4px;">(inn)heart 接回小卡</h1>
-        <p style="font-size:12px;color:#888;margin-top:0;">接回寶貝時,請出示此卡讓工作人員掃描核對</p>
-        <img src="${localQrDataUrl}" style="width:260px;height:260px;margin:16px 0;">
-        <p style="font-size:12px;color:#555;margin:0 0 12px;">掃描不到時,可直接告知工作人員此核對代碼:<br><b style="font-size:14px;letter-spacing:.5px;">${verifyToken}</b></p>
-        <p style="font-size:11px;color:#E57373;text-align:left;border-top:1px solid #ddd;padding-top:10px;">⚠️ 為了寶貝安全,條碼禁止隨意傳送或交付給非接送者的其他人。若條碼遺失,請務必立即主動告知,以便旅館更加嚴謹審核接送者身份。</p>
-      </div>
-    `;
-    printWhenImagesReady();
+    ptPrint(ptHead('hotel', '接回小卡', '♥')
+      + '<div style="text-align:center;">'
+      + '<div class="pt-meta" style="font-size:13px;">接回寶貝時,請出示此卡讓工作人員掃描核對</div>'
+      + '<img src="' + localQrDataUrl + '" style="width:300px;height:300px;margin:14px 0;border:3px solid #B9B3D9;border-radius:18px;padding:10px;">'
+      + '<div style="font-size:13px;font-weight:700;margin-bottom:12px;">掃描不到時,可直接告知工作人員此核對代碼:<br><span class="pt-pill big" style="margin-top:6px;letter-spacing:.5px;">' + verifyToken + '</span></div>'
+      + '</div><div class="pt-note" style="color:#B0402A;">⚠️ 為了寶貝安全,條碼禁止隨意傳送或交付給非接送者的其他人。若條碼遺失,請務必立即主動告知,以便旅館更加嚴謹審核接送者身份。</div>');
   }
 
   // photos attached to an entry, as a small thumbnail strip for the printed sheet
@@ -15302,6 +15358,34 @@ var qrcode = function() {
     window.print();
   }
 
+  // ===== 列印風格(放心小寶貝價目表樣式) =====
+  const PT_KINDS = { hotel:{ sub:'寵物旅館', en:'Hotel', tab:0 }, daycare:{ sub:'寵物安親', en:'Day Care', tab:1 }, sitter:{ sub:'居家保姆', en:'Sitter', tab:2 } };
+  function ptHead(kind, title, bubble, compact){
+    const k = PT_KINDS[kind] || PT_KINDS.hotel;
+    const tabs = ['寵物旅館 Pet Hotel', '寵物安親 Day Care', '居家保姆 Pet Sitter'].map((t, i) => '<span' + (i === k.tab ? ' class="on"' : '') + '>' + t + '</span>').join('');
+    return '<div class="pt-hd' + (compact ? ' cmp' : '') + '"><div class="pt-head"><div class="pt-brand">放心小寶貝</div><div class="pt-sub">' + k.sub + '<sup>Pet</sup>(' + k.en + ')</div></div>'
+      + '<div class="pt-tabs">' + tabs + '</div>'
+      + (title ? '<div class="pt-title">' + title + '<span class="pt-bub">' + (bubble || '汪') + '</span></div>' : '') + '</div>';
+  }
+  function ptPrint(html){
+    const pa = document.getElementById('printArea');
+    pa.className = 'pt';
+    pa.innerHTML = html;
+    document.documentElement.classList.add('pt-on');
+    const old = document.getElementById('ptPage'); if (old) old.remove();
+    const st = document.createElement('style');
+    st.id = 'ptPage';
+    st.textContent = '@page{size:A4 portrait;margin:7mm;}';
+    document.head.appendChild(st);
+    const cleanup = () => {
+      pa.className = ''; document.documentElement.classList.remove('pt-on');
+      const e = document.getElementById('ptPage'); if (e) e.remove();
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    printWhenImagesReady();
+  }
+
   function printStay(meta, itemsText, notesText, entriesByDateObj, staySummaryInfo){
     const dates = Object.keys(entriesByDateObj).sort();
     let daysHtml = '';
@@ -15320,8 +15404,8 @@ var qrcode = function() {
       const lct = staySummaryInfo.lastCleanTimes || {};
       summaryPageHtml = `
         <div class="summary-page">
-          <h1>(inn)heart 住宿重點摘要</h1>
-          <div class="meta">${meta}</div>
+          ${ptHead('hotel', '住宿重點摘要', '♥')}
+          <div class="pt-meta">${meta}</div>
           <table class="summary-table">
             <tr><th>最後清潔尿尿時間</th><td>${lct.peeText || '這次入住沒有相關紀錄'}</td></tr>
             <tr><th>最後清潔大便時間</th><td>${lct.poopText || '這次入住沒有相關紀錄'}</td></tr>
@@ -15332,17 +15416,16 @@ var qrcode = function() {
       `;
     }
 
-    document.getElementById('printArea').innerHTML = `
-      <h1>(inn)heart 寶貝照護紀錄</h1>
-      <div class="meta">${meta}<br>列印時間:${new Date().toLocaleString('zh-TW')}</div>
+    ptPrint(`
+      ${ptHead('hotel', '寶貝照護紀錄', '♥')}
+      <div class="pt-meta">${meta}<br>列印時間:${new Date().toLocaleString('zh-TW')}</div>
       <h2 style="margin-top:8px;">攜帶物品</h2>
-      <p>${itemsText}</p>
+      <div class="pt-note">${itemsText}</div>
       <h2>特殊注意事項</h2>
-      <p>${notesText}</p>
+      <div class="pt-note">${notesText}</div>
       ${daysHtml}
       ${summaryPageHtml}
-    `;
-    printWhenImagesReady();
+    `);
   }
 
   // Synchronous, network-free: figures out the verify token/QR image URL to use right now
@@ -17526,15 +17609,14 @@ var qrcode = function() {
     document.getElementById('mhIhCardBtn').onclick = () => printParentRecordCard('h', record.id, record.petName, (record.checkinDate || '') + ' ~ ' + (record.checkedOutAt || ''));
     document.getElementById('mhIhPrintBtn').onclick = () => {
       const asc = (record.entries || []).slice().sort((a,b) => (a.createdAtMs||0) - (b.createdAtMs||0));
-      let h = '<h1>到府保母照護紀錄・' + ihEsc(record.petName) + '</h1><div class="meta">' + ihEsc(record.address || '') + '・' + ihEsc(record.checkinDate || '') + ' ~ ' + ihEsc(record.checkedOutAt || '') + '</div>';
+      let h = ptHead('sitter', '到府保母照護紀錄', '♥') + '<div class="pt-meta"><b>' + ihEsc(record.petName) + '</b>・' + ihEsc(record.address || '') + '・' + ihEsc(record.checkinDate || '') + ' ~ ' + ihEsc(record.checkedOutAt || '') + '</div>';
       let last = '';
       asc.forEach(e => {
         if (e.dateStr !== last){ last = e.dateStr; h += '<h2>' + ihEsc(e.dateStr) + '</h2>'; }
         h += '<div class="pentry"><span class="ptime">' + ihEsc(e.time) + '</span><span class="pcat">到府服務' + (e.slotLabel ? '・' + ihEsc(e.slotLabel) : '') + (e.staff ? '・' + ihEsc(e.staff) : '') + '</span><div class="pcontent">' + ihEsc(e.content) + '</div>'
           + ((e.photoUrls && e.photoUrls.length) ? '<div class="pphotos">' + e.photoUrls.map(u => '<img src="' + u + '">').join('') + '</div>' : '') + '</div>';
       });
-      document.getElementById('printArea').innerHTML = h;
-      printWhenImagesReady();
+      ptPrint(h);
     };
   }
 
@@ -19157,10 +19239,10 @@ var qrcode = function() {
   }));
   document.getElementById('scPrintBtn').addEventListener('click', () => {
     const d = scDocData;
-    const h = '<div style="font-family:\'Noto Sans TC\',sans-serif;color:#111;font-size:12px;line-height:1.7;">'
-      + '<h2 style="margin:0 0 4px;">' + scEsc(scClauses('', '', '').title) + '</h2><div style="margin-bottom:6px;">放心小寶貝寵物旅館 (inn)Heart・寶貝:' + scEsc(d.petName) + '・家長:' + scEsc(d.ownerName || d.signerName) + '</div>'
+    const h = ptHead('hotel', '高齡住宿同意書', '♥') + '<div style="color:#1d1b26;font-size:12px;line-height:1.7;">'
+      + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(scClauses('', '', '').title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
       + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge)) + '</div>'
-      + '<div style="margin-top:8px;"><b>簽署內容</b></div>'
+      + '<div style="margin-top:10px;"><span class="pt-pill">簽署內容</span></div>'
       + '<div>每日固定服用藥物／保健品明細:' + scEsc(d.meds || '無') + '</div>'
       + '<div>是否同意具急救證照人員給予 CPR 急救:' + scEsc(d.cprChoice || '(未填寫)') + '</div>'
       + '<div>拒吃或抗拒餵藥時的處理方式:方式 ' + scEsc(d.feedMethod || '(未填寫)') + '</div>'
@@ -19168,8 +19250,7 @@ var qrcode = function() {
       + '<div>特別需要注意的習慣或禁忌:' + scEsc(d.habits || '無') + '</div>'
       + '<div style="margin-top:10px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + '</div>'
       + '<img src="' + d.signature + '" style="width:260px;margin-top:6px;"></div>';
-    document.getElementById('printArea').innerHTML = h;
-    printWhenImagesReady();
+    ptPrint(h);
   });
   document.getElementById('menuDaycareBtn').addEventListener('click', () => { showScreen('screenDaycareList'); loadDaycareList(); });
   document.getElementById('daycareBackBtn').addEventListener('click', () => showScreen('screenMenu'));
@@ -20748,7 +20829,7 @@ var qrcode = function() {
     const a = teFeeParse(document.getElementById('teFeeIn').value), b = teFeeParse(document.getElementById('teFeeOut').value);
     if (!a || !b || b <= a) return;
     let wd = 0, hd = 0;
-    for (const d = new Date(a); d < b; d.setDate(d.getDate() + 1)){ const w = d.getDay(); if (w === 5 || w === 6) hd++; else wd++; }
+    for (const d = new Date(a); d < b; d.setDate(d.getDate() + 1)){ const w = d.getDay(); if (w === 0 || w === 6) hd++; else wd++; }
     document.getElementById('teFeeWd').value = wd; document.getElementById('teFeeHd').value = hd;
   }
   function teFeeRefreshOptions(keepMode, keepJoin){
@@ -20866,33 +20947,25 @@ var qrcode = function() {
   function teQuoteHtml(f){
     if (!f || !f.lines || !f.lines.length) return '';
     const m = teQuoteMeta();
-    const td = 'border:1px solid #666;padding:7px 10px;';
     const nights = (f.wd || 0) + (f.hd || 0);
     const range = (f.checkin && f.checkout) ? (f.checkin.replace(/-/g, '/') + ' ~ ' + f.checkout.replace(/-/g, '/') + '(' + nights + '晚:平日 ' + (f.wd || 0) + '、假日 ' + (f.hd || 0) + ')') : (nights ? nights + '晚(平日 ' + (f.wd || 0) + '、假日 ' + (f.hd || 0) + ')' : '');
-    return '<div style="font-family:\'Noto Sans TC\',sans-serif;color:#111;width:100%;font-size:13px;line-height:1.6;">'
-      + '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px;">'
-      + '<div style="font-size:24px;font-weight:700;">住宿費用估價單</div><div style="font-size:12px;">放心小寶貝寵物旅館 (inn)Heart</div></div>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:6px 28px;font-size:13.5px;margin-bottom:14px;">'
-      + (m.pet ? '<span>寶貝:<b>' + teEsc(m.pet) + '</b></span>' : '') + (m.phone ? '<span>家長電話:' + teEsc(m.phone) + '</span>' : '')
-      + '<span>估價日期:' + teFmtDate(new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">預計住宿:' + teEsc(range) + '</span>' : '') + '</div>'
-      + '<table style="width:100%;border-collapse:collapse;font-size:14px;"><tr style="background:#f3f3f3;"><td style="' + td + 'font-weight:700;">項目</td><td style="' + td + 'font-weight:700;width:120px;text-align:right;">金額</td></tr>'
-      + f.lines.map(l => '<tr><td style="' + td + (l.amount < 0 ? 'color:#C0562B;' : '') + '">' + teEsc(l.label) + '</td><td style="' + td + 'text-align:right;' + (l.amount < 0 ? 'color:#C0562B;' : '') + '">' + teMoney(l.amount) + '</td></tr>').join('')
-      + '<tr style="background:#f3f3f3;"><td style="' + td + 'font-weight:700;font-size:16px;">試算總計</td><td style="' + td + 'text-align:right;font-weight:700;font-size:16px;">' + teMoney(f.total) + '</td></tr></table>'
-      + '<div style="margin-top:14px;font-size:12.5px;color:#C0562B;font-weight:700;">' + TE_FEE_NOTE + '</div>'
-      + '<div style="margin-top:8px;font-size:11.5px;color:#555;">・平日/假日以入住當晚計算;價格以本店現行價目表為準。<br>・具有攻擊性的寶貝不提供服務;首次及超過半年未來住宿的寶貝,需先安排一次安親評估。</div>'
-      + '</div>';
+    const pill = t => '<span class="pt-pill">' + t + '</span>';
+    return ptHead('hotel', '住宿費用估價單', '汪')
+      + '<div class="pt-info">'
+      + (m.pet ? '<span>' + pill('寶貝') + ' <b>' + teEsc(m.pet) + '</b></span>' : '') + (m.phone ? '<span>' + pill('家長電話') + ' ' + teEsc(m.phone) + '</span>' : '')
+      + '<span>' + pill('估價日期') + ' ' + teFmtDate(new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">' + pill('預計住宿') + ' ' + teEsc(range) + '</span>' : '') + '</div>'
+      + '<div class="pt-size">小型犬(10Kg以下) | 中型犬(10.1Kg以上-15Kg以下) | 中大型犬(15Kg以上) | 大型犬(20Kg以上)</div>'
+      + f.lines.map(l => '<div class="pt-line' + (l.amount < 0 ? ' neg' : '') + '"><span>' + teEsc(l.label) + '</span><span class="amt">' + teMoney(l.amount) + '</span></div>').join('')
+      + '<div class="pt-total"><span class="pt-pill big">試算總計</span><span>' + teMoney(f.total) + '</span></div>'
+      + '<div class="pt-note" style="color:#B0402A;">' + TE_FEE_NOTE + '</div>'
+      + '<div class="pt-title left">入住須知<span class="pt-bub">♥</span></div>'
+      + '<div style="font-size:12.5px;font-weight:900;margin:2px 0 4px;">為保護最重要的小寶貝與你我,以下必要完成:</div>'
+      + '<ul class="pt-list"><li>年度預防針手冊(建議施打8、7或10合一及狂犬疫苗)</li><li>完成體內或體外驅蟲</li><li>入住前三天洗澡</li><li>完成結紮</li></ul>'
+      + '<div class="pt-dash"></div>'
+      + '<ul class="pt-list"><li>平日/假日以入住當晚計算(週六、週日晚為假日);價格以本店現行價目表為準。</li><li>具有攻擊性的寶貝不提供服務。</li><li>經安親後仍然容易不安過度吠叫寶貝,可轉為居家照顧。</li><li>首次及超過半年未來住宿的寶貝,需先至少安排一次安親3小時(安親費半價可折抵當次住宿金額),一方面方便讓毛孩適應,也供我們評估毛孩適應程度,決定是否可安排入住。</li></ul>'
+      + '<div style="font-size:11px;margin-top:6px;font-weight:700;">(其他詳細須知請參閱入住規章,未盡事宜請見諒)</div>';
   }
-  function tePrintNow(h){
-    document.getElementById('printArea').innerHTML = h;
-    const old = document.getElementById('tePrintPage'); if (old) old.remove();
-    const st = document.createElement('style');
-    st.id = 'tePrintPage';
-    st.textContent = '@page{size:A4 portrait;margin:10mm 12mm;}';
-    document.head.appendChild(st);
-    const cleanup = () => { const e = document.getElementById('tePrintPage'); if (e) e.remove(); window.removeEventListener('afterprint', cleanup); };
-    window.addEventListener('afterprint', cleanup);
-    setTimeout(() => { window.print(); }, 100);
-  }
+  function tePrintNow(h){ ptPrint(h); }
   document.getElementById('teQuotePrintBtn').addEventListener('click', () => {
     const f = teFeeCollect();
     if (!f || !f.lines.length){ alert('請先選好房型,並填入住/退房日期(或晚數),才能列印估價單。'); return; }
@@ -21226,6 +21299,168 @@ var qrcode = function() {
   });
   document.getElementById('tePrintBtn').addEventListener('click', () => {
     const ev = teCollect();
+    const td = 'border:1px solid #8c86b8;padding:3.4px 6px;vertical-align:middle;';
+    let h = ptHead('daycare', '住宿試安親評估表', '汪', true)
+      + '<div class="pt-meta" style="font-size:11.5px;margin:2px 0 3px;"><span>寶貝:<b>' + teEsc(teCtx.pet) + '</b></span>　<span>家長:' + teEsc(teCtx.phone) + '</span>'
+      + '　<span>評估日期:' + new Date(ev.evaluatedAtMs).toLocaleString('zh-TW', { hour12:false }) + '</span>　<span>體重:' + teEsc(ev.weight) + '</span></div>'
+      + '<div class="te-print" style="color:#1d1b26;font-size:11.5px;line-height:1.35;">';
+    TE_SECTIONS.forEach(sec => {
+      h += '<div class="pt-sec">' + sec.title + '</div>'
+        + '<table style="width:100%;border-collapse:collapse;table-layout:fixed;">';
+      sec.rows.forEach(r => {
+        const sel = ev.answers[r.k] || [];
+        let opts = teRowOptions(r, sel).map(o => (sel.indexOf(o) >= 0 ? '☑ ' : '□ ') + teEsc(o)).join('　');
+        if (r.k === 'validity'){ const xd = teExpiryDate(ev.evaluatedAtMs, sel[0]); if (xd) opts += '　<b>到期日:' + teFmtDate(xd) + '</b>'; }
+        if (ev.extras[r.k]) opts += (opts ? '　' : '') + '<u>' + teEsc(r.extra || '') + ':' + teEsc(ev.extras[r.k]) + '</u>';
+        const n = ev.notes[r.k] ? teEsc(ev.notes[r.k]) : '';
+        const wide = r.noNote || r.textOnly;
+        h += '<tr style="page-break-inside:avoid;"><td style="' + td + 'width:26%;font-weight:700;background:#E4E1F0;">' + r.q + '</td>'
+          + '<td style="' + td + '"' + (wide ? ' colspan="2"' : '') + '>' + opts + '</td>'
+          + (wide ? '' : '<td style="' + td + 'width:22%;font-size:10.5px;">' + (n ? '備註:' + n : '') + '</td>') + '</tr>';
+      });
+      h += '</table>';
+    });
+    h += '</div>';
+    if (ev.fee && ev.fee.lines && ev.fee.lines.length) h += '<div style="page-break-before:always;break-before:page;">' + teQuoteHtml(ev.fee) + '</div>';
+    ptPrint(h);
+  });
+  document.getElementById('dcTrialEvalBtn').textContent = label || '🐾 住宿試安親評估';
+      } else {
+        const w = document.getElementById('recTrialEvalWrap');
+        w.style.display = label ? 'block' : 'none';
+        if (label) document.getElementById('recTrialEvalBtn').textContent = label;
+      }
+    } catch (e) { console.warn('trial eval lookup failed', e); }
+  }
+  let teList = [];
+  async function openTrialEval(phone, pet, daycareId){
+    teCtx = { phone: normalizePhone(phone), pet, daycareId: daycareId || null, editId: null, rawPhone: phone };
+    teLeaveQuoteOnly();
+    await teLoadPrice();
+    await showTeList();
+  }
+  async function showTeList(){
+    teList = await loadTrialEvalList(teCtx.phone, teCtx.pet);
+    document.getElementById('teListWho').textContent = teCtx.pet + '・家長 ' + teCtx.rawPhone;
+    const body = document.getElementById('teListBody');
+    if (!teList.length){
+      body.innerHTML = '<div style="font-size:12.5px;color:var(--ink-soft);padding:14px 0;">還沒有評估紀錄,點右上角「＋ 新增評估表」開始填寫。</div>';
+    } else {
+      const latestIdx = teList.findIndex(x => !x.draft);
+      body.innerHTML = teList.map((e, i) => {
+        const d = new Date(e.evaluatedAtMs || 0);
+        if (e.draft){
+          return '<div class="te-list-item" data-i="' + i + '" style="border:2px dashed var(--ochre);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff;color:#2A2A2C;">'
+            + '<div style="font-weight:700;font-size:13px;">📝 草稿(尚未完成)　<span style="font-weight:400;font-size:11.5px;color:#666;">' + teEsc(d.toLocaleString('zh-TW', { hour12:false })) + '</span></div>'
+            + '<div style="font-size:12px;margin-top:3px;color:#666;">點進去繼續填寫' + (e.weight ? '・體重 ' + teEsc(e.weight) : '') + (e.staff ? '・' + teEsc(e.staff) : '') + '</div></div>';
+        }
+        const overall = ((e.answers && e.answers.overall) || []).join('、') || '未勾選評估結果';
+        return '<div class="te-list-item" data-i="' + i + '" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff;color:#2A2A2C;">'
+          + '<div style="font-weight:700;font-size:13px;">' + teEsc(d.toLocaleString('zh-TW', { hour12:false })) + (i === latestIdx ? '　<span style="color:var(--pine);">最新</span>' : '') + '</div>'
+          + '<div style="font-size:12px;margin-top:3px;">' + teEsc(overall) + (e.weight ? '・體重 ' + teEsc(e.weight) : '') + '</div>'
+          + '<div style="font-size:11.5px;color:#666;margin-top:2px;">' + teEsc(teExpiryText(e)) + (e.staff ? '・' + teEsc(e.staff) : '') + '</div></div>';
+      }).join('');
+      body.querySelectorAll('.te-list-item').forEach(el => el.addEventListener('click', () => openTeForm(teList[Number(el.dataset.i)])));
+    }
+    document.getElementById('trialEvalModal').style.display = 'none';
+    document.getElementById('trialEvalListModal').style.display = 'flex';
+  }
+  function openTeForm(ev){
+    teCtx.editId = ev ? ev.id : null;
+    teBuildForm(ev);
+    teFeeFill(ev && ev.fee);
+    document.getElementById('teWho').textContent = teCtx.pet + '・家長 ' + teCtx.rawPhone + (ev && ev.draft ? '(草稿・繼續填寫)' : ev ? '(查看／修改)' : '(新增)');
+    document.getElementById('teWeight').value = (ev && ev.weight) || '';
+    document.getElementById('teDate').value = toDatetimeLocalValue(new Date(ev && ev.evaluatedAtMs ? ev.evaluatedAtMs : Date.now()));
+    document.getElementById('teDeleteBtn').style.display = ev ? 'block' : 'none';
+    teUpdateExpiry();
+    teSetLocked(!!ev && !ev.draft);
+    document.getElementById('teDraftBtn').style.display = (!ev || ev.draft) ? 'block' : 'none';
+    document.getElementById('trialEvalListModal').style.display = 'none';
+    const m = document.getElementById('trialEvalModal');
+    m.style.display = 'flex'; m.scrollTop = 0;
+  }
+  document.getElementById('teUnlockBtn').addEventListener('click', () => {
+    if (confirm('這份評估表已經存檔,確定要修改嗎?')) teSetLocked(false);
+  });
+  document.getElementById('teNewBtn').addEventListener('click', () => openTeForm(null));
+  document.getElementById('teListCloseBtn').addEventListener('click', () => { document.getElementById('trialEvalListModal').style.display = 'none'; });
+  document.getElementById('teCloseBtn').addEventListener('click', () => {
+    if (teQuoteOnly){ teLeaveQuoteOnly(); document.getElementById('trialEvalModal').style.display = 'none'; return; }
+    showTeList();
+  });
+  function teValidate(){
+    const missing = [];
+    document.querySelectorAll('#teBody .te-row').forEach(r => { r.style.background = ''; });
+    document.getElementById('teWeight').style.outline = '';
+    let first = null;
+    if (!document.getElementById('teWeight').value.trim()){
+      missing.push('體重'); first = document.getElementById('teWeight');
+      document.getElementById('teWeight').style.outline = '2px solid #d9534f';
+    }
+    TE_SECTIONS.forEach(sec => sec.rows.forEach(r => {
+      const row = document.querySelector('#teBody .te-row[data-k="' + r.k + '"]');
+      let ok;
+      if (r.o.length || r.dyn) ok = row.querySelectorAll('.te-chip.on').length > 0;
+      else { const ex = row.querySelector('.te-extra'); ok = !!(ex && ex.value.trim()); }
+      if (!ok){
+        missing.push(r.q.replace(/\(可複選\)/, ''));
+        row.style.background = 'rgba(217,83,79,0.15)';
+        if (!first) first = row;
+      }
+    }));
+    if (missing.length){
+      alert('還有 ' + missing.length + ' 項沒有填寫:\n\n' + missing.map(m => '・' + m).join('\n') + '\n\n(未填的項目已標紅色底,請補齊後再送出)');
+      if (first && first.scrollIntoView) first.scrollIntoView({ block:'center', behavior:'smooth' });
+      return false;
+    }
+    return true;
+  }
+  async function teWriteList(list){
+    list.sort((a, b) => (b.evaluatedAtMs || 0) - (a.evaluatedAtMs || 0));
+    await setDoc(doc(db, 'members', teCtx.phone), { trialEvalList: { [teCtx.pet]: list }, updatedAt: serverTimestamp() }, { merge: true });
+    return list;
+  }
+  document.getElementById('teSaveBtn').addEventListener('click', () => { if (!teValidate()) return; teDoSave(); });
+  document.getElementById('teDraftBtn').addEventListener('click', () => guardedSubmit(document.getElementById('teDraftBtn'), '💾 暫存草稿(之後再繼續填)', async () => {
+    if (!teCtx) return;
+    const ev = teCollect();
+    ev.draft = true;
+    ev.id = teCtx.editId || ('te_' + Date.now());
+    const list = (await loadTrialEvalList(teCtx.phone, teCtx.pet)).filter(x => x.id !== ev.id);
+    list.push(ev);
+    await teWriteList(list);
+    refreshTrialEvalButtons(teCtx.phone, teCtx.pet, teCtx.daycareId);
+    alert('已暫存草稿,之後可以從評估表列表點進去繼續填寫(家長端看不到草稿)');
+    await showTeList();
+  }));
+  const teDoSave = () => guardedSubmit(document.getElementById('teSaveBtn'), '儲存', async () => {
+    if (!teCtx) return;
+    const ev = teCollect();
+    ev.id = teCtx.editId || ('te_' + Date.now());
+    const list = (await loadTrialEvalList(teCtx.phone, teCtx.pet)).filter(x => x.id !== ev.id);
+    list.push(ev);
+    await teWriteList(list);
+    if (teCtx.daycareId) await updateDoc(doc(db, 'daycare', teCtx.daycareId), { trialEval: ev });
+    refreshTrialEvalButtons(teCtx.phone, teCtx.pet, teCtx.daycareId);
+    alert('已儲存住宿試安親評估表');
+    await showTeList();
+  });
+  document.getElementById('teDeleteBtn').addEventListener('click', () => {
+    if (!teCtx || !teCtx.editId) return;
+    if (!confirm('確定要刪除這份評估表嗎?刪除後無法復原。')) return;
+    guardedSubmit(document.getElementById('teDeleteBtn'), '刪除', async () => {
+      const list = (await loadTrialEvalList(teCtx.phone, teCtx.pet)).filter(x => x.id !== teCtx.editId);
+      await teWriteList(list);
+      if (!list.length){
+        await setDoc(doc(db, 'members', teCtx.phone), { trialEvals: { [teCtx.pet]: deleteField() } }, { merge: true }).catch(() => {});
+      }
+      refreshTrialEvalButtons(teCtx.phone, teCtx.pet, teCtx.daycareId);
+      await showTeList();
+    });
+  });
+  document.getElementById('tePrintBtn').addEventListener('click', () => {
+    const ev = teCollect();
     const td = 'border:1px solid #666;padding:2.2px 6px;vertical-align:middle;';
     let h = '<div class="te-print" style="font-family:\'Noto Sans TC\',sans-serif;color:#111;font-size:11px;line-height:1.35;width:100%;">'
       + '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:3px;margin-bottom:5px;">'
@@ -21335,8 +21570,8 @@ var qrcode = function() {
     if (summaryInfo){
       summaryPageHtml = `
         <div class="summary-page">
-          <h1>(inn)heart 日托重點摘要</h1>
-          <div class="meta">${meta}</div>
+          ${ptHead('daycare', '安親重點摘要', '♥')}
+          <div class="pt-meta">${meta}</div>
           <table class="summary-table">
             <tr><th>最後清潔尿尿時間</th><td>${summaryInfo.lastPeeCleanTime || '這次入托沒有相關紀錄'}</td></tr>
             <tr><th>最後清潔便便時間</th><td>${summaryInfo.lastPoopCleanTime || '這次入托沒有相關紀錄'}</td></tr>
@@ -21347,17 +21582,16 @@ var qrcode = function() {
       `;
     }
 
-    document.getElementById('printArea').innerHTML = `
-      <h1>(inn)heart 寶貝日托紀錄</h1>
-      <div class="meta">${meta}<br>列印時間:${new Date().toLocaleString('zh-TW')}</div>
+    ptPrint(`
+      ${ptHead('daycare', '寶貝安親紀錄', '♥')}
+      <div class="pt-meta">${meta}<br>列印時間:${new Date().toLocaleString('zh-TW')}</div>
       <h2 style="margin-top:8px;">攜帶物品</h2>
-      <p>${itemsText}</p>
+      <div class="pt-note">${itemsText}</div>
       <h2>特殊注意事項</h2>
-      <p>${notesText}</p>
+      <div class="pt-note">${notesText}</div>
       ${daysHtml}
       ${summaryPageHtml}
-    `;
-    printWhenImagesReady();
+    `);
   }
 
   document.getElementById('dcPrintBtn').addEventListener('click', async () => {
