@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-5</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-6</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -942,9 +942,9 @@
   });
 
   // ================= 高齡住宿同意書(共用) =================
-  const SC_VERSION = 'v1-2026-11';
+  const SC_VERSION = 'v2-2026-12';
   function scEsc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-  function scClauses(o, p, a){
+  function scClausesRaw(o, p, a){
     return {
       title: '高齡毛孩(12歲以上)住宿風險告知暨特別照護同意書',
       intro: '親愛的家長 ' + o + ' 您好:\n感謝您信任並將 ' + p + '(目前年齡:' + a + ' 歲)託付給我們。由於 12 歲以上屬於高齡階段,身體機能、免疫力及對環境變化的耐受度較年輕時期脆弱,為確保寶貝獲得最妥善的照顧,請您詳細閱讀並勾選確認以下事項:',
@@ -978,16 +978,84 @@
       agree: '本人已詳細閱讀並完全理解上述所有條款,同意以此作為一般住宿契約之補充附約。'
     };
   }
-  function scClausesText(o, p, a){
-    const c = scClauses(o, p, a);
+  // ---- 範本(員工後台「管理員後台 → 同意書內容」可編輯;存在 settings/global.consentTemplates) ----
+  let scTplStore = {}, scTplLoadedAt = 0;
+  function scDefaultSenior(){ const t = scClausesRaw('{家長}', '{寶貝}', '{年齡}'); t.name = '高齡住宿同意書'; return t; }
+  function scDefaultCohabit(){
+    return {
+      name: '寵物同室(混住)切結書',
+      title: '寵物同室(混住)風險告知暨切結書',
+      intro: '親愛的家長 {家長} 您好:\n感謝您信任並將 {寶貝} 託付給我們。本館提供「同室(混住)」住宿方式,讓毛孩在同一個空間與其他寶貝互動、作伴。動物之間的互動具有不可預期性,為保障每一位寶貝的安全,請您詳細閱讀並逐項勾選確認以下事項:',
+      sections: [
+        { h: '一、 混住方式與風險告知', items: [
+          { k: 'm1', t: '同室安排說明:本人同意 {寶貝} 於住宿期間,依館方評估與其他寶貝共用同一個空間(同室/混住)。同室對象由館方依個性、體型、年齡與健康狀況審慎配對,並於入住期間持續觀察互動情形。' },
+          { k: 'm2', t: '互動風險告知:本人理解動物於同室期間,即使事前評估良好,仍可能因追逐、玩耍、爭奪資源(食物、玩具、空間)或情緒變化,而發生吠叫、低吼、推擠、碰撞、抓傷、咬傷或過度興奮等情形,並可能因此造成擦傷、瘀傷等意外或緊迫反應。' },
+          { k: 'm3', t: '疾病與寄生蟲風險:本人理解群體生活存在傳染性疾病及體內外寄生蟲(如跳蚤、黴菌、犬舍咳、腸胃道傳染病等)交叉感染之可能。本人保證 {寶貝} 已依規定完成預防針與體內外驅蟲,且入住前並無已知之傳染性疾病。' },
+          { k: 'm4', t: '結紮與生理狀態:本人確認 {寶貝} 已完成結紮,或已如實告知館方其生理狀態(如發情、未結紮),並同意館方依此評估是否適合同室。' }
+        ] },
+        { h: '二、 個性告知與館方照護授權', items: [
+          { k: 'm5', t: '個性據實告知:本人確認已如實告知 {寶貝} 的個性與行為習慣(如護食、護玩具、怕生、攻擊或咬人紀錄、對特定體型或性別寶貝的反應等),無任何隱瞞。' },
+          { k: 'm6', t: '觀察與分開處置:館方將於住宿期間持續觀察互動情形;如發現 {寶貝} 或同室寶貝出現明顯攻擊行為、持續緊迫、護食或身體不適,館方得隨時調整為單獨安置,並於必要時通知本人(如有費用差異,將事先與本人確認)。' }
+        ] },
+        { h: '三、 意外事故處理與責任釐清', items: [
+          { k: 'm7', t: '緊急處置:若 {寶貝} 於同室期間發生受傷或身體不適,館方將第一時間進行基本處置並聯繫本人;情況緊急且暫時無法聯繫時,本人授權館方送往合作或就近動物醫院就醫,所需醫療費用由本人負擔(館方已盡善良管理人注意義務之情形下)。' },
+          { k: 'm8', t: '責任釐清:若因 {寶貝} 的個性、行為或健康狀況未據實告知,而造成同室其他寶貝受傷或感染疾病,本人同意依法負擔相關責任(含醫療費用);反之,若因其他寶貝所致,館方將協助雙方家長溝通處理,並提供當時之觀察紀錄供參考。' }
+        ] }
+      ],
+      agree: '本人已詳細閱讀並完全理解上述所有條款,同意 {寶貝} 以同室(混住)方式住宿,並以此作為一般住宿契約之補充附約。'
+    };
+  }
+  async function scEnsureTpls(force){
+    if (!force && Date.now() - scTplLoadedAt < 60000) return;
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'global'));
+      scTplStore = (snap.exists() && snap.data().consentTemplates) || {};
+      scTplLoadedAt = Date.now();
+    } catch (e) { /* 讀不到就用內建範本 */ }
+  }
+  function scTplParse(id){
+    const r = scTplStore[id];
+    if (!r || r.deleted || !r.json) return null;
+    try { return JSON.parse(r.json); } catch (e) { return null; }
+  }
+  function scGetTpl(id){
+    const t = scTplParse(id); if (t) return t;
+    if (id === 'senior') return scDefaultSenior();
+    if (id === 'cohabit') return scDefaultCohabit();
+    return null;
+  }
+  function scTplList(){
+    const out = [{ id: 'senior', name: scGetTpl('senior').name || '高齡住宿同意書', builtin: true }, { id: 'cohabit', name: scGetTpl('cohabit').name || '寵物同室(混住)切結書', builtin: true }];
+    Object.keys(scTplStore).forEach(k => {
+      if (k === 'senior' || k === 'cohabit') return;
+      const t = scTplParse(k); if (t) out.push({ id: k, name: t.name || t.title || k });
+    });
+    return out;
+  }
+  function scFill(tpl, o, p, a){
+    const rep = x => {
+      if (typeof x === 'string') return x.replace(/\{家長\}/g, o || '家長').replace(/\{寶貝\}/g, p || '寶貝').replace(/\{年齡\}/g, a == null ? '' : a);
+      if (Array.isArray(x)) return x.map(rep);
+      if (x && typeof x === 'object'){ const r = {}; Object.keys(x).forEach(k => { r[k] = rep(x[k]); }); return r; }
+      return x;
+    };
+    return rep(tpl);
+  }
+  function scClauses(o, p, a, d){
+    if (d && d.tplJson){ try { return JSON.parse(d.tplJson); } catch (e) { /* fall through */ } }
+    const id = (d && d.templateId) || 'senior';
+    return scFill(scGetTpl(id) || scDefaultSenior(), o, p, a);
+  }
+  function scClausesText(o, p, a, d){
+    const c = scClauses(o, p, a, d);
     const m = c.med;
+    if (!m) return [c.title, c.intro].concat(c.sections.map(s => s.h + '\n' + (s.items || []).map(i => '☑ ' + i.t).join('\n'))).concat(['☑ ' + c.agree]).join('\n\n');
     return [c.title, c.intro].concat(c.sections.map(s => s.h + '\n' + s.items.map(i => '☑ ' + i.t).join('\n') + (s.cpr ? '\n' + s.cpr.q + '\n' + s.cpr.opts.map(o => '( ) ' + o[1]).join('\n') : ''))).concat([m.h + '\n' + m.q1 + '\n' + m.q2 + '\n' + m.feedOpts.map(o => '( ) ' + o[1]).join('\n') + '\n' + m.q3 + '\n' + m.lifeOpts.map(o => '( ) ' + o[1]).join('\n') + '\n☑ ' + m.c5, '五、 補充照護備註', '☑ ' + c.agree]).join('\n\n');
   }
   function scRadio(name, opts){
     return opts.map(o => '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="radio" name="' + name + '" value="' + scEsc(o[0]) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(o[1]) + '</span></label>').join('');
   }
-  function scFormHtml(d){
-    const c = scClauses(d.ownerName || '家長', d.petName, d.petAge);
+  function scFormSeniorHtml(d, c){
     let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
@@ -1029,7 +1097,7 @@
     if (meds && opts) meds.addEventListener('input', () => { const no = scNoMeds(meds.value); opts.style.opacity = no ? '0.35' : '1'; });
   }
   function scNoMeds(t){ return /^\s*(無|没有|沒有|不用|不需要|無需|n\/a|none)/i.test(t || ''); }
-  function scCollect(){
+  function scCollectSenior(){
     const checks = {};
     let ok = true;
     const noMeds = scNoMeds(document.getElementById('scMeds').value);
@@ -1051,11 +1119,11 @@
     if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
     return { checks, meds: meds, cprChoice: cprEl.value, feedMethod: (!noMeds && feedEl) ? feedEl.value : '', lifeSaving: (!noMeds && lifeEl) ? lifeEl.value : '', habits: document.getElementById('scHabits').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
   }
-  async function scLoadPrev(phone, pet, excludeId){
+  async function scLoadPrev(phone, pet, excludeId, tid){
     try {
       const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', phone), where('petName', '==', pet)));
       let best = null;
-      snap.forEach(x => { const v = x.data(); if (x.id !== excludeId && v.status === 'signed' && (!best || (v.signedAtMs || 0) > (best.signedAtMs || 0))) best = v; });
+      snap.forEach(x => { const v = x.data(); if (x.id !== excludeId && v.status === 'signed' && (v.templateId || 'senior') === (tid || 'senior') && (!best || (v.signedAtMs || 0) > (best.signedAtMs || 0))) best = v; });
       return best;
     } catch (e) { return null; }
   }
@@ -1063,13 +1131,13 @@
     if (!prev) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) { el.value = v; el.dispatchEvent(new Event('input')); } };
     set('scMeds', prev.meds); set('scHabits', prev.habits); set('scSigner', prev.signerName);
+    if (!document.getElementById('scMeds')) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:11.5px;color:var(--pine);margin:10px 0;';
     note.textContent = '✔ 已帶入上次填寫的藥物、備註與簽署人姓名,請確認內容是否需要修改。勾選項目與簽名每次都需要重新確認。';
     document.getElementById('scMeds').parentNode.insertBefore(note, document.getElementById('scMeds').previousElementSibling.previousElementSibling);
   }
-  function scSignedHtml(d){
-    const c = scClauses(d.ownerName || '家長', d.petName, d.petAge);
+  function scSignedSeniorHtml(d, c){
     let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
@@ -1091,6 +1159,55 @@
       + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">';
     return h;
   }
+
+  // ---- 一般同意書(混住/自訂):逐條勾選 + 補充說明 + 電子簽名 ----
+  function scFormGenericHtml(d, c){
+    let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    c.sections.forEach(s => {
+      h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
+      (s.items || []).forEach(i => {
+        h += '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-k="' + scEsc(i.k) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(i.t) + '</span></label>';
+      });
+    });
+    h += '<div style="font-size:12px;margin:12px 0 4px;">補充說明(選填,例如 ' + scEsc(d.petName) + ' 與哪些寶貝相處較好或較不合):</div><textarea id="scNote" rows="2" style="width:100%;font-size:12.5px;"></textarea>'
+      + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin:14px 0 8px;cursor:pointer;"><input type="checkbox" id="scAgree" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(c.agree) + '</span></label>'
+      + '<div style="font-size:12px;margin:10px 0 4px;">簽署人姓名(家長):</div><input type="text" id="scSigner" value="' + scEsc(d.ownerName || '') + '" style="width:100%;font-size:13px;">'
+      + '<div style="font-size:12px;margin:10px 0 4px;">電子簽名(請用手指或滑鼠在下方簽名):</div>'
+      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;"></canvas>'
+      + '<button type="button" id="scClearBtn" style="margin-top:6px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;">清除重簽</button>';
+    return h;
+  }
+  function scCollectGeneric(){
+    const checks = {}; let ok = true;
+    document.querySelectorAll('.sc-chk').forEach(c => { checks[c.dataset.k] = c.checked; if (!c.checked) ok = false; });
+    if (!ok) throw new Error('請逐項勾選確認上方所有條款');
+    if (!document.getElementById('scAgree').checked) throw new Error('請勾選「已詳細閱讀並完全理解上述所有條款」');
+    const signer = document.getElementById('scSigner').value.trim();
+    if (!signer) throw new Error('請填寫簽署人姓名');
+    const cv = document.getElementById('scCanvas');
+    if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
+    return { checks, note: document.getElementById('scNote').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
+  }
+  function scSignedGenericHtml(d, c){
+    let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    c.sections.forEach(s => {
+      h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
+      (s.items || []).forEach(i => { h += '<div style="font-size:12.5px;line-height:1.7;margin-bottom:8px;">☑ ' + scEsc(i.t) + '</div>'; });
+    });
+    h += '<div style="font-size:12.5px;line-height:1.7;margin-top:6px;">補充說明:' + scEsc(d.note || '無') + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin-top:8px;">☑ ' + scEsc(c.agree) + '</div>'
+      + '<div style="margin-top:12px;font-size:12px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + (d.signedVia === 'line' ? '(LINE 連結簽署)' : '(現場簽署)') + '</div>'
+      + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">';
+    return h;
+  }
+  // ---- 依範本種類分派(有「藥物」區塊 = 高齡同意書,其餘為一般同意書) ----
+  function scFormHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scFormSeniorHtml(d, c) : scFormGenericHtml(d, c); }
+  function scSignedHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scSignedSeniorHtml(d, c) : scSignedGenericHtml(d, c); }
+  function scCollect(){ return document.getElementById('scMeds') ? scCollectSenior() : scCollectGeneric(); }
   // ----- 家長端:高齡同意書簽署頁 -----
   (function initConsentPage(){
     const id = new URLSearchParams(window.location.search).get('consent');
@@ -1115,14 +1232,14 @@
       }
       body.innerHTML = scFormHtml(data) + '<button id="scSubmitBtn" class="login-btn" style="margin-top:18px;">確認並送出簽署</button>';
       scWireCanvas();
-      scLoadPrev(data.phone, data.petName, data.id).then(scApplyPrev);
+      scLoadPrev(data.phone, data.petName, data.id, data.templateId || 'senior').then(scApplyPrev);
       document.getElementById('scSubmitBtn').addEventListener('click', async () => {
         const btn = document.getElementById('scSubmitBtn');
         let v;
         try { v = scCollect(); } catch (e) { alert(e.message); return; }
         btn.disabled = true; btn.textContent = '送出中...';
         try {
-          const upd = Object.assign({}, v, { status: 'signed', signedAtMs: Date.now(), signedVia: 'line', textVersion: SC_VERSION, clausesText: scClausesText(data.ownerName || '家長', data.petName, data.petAge) });
+          const upd = Object.assign({}, v, { status: 'signed', signedAtMs: Date.now(), signedVia: 'line', textVersion: SC_VERSION, clausesText: scClausesText(data.ownerName || '家長', data.petName, data.petAge, data), tplJson: data.tplJson || JSON.stringify(scClauses(data.ownerName || '家長', data.petName, data.petAge, data)) });
           await setDoc(doc(db, 'seniorConsents', id), upd, { merge: true });
           data = Object.assign(data, upd);
           render();
