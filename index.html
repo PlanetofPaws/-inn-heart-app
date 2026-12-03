@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-3</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -848,7 +848,7 @@
       const ans = ev.answers || {}, ext = ev.extras || {}, nts = ev.notes || {};
       let body = '<div style="font-size:12px;color:var(--ink-soft);margin:8px 0;">' + (ev.weight ? '體重 ' + teX(ev.weight) : '') + '</div>';
       TE_VIEW.forEach(sec => {
-        body += '<div style="font-weight:700;margin:12px 0 4px;color:var(--pine);font-size:13px;">' + sec.title + '</div>';
+        body += '<div style="margin:14px 0 4px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:12.5px;">' + sec.title + '</span></div>';
         sec.rows.forEach(r => {
           const sel = (ans[r[0]] || []).join('、');
           const ex = ext[r[0]] ? (r[2] || '說明') + ':' + ext[r[0]] : '';
@@ -858,12 +858,12 @@
         });
       });
       if (ev.fee && ev.fee.lines && ev.fee.lines.length){
-        body += '<div style="font-weight:700;margin:14px 0 4px;color:var(--pine);font-size:13px;">💰 住宿費用試算</div>'
-          + ev.fee.lines.map(l => '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px;"><span>' + teX(l.label) + '</span><span>' + (l.amount < 0 ? '-' : '') + '$' + Math.abs(Number(l.amount)).toLocaleString() + '</span></div>').join('')
-          + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid var(--line);font-weight:700;font-size:14px;"><span>試算總計</span><span>$' + Number(ev.fee.total).toLocaleString() + '</span></div>'
-          + '<div style="font-size:11px;color:#C0562B;line-height:1.5;margin-top:4px;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>';
+        body += '<div style="margin:16px 0 4px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:12.5px;">💰 住宿費用試算</span></div>'
+          + ev.fee.lines.map(l => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;"><span>' + teX(l.label) + '</span><span>' + (l.amount < 0 ? '-' : '') + '$' + Math.abs(Number(l.amount)).toLocaleString() + '</span></div>').join('')
+          + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;border-top:2px dashed #4b4580;font-weight:900;font-size:20px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:14px;padding:3px 16px;">試算總計</span><span>$' + Number(ev.fee.total).toLocaleString() + '</span></div>'
+          + '<div style="font-size:11px;color:#B0402A;font-weight:700;line-height:1.5;margin-top:6px;background:#E4E1F0;border-top:1.5px solid #1d1b26;border-bottom:1.5px solid #1d1b26;padding:5px 8px;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>';
       }
-      return '<details style="background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;"' + (i === 0 ? ' open' : '') + '>'
+      return '<details style="--ink-soft:#5b5880;--line:#cfcbe6;--pine:#6a62a8;background:#fff;color:#1d1b26;border:4px solid #B9B3D9;border-radius:22px;padding:12px 14px;margin-bottom:12px;"' + (i === 0 ? ' open' : '') + '>'
         + '<summary style="cursor:pointer;font-weight:700;font-size:13px;">' + teFmtD(d) + (i === 0 ? '　<span style="color:var(--pine);">最新</span>' : '')
         + '<div style="font-weight:500;font-size:11.5px;color:var(--ink-soft);margin-top:2px;">' + teX(((ans.overall || []).join('、')) || '') + (teExpiry(ev) ? '・' + teExpiry(ev) : '') + '</div></summary>' + body + '</details>';
     }).join('');
