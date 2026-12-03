@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-11-30-3</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-03-2</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -317,7 +317,7 @@
     myTrialEvals = {};
     if (memberData){
       const tl = memberData.trialEvalList || {}, tl0 = memberData.trialEvals || {};
-      Object.keys(tl).forEach(p => { if (Array.isArray(tl[p]) && tl[p].length) myTrialEvals[p] = tl[p].slice(); });
+      Object.keys(tl).forEach(p => { const done = Array.isArray(tl[p]) ? tl[p].filter(e => !e.draft) : []; if (done.length) myTrialEvals[p] = done; }); // 草稿不顯示給家長
       Object.keys(tl0).forEach(p => { if (!myTrialEvals[p] && tl0[p]) myTrialEvals[p] = [tl0[p]]; });
       Object.keys(myTrialEvals).forEach(p => myTrialEvals[p].sort((a, b) => (b.evaluatedAtMs || 0) - (a.evaluatedAtMs || 0)));
     }
