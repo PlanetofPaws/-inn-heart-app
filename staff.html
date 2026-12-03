@@ -250,12 +250,51 @@
       <button class="submit-btn" id="menuMembersBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);position:relative;">
         會員資料管理<span id="pendingBindingsBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:6px;">0</span>
       </button>
-      <div id="cameraSettingLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:8px;">設定小米 App 連結</div>
+      <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
-      <div id="priceListLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">💰 價目表設定</div>
-      <div id="staffManageLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">管理員後台</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-04-10</div>
+      <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-04-11</div>
     </div>
+  </div>
+
+  <div class="screen" id="screenConsents">
+    <div class="back-row" id="czBackBtn">← 返回選單</div>
+    <div class="topbar">
+      <div class="sub">(inn)heart · 線上同意書專區</div>
+      <h1>線上同意書</h1>
+    </div>
+    <div class="field">
+      <label style="font-size:14px;font-weight:700;">➕ 新增簽署(一次一簽、一隻寶貝一份)</label>
+      <label style="margin-top:10px;">搜尋會員(手機、家長姓名或寶貝名,選填)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="czSearch" placeholder="例如 0912345678 或 豆豆" style="flex:1;">
+        <button class="small-btn" id="czLookupBtn" style="background:var(--pine);color:#fff;white-space:nowrap;">查詢帶入</button>
+      </div>
+      <div id="czFoundNote" style="font-size:11px;color:var(--ink-soft);margin-top:6px;"></div>
+      <label style="margin-top:10px;">家長手機(必填)</label>
+      <input type="text" id="czPhone" placeholder="例如 0912345678">
+      <label style="margin-top:10px;">家長姓名</label>
+      <input type="text" id="czOwner" placeholder="家長姓名">
+      <label style="margin-top:10px;">寶貝名字(必填)</label>
+      <input type="text" id="czPet" placeholder="寶貝名字">
+      <div id="czPetChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+      <label style="margin-top:10px;">同意書種類</label>
+      <select id="czTpl"></select>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="small-btn" id="czOnsiteBtn" style="flex:1;background:var(--pine);color:#fff;">現場簽署</button>
+        <button class="small-btn" id="czLineBtn" style="flex:1;background:#6C8EBF;color:#fff;">複製 LINE 簽署連結</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;">每份同意書綁定「這位家長＋這隻寶貝」,家長用連結簽名後會自動回到下方紀錄。同一隻寶貝有多份就各簽各的。</div>
+    </div>
+    <div class="field">
+      <label style="font-size:14px;font-weight:700;">📂 簽署紀錄</label>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <select id="czFilterTpl" style="flex:1;"></select>
+        <select id="czFilterStatus" style="flex:1;"><option value="">全部狀態</option><option value="pending">待簽署</option><option value="signed">已簽署</option></select>
+      </div>
+      <input type="text" id="czFilterText" placeholder="搜尋寶貝名／家長／手機" style="margin-top:8px;">
+    </div>
+    <div id="czList" style="padding:10px 22px 30px;display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
   <div class="screen" id="screenPickupVerify">
@@ -288,6 +327,25 @@
         <input type="text" id="staffNewName" placeholder="例如：小美">
         <div class="submit-row"><button class="submit-btn" id="staffAddSubmit">新增這位員工</button></div>
         <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;">新增後,這位員工用這組信箱登入 Google 就能直接進入後台,不需要再去 Firebase 後台手動加。</div>
+      </div>
+
+      <div class="field">
+        <label style="font-size:14px;font-weight:700;">📷 小米 App 連結</label>
+        <input type="text" id="adminMihomeUrl" placeholder="貼上小米 App 的連結" style="margin-top:8px;">
+        <div class="submit-row" style="padding-top:10px;"><button class="submit-btn" id="adminMihomeSave">儲存連結</button></div>
+        <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;">家長端會統一用這組連結開啟監視器畫面。</div>
+      </div>
+
+      <div class="field">
+        <label style="font-size:14px;font-weight:700;">💰 價目表管理</label>
+        <div class="submit-row" style="padding-top:10px;"><button class="submit-btn" id="adminPriceBtn" style="background:var(--ochre);color:#2A2A2C;">開啟價目表(房型・加購・折扣)</button></div>
+        <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;">修改後,之後新做的費用試算和估價單會用新價格。</div>
+      </div>
+
+      <div class="field">
+        <label style="font-size:14px;font-weight:700;">📝 線上同意書內容</label>
+        <div class="submit-row" style="padding-top:10px;"><button class="submit-btn" id="adminConsentTplBtn" style="background:#6C8EBF;color:#fff;">編輯同意書內容(高齡・混住・自訂)</button></div>
+        <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;">可修改條款文字,也能新增自己的同意書。修改後,新建立的簽署才會用新內容,已簽署的不受影響。</div>
       </div>
 
       <div class="field">
@@ -1834,6 +1892,22 @@
   </div>
 </div>
 
+<div id="consentTplModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1003;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;">
+  <div style="background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;max-width:640px;width:100%;margin:auto;">
+    <div style="font-size:17px;font-weight:700;">📝 編輯同意書內容</div>
+    <div style="display:flex;gap:8px;margin:10px 0;">
+      <select id="ceSelect" style="flex:1;"></select>
+      <button class="small-btn" id="ceNewBtn" style="background:var(--pine);color:#fff;white-space:nowrap;">＋ 新增同意書</button>
+    </div>
+    <div id="ceBody"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="small-btn" id="ceSaveBtn" style="flex:2;background:var(--pine);color:#fff;">儲存</button>
+      <button class="small-btn" id="ceCloseBtn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);">關閉</button>
+    </div>
+    <button class="small-btn" id="ceResetBtn" style="display:none;width:100%;margin-top:8px;background:transparent;color:#d9534f;border:1px solid #d9534f;">還原成內建內容</button>
+    <button class="small-btn" id="ceDeleteBtn" style="display:none;width:100%;margin-top:8px;background:transparent;color:#d9534f;border:1px solid #d9534f;">刪除這份自訂同意書</button>
+  </div>
+</div>
 <div id="seniorModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1002;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;">
   <div style="background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;max-width:640px;width:100%;margin:auto;">
     <div id="scBody"></div>
@@ -14401,7 +14475,7 @@ var qrcode = function() {
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
   import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-    addDoc, query, where, orderBy, serverTimestamp, arrayUnion, arrayRemove, writeBatch, deleteField
+    addDoc, query, where, orderBy, limit, serverTimestamp, arrayUnion, arrayRemove, writeBatch, deleteField
   } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
   import {
     getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
@@ -18379,22 +18453,15 @@ var qrcode = function() {
     }
   }
 
-  document.getElementById('cameraSettingLink').addEventListener('click', async () => {
-    const snap = await getDoc(doc(db, 'settings', 'global'));
-    const current = snap.exists() ? (snap.data().mihomeUrl || '') : '';
-    const val = prompt('設定小米 App 的連結(家長端會統一使用這組連結開啟監視器畫面):', current);
-    if (val === null) return;
-    await setDoc(doc(db, 'settings', 'global'), { mihomeUrl: val.trim() }, { merge: true });
-    alert('已儲存。');
-  });
-
+  let adminAuthed = false;
   document.getElementById('staffManageLink').addEventListener('click', () => {
+    adminAuthed = false;
     showScreen('screenStaffManage');
     document.getElementById('staffPasswordPanel').style.display = 'block';
     document.getElementById('staffAddPanel').style.display = 'none';
     document.getElementById('staffAdminPassword').value = '';
   });
-  document.getElementById('staffManageBackBtn').addEventListener('click', () => showScreen('screenMenu'));
+  document.getElementById('staffManageBackBtn').addEventListener('click', () => { adminAuthed = false; showScreen('screenMenu'); });
 
   document.getElementById('staffPasswordSubmit').addEventListener('click', async () => {
     const entered = document.getElementById('staffAdminPassword').value.trim();
@@ -18406,8 +18473,17 @@ var qrcode = function() {
     if (!entered || entered !== correctPassword){ alert('密碼錯誤。'); return; }
     document.getElementById('staffPasswordPanel').style.display = 'none';
     document.getElementById('staffAddPanel').style.display = 'block';
+    adminAuthed = true;
     renderRoomAdminList();
+    try { const g = await getDoc(doc(db, 'settings', 'global')); document.getElementById('adminMihomeUrl').value = g.exists() ? (g.data().mihomeUrl || '') : ''; } catch (e) { /* ignore */ }
   });
+  document.getElementById('adminMihomeSave').addEventListener('click', async () => {
+    if (!adminAuthed) return;
+    await setDoc(doc(db, 'settings', 'global'), { mihomeUrl: document.getElementById('adminMihomeUrl').value.trim() }, { merge: true });
+    alert('已儲存小米連結。');
+  });
+  document.getElementById('adminPriceBtn').addEventListener('click', () => { if (adminAuthed) openPriceEditor(); });
+  document.getElementById('adminConsentTplBtn').addEventListener('click', async () => { if (adminAuthed){ await scEnsureTpls(true); ceOpen('senior'); } });
 
   document.getElementById('staffAddSubmit').addEventListener('click', async () => {
     const email = document.getElementById('staffNewEmail').value.trim();
@@ -18984,9 +19060,9 @@ var qrcode = function() {
   });
 
   // ================= 高齡住宿同意書(共用) =================
-  const SC_VERSION = 'v1-2026-11';
+  const SC_VERSION = 'v2-2026-12';
   function scEsc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-  function scClauses(o, p, a){
+  function scClausesRaw(o, p, a){
     return {
       title: '高齡毛孩(12歲以上)住宿風險告知暨特別照護同意書',
       intro: '親愛的家長 ' + o + ' 您好:\n感謝您信任並將 ' + p + '(目前年齡:' + a + ' 歲)託付給我們。由於 12 歲以上屬於高齡階段,身體機能、免疫力及對環境變化的耐受度較年輕時期脆弱,為確保寶貝獲得最妥善的照顧,請您詳細閱讀並勾選確認以下事項:',
@@ -19020,16 +19096,84 @@ var qrcode = function() {
       agree: '本人已詳細閱讀並完全理解上述所有條款,同意以此作為一般住宿契約之補充附約。'
     };
   }
-  function scClausesText(o, p, a){
-    const c = scClauses(o, p, a);
+  // ---- 範本(員工後台「管理員後台 → 同意書內容」可編輯;存在 settings/global.consentTemplates) ----
+  let scTplStore = {}, scTplLoadedAt = 0;
+  function scDefaultSenior(){ const t = scClausesRaw('{家長}', '{寶貝}', '{年齡}'); t.name = '高齡住宿同意書'; return t; }
+  function scDefaultCohabit(){
+    return {
+      name: '寵物同室(混住)切結書',
+      title: '寵物同室(混住)風險告知暨切結書',
+      intro: '親愛的家長 {家長} 您好:\n感謝您信任並將 {寶貝} 託付給我們。本館提供「同室(混住)」住宿方式,讓毛孩在同一個空間與其他寶貝互動、作伴。動物之間的互動具有不可預期性,為保障每一位寶貝的安全,請您詳細閱讀並逐項勾選確認以下事項:',
+      sections: [
+        { h: '一、 混住方式與風險告知', items: [
+          { k: 'm1', t: '同室安排說明:本人同意 {寶貝} 於住宿期間,依館方評估與其他寶貝共用同一個空間(同室/混住)。同室對象由館方依個性、體型、年齡與健康狀況審慎配對,並於入住期間持續觀察互動情形。' },
+          { k: 'm2', t: '互動風險告知:本人理解動物於同室期間,即使事前評估良好,仍可能因追逐、玩耍、爭奪資源(食物、玩具、空間)或情緒變化,而發生吠叫、低吼、推擠、碰撞、抓傷、咬傷或過度興奮等情形,並可能因此造成擦傷、瘀傷等意外或緊迫反應。' },
+          { k: 'm3', t: '疾病與寄生蟲風險:本人理解群體生活存在傳染性疾病及體內外寄生蟲(如跳蚤、黴菌、犬舍咳、腸胃道傳染病等)交叉感染之可能。本人保證 {寶貝} 已依規定完成預防針與體內外驅蟲,且入住前並無已知之傳染性疾病。' },
+          { k: 'm4', t: '結紮與生理狀態:本人確認 {寶貝} 已完成結紮,或已如實告知館方其生理狀態(如發情、未結紮),並同意館方依此評估是否適合同室。' }
+        ] },
+        { h: '二、 個性告知與館方照護授權', items: [
+          { k: 'm5', t: '個性據實告知:本人確認已如實告知 {寶貝} 的個性與行為習慣(如護食、護玩具、怕生、攻擊或咬人紀錄、對特定體型或性別寶貝的反應等),無任何隱瞞。' },
+          { k: 'm6', t: '觀察與分開處置:館方將於住宿期間持續觀察互動情形;如發現 {寶貝} 或同室寶貝出現明顯攻擊行為、持續緊迫、護食或身體不適,館方得隨時調整為單獨安置,並於必要時通知本人(如有費用差異,將事先與本人確認)。' }
+        ] },
+        { h: '三、 意外事故處理與責任釐清', items: [
+          { k: 'm7', t: '緊急處置:若 {寶貝} 於同室期間發生受傷或身體不適,館方將第一時間進行基本處置並聯繫本人;情況緊急且暫時無法聯繫時,本人授權館方送往合作或就近動物醫院就醫,所需醫療費用由本人負擔(館方已盡善良管理人注意義務之情形下)。' },
+          { k: 'm8', t: '責任釐清:若因 {寶貝} 的個性、行為或健康狀況未據實告知,而造成同室其他寶貝受傷或感染疾病,本人同意依法負擔相關責任(含醫療費用);反之,若因其他寶貝所致,館方將協助雙方家長溝通處理,並提供當時之觀察紀錄供參考。' }
+        ] }
+      ],
+      agree: '本人已詳細閱讀並完全理解上述所有條款,同意 {寶貝} 以同室(混住)方式住宿,並以此作為一般住宿契約之補充附約。'
+    };
+  }
+  async function scEnsureTpls(force){
+    if (!force && Date.now() - scTplLoadedAt < 60000) return;
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'global'));
+      scTplStore = (snap.exists() && snap.data().consentTemplates) || {};
+      scTplLoadedAt = Date.now();
+    } catch (e) { /* 讀不到就用內建範本 */ }
+  }
+  function scTplParse(id){
+    const r = scTplStore[id];
+    if (!r || r.deleted || !r.json) return null;
+    try { return JSON.parse(r.json); } catch (e) { return null; }
+  }
+  function scGetTpl(id){
+    const t = scTplParse(id); if (t) return t;
+    if (id === 'senior') return scDefaultSenior();
+    if (id === 'cohabit') return scDefaultCohabit();
+    return null;
+  }
+  function scTplList(){
+    const out = [{ id: 'senior', name: scGetTpl('senior').name || '高齡住宿同意書', builtin: true }, { id: 'cohabit', name: scGetTpl('cohabit').name || '寵物同室(混住)切結書', builtin: true }];
+    Object.keys(scTplStore).forEach(k => {
+      if (k === 'senior' || k === 'cohabit') return;
+      const t = scTplParse(k); if (t) out.push({ id: k, name: t.name || t.title || k });
+    });
+    return out;
+  }
+  function scFill(tpl, o, p, a){
+    const rep = x => {
+      if (typeof x === 'string') return x.replace(/\{家長\}/g, o || '家長').replace(/\{寶貝\}/g, p || '寶貝').replace(/\{年齡\}/g, a == null ? '' : a);
+      if (Array.isArray(x)) return x.map(rep);
+      if (x && typeof x === 'object'){ const r = {}; Object.keys(x).forEach(k => { r[k] = rep(x[k]); }); return r; }
+      return x;
+    };
+    return rep(tpl);
+  }
+  function scClauses(o, p, a, d){
+    if (d && d.tplJson){ try { return JSON.parse(d.tplJson); } catch (e) { /* fall through */ } }
+    const id = (d && d.templateId) || 'senior';
+    return scFill(scGetTpl(id) || scDefaultSenior(), o, p, a);
+  }
+  function scClausesText(o, p, a, d){
+    const c = scClauses(o, p, a, d);
     const m = c.med;
+    if (!m) return [c.title, c.intro].concat(c.sections.map(s => s.h + '\n' + (s.items || []).map(i => '☑ ' + i.t).join('\n'))).concat(['☑ ' + c.agree]).join('\n\n');
     return [c.title, c.intro].concat(c.sections.map(s => s.h + '\n' + s.items.map(i => '☑ ' + i.t).join('\n') + (s.cpr ? '\n' + s.cpr.q + '\n' + s.cpr.opts.map(o => '( ) ' + o[1]).join('\n') : ''))).concat([m.h + '\n' + m.q1 + '\n' + m.q2 + '\n' + m.feedOpts.map(o => '( ) ' + o[1]).join('\n') + '\n' + m.q3 + '\n' + m.lifeOpts.map(o => '( ) ' + o[1]).join('\n') + '\n☑ ' + m.c5, '五、 補充照護備註', '☑ ' + c.agree]).join('\n\n');
   }
   function scRadio(name, opts){
     return opts.map(o => '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="radio" name="' + name + '" value="' + scEsc(o[0]) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(o[1]) + '</span></label>').join('');
   }
-  function scFormHtml(d){
-    const c = scClauses(d.ownerName || '家長', d.petName, d.petAge);
+  function scFormSeniorHtml(d, c){
     let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
@@ -19071,7 +19215,7 @@ var qrcode = function() {
     if (meds && opts) meds.addEventListener('input', () => { const no = scNoMeds(meds.value); opts.style.opacity = no ? '0.35' : '1'; });
   }
   function scNoMeds(t){ return /^\s*(無|没有|沒有|不用|不需要|無需|n\/a|none)/i.test(t || ''); }
-  function scCollect(){
+  function scCollectSenior(){
     const checks = {};
     let ok = true;
     const noMeds = scNoMeds(document.getElementById('scMeds').value);
@@ -19093,11 +19237,11 @@ var qrcode = function() {
     if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
     return { checks, meds: meds, cprChoice: cprEl.value, feedMethod: (!noMeds && feedEl) ? feedEl.value : '', lifeSaving: (!noMeds && lifeEl) ? lifeEl.value : '', habits: document.getElementById('scHabits').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
   }
-  async function scLoadPrev(phone, pet, excludeId){
+  async function scLoadPrev(phone, pet, excludeId, tid){
     try {
       const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', phone), where('petName', '==', pet)));
       let best = null;
-      snap.forEach(x => { const v = x.data(); if (x.id !== excludeId && v.status === 'signed' && (!best || (v.signedAtMs || 0) > (best.signedAtMs || 0))) best = v; });
+      snap.forEach(x => { const v = x.data(); if (x.id !== excludeId && v.status === 'signed' && (v.templateId || 'senior') === (tid || 'senior') && (!best || (v.signedAtMs || 0) > (best.signedAtMs || 0))) best = v; });
       return best;
     } catch (e) { return null; }
   }
@@ -19105,13 +19249,13 @@ var qrcode = function() {
     if (!prev) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) { el.value = v; el.dispatchEvent(new Event('input')); } };
     set('scMeds', prev.meds); set('scHabits', prev.habits); set('scSigner', prev.signerName);
+    if (!document.getElementById('scMeds')) return;
     const note = document.createElement('div');
     note.style.cssText = 'font-size:11.5px;color:var(--pine);margin:10px 0;';
     note.textContent = '✔ 已帶入上次填寫的藥物、備註與簽署人姓名,請確認內容是否需要修改。勾選項目與簽名每次都需要重新確認。';
     document.getElementById('scMeds').parentNode.insertBefore(note, document.getElementById('scMeds').previousElementSibling.previousElementSibling);
   }
-  function scSignedHtml(d){
-    const c = scClauses(d.ownerName || '家長', d.petName, d.petAge);
+  function scSignedSeniorHtml(d, c){
     let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
@@ -19133,13 +19277,62 @@ var qrcode = function() {
       + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">';
     return h;
   }
+
+  // ---- 一般同意書(混住/自訂):逐條勾選 + 補充說明 + 電子簽名 ----
+  function scFormGenericHtml(d, c){
+    let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    c.sections.forEach(s => {
+      h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
+      (s.items || []).forEach(i => {
+        h += '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-k="' + scEsc(i.k) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(i.t) + '</span></label>';
+      });
+    });
+    h += '<div style="font-size:12px;margin:12px 0 4px;">補充說明(選填,例如 ' + scEsc(d.petName) + ' 與哪些寶貝相處較好或較不合):</div><textarea id="scNote" rows="2" style="width:100%;font-size:12.5px;"></textarea>'
+      + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin:14px 0 8px;cursor:pointer;"><input type="checkbox" id="scAgree" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(c.agree) + '</span></label>'
+      + '<div style="font-size:12px;margin:10px 0 4px;">簽署人姓名(家長):</div><input type="text" id="scSigner" value="' + scEsc(d.ownerName || '') + '" style="width:100%;font-size:13px;">'
+      + '<div style="font-size:12px;margin:10px 0 4px;">電子簽名(請用手指或滑鼠在下方簽名):</div>'
+      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;"></canvas>'
+      + '<button type="button" id="scClearBtn" style="margin-top:6px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;">清除重簽</button>';
+    return h;
+  }
+  function scCollectGeneric(){
+    const checks = {}; let ok = true;
+    document.querySelectorAll('.sc-chk').forEach(c => { checks[c.dataset.k] = c.checked; if (!c.checked) ok = false; });
+    if (!ok) throw new Error('請逐項勾選確認上方所有條款');
+    if (!document.getElementById('scAgree').checked) throw new Error('請勾選「已詳細閱讀並完全理解上述所有條款」');
+    const signer = document.getElementById('scSigner').value.trim();
+    if (!signer) throw new Error('請填寫簽署人姓名');
+    const cv = document.getElementById('scCanvas');
+    if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
+    return { checks, note: document.getElementById('scNote').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
+  }
+  function scSignedGenericHtml(d, c){
+    let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    c.sections.forEach(s => {
+      h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
+      (s.items || []).forEach(i => { h += '<div style="font-size:12.5px;line-height:1.7;margin-bottom:8px;">☑ ' + scEsc(i.t) + '</div>'; });
+    });
+    h += '<div style="font-size:12.5px;line-height:1.7;margin-top:6px;">補充說明:' + scEsc(d.note || '無') + '</div>'
+      + '<div style="font-size:12.5px;line-height:1.7;margin-top:8px;">☑ ' + scEsc(c.agree) + '</div>'
+      + '<div style="margin-top:12px;font-size:12px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + (d.signedVia === 'line' ? '(LINE 連結簽署)' : '(現場簽署)') + '</div>'
+      + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">';
+    return h;
+  }
+  // ---- 依範本種類分派(有「藥物」區塊 = 高齡同意書,其餘為一般同意書) ----
+  function scFormHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scFormSeniorHtml(d, c) : scFormGenericHtml(d, c); }
+  function scSignedHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scSignedSeniorHtml(d, c) : scSignedGenericHtml(d, c); }
+  function scCollect(){ return document.getElementById('scMeds') ? scCollectSenior() : scCollectGeneric(); }
   // ----- 員工端:高齡同意書 -----
   const SC_PARENT_URL = STAFF_BASE_URL.replace('staff.html', 'index.html');
-  let scRoom = null, scDocData = null;
+  let scRoom = null, scDocData = null, scZone = false;
   async function scFindDoc(stayId){
     if (!stayId) return null;
     const snap = await getDocs(query(collection(db, 'seniorConsents'), where('stayId', '==', stayId)));
-    let best = null; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!best || (x.status === 'signed' && best.status !== 'signed')) best = x; });
+    let best = null; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if ((x.templateId || 'senior') !== 'senior') return; if (!best || (x.status === 'signed' && best.status !== 'signed')) best = x; });
     return best;
   }
   const SC_DC_VALID_DAYS = 365; // 安親:簽署一次,一年內有效
@@ -19147,7 +19340,7 @@ var qrcode = function() {
     try {
       const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', normalizePhone(phone)), where('petName', '==', pet)));
       let best = null;
-      snap.forEach(x => { const v = { id: x.id, ...x.data() }; if (v.status === 'signed' && (Date.now() - (v.signedAtMs || 0)) < SC_DC_VALID_DAYS * 86400000 && (!best || v.signedAtMs > best.signedAtMs)) best = v; });
+      snap.forEach(x => { const v = { id: x.id, ...x.data() }; if ((v.templateId || 'senior') === 'senior' && v.status === 'signed' && (Date.now() - (v.signedAtMs || 0)) < SC_DC_VALID_DAYS * 86400000 && (!best || v.signedAtMs > best.signedAtMs)) best = v; });
       return best;
     } catch (e) { return null; }
   }
@@ -19217,7 +19410,8 @@ var qrcode = function() {
     if (scDocData) return scDocData;
     const room = scRoom.room;
     const id = 'sc-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-    const base = { stayId: room.stayId || null, phone: normalizePhone(room.phone), petName: room.name, ownerName: scRoom.mi.ownerName || '', petAge: scRoom.mi.age, roomId: scRoom.kind === 'dc' ? null : (currentRoomId || null), status: 'pending', createdAtMs: Date.now() };
+    await scEnsureTpls();
+    const base = { templateId: 'senior', templateName: scGetTpl('senior').name || '高齡住宿同意書', tplJson: JSON.stringify(scFill(scGetTpl('senior'), scRoom.mi.ownerName || '家長', room.name, scRoom.mi.age)), stayId: room.stayId || null, phone: normalizePhone(room.phone), petName: room.name, ownerName: scRoom.mi.ownerName || '', petAge: scRoom.mi.age, roomId: scRoom.kind === 'dc' ? null : (currentRoomId || null), status: 'pending', createdAtMs: Date.now() };
     await setDoc(doc(db, 'seniorConsents', id), base);
     scDocData = { id, ...base };
     return scDocData;
@@ -19232,12 +19426,13 @@ var qrcode = function() {
     });
   }
   async function scOpen(viewOnly){
+    scZone = false;
     const d = await scEnsureDoc();
     const body = document.getElementById('scBody');
     document.getElementById('scSaveBtn').style.display = viewOnly ? 'none' : 'block';
     document.getElementById('scPrintBtn').style.display = viewOnly ? 'block' : 'none';
     if (viewOnly) body.innerHTML = scSignedHtml(d);
-    else { body.innerHTML = scFormHtml(d); scWireCanvas(); scApplyPrev(await scLoadPrev(d.phone, d.petName, d.id)); }
+    else { body.innerHTML = scFormHtml(d); scWireCanvas(); scApplyPrev(await scLoadPrev(d.phone, d.petName, d.id, d.templateId || 'senior')); }
     document.getElementById('seniorModal').style.display = 'flex';
     document.getElementById('seniorModal').scrollTop = 0;
   }
@@ -19245,17 +19440,28 @@ var qrcode = function() {
   document.getElementById('scSaveBtn').addEventListener('click', () => guardedSubmit(document.getElementById('scSaveBtn'), '簽署並儲存', async () => {
     const v = scCollect();
     const d = scDocData;
-    const upd = Object.assign({}, v, { status: 'signed', signedAtMs: Date.now(), signedVia: 'onsite', textVersion: SC_VERSION, clausesText: scClausesText(d.ownerName || '家長', d.petName, d.petAge), staff: currentStaffName || '' });
+    const upd = Object.assign({}, v, { status: 'signed', signedAtMs: Date.now(), signedVia: 'onsite', textVersion: SC_VERSION, clausesText: scClausesText(d.ownerName || '家長', d.petName, d.petAge, d), tplJson: d.tplJson || JSON.stringify(scClauses(d.ownerName || '家長', d.petName, d.petAge, d)), staff: currentStaffName || '' });
     await setDoc(doc(db, 'seniorConsents', d.id), upd, { merge: true });
     document.getElementById('seniorModal').style.display = 'none';
-    alert('已儲存高齡住宿同意書');
-    refreshSeniorCard(scRoom.room, scRoom.kind);
+    alert('已儲存「' + (d.templateName || '同意書') + '」');
+    if (scZone){ await czLoadList(); } else { refreshSeniorCard(scRoom.room, scRoom.kind); }
   }));
   document.getElementById('scPrintBtn').addEventListener('click', () => {
     const d = scDocData;
+    if ((d.templateId && d.templateId !== 'senior') || !(d.meds != null || d.cprChoice)){
+      const cl = scClauses(d.ownerName || '', d.petName, d.petAge, d);
+      ptPrint(ptHead('hotel', scEsc(d.templateName || '同意書'), '♥') + '<div style="color:#1d1b26;font-size:12px;line-height:1.7;">'
+        + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(cl.title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
+        + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge, d)) + '</div>'
+        + '<div style="margin-top:10px;"><span class="pt-pill">簽署內容</span></div>'
+        + '<div>補充說明:' + scEsc(d.note || '無') + '</div>'
+        + '<div style="margin-top:10px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + '</div>'
+        + '<img src="' + d.signature + '" style="width:260px;margin-top:6px;"></div>');
+      return;
+    }
     const h = ptHead('hotel', '高齡住宿同意書', '♥') + '<div style="color:#1d1b26;font-size:12px;line-height:1.7;">'
-      + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(scClauses('', '', '').title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
-      + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge)) + '</div>'
+      + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(scClauses(d.ownerName || '', d.petName, d.petAge, d).title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
+      + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge, d)) + '</div>'
       + '<div style="margin-top:10px;"><span class="pt-pill">簽署內容</span></div>'
       + '<div>每日固定服用藥物／保健品明細:' + scEsc(d.meds || '無') + '</div>'
       + '<div>是否同意具急救證照人員給予 CPR 急救:' + scEsc(d.cprChoice || '(未填寫)') + '</div>'
@@ -19266,6 +19472,237 @@ var qrcode = function() {
       + '<img src="' + d.signature + '" style="width:260px;margin-top:6px;"></div>';
     ptPrint(h);
   });
+  // ================= 線上同意書專區 =================
+  let czRows = [];
+  function czFmt(ms){ const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function czFillTplSelects(){
+    const opts = scTplList().map(t => '<option value="' + t.id + '">' + scEsc(t.name) + '</option>').join('');
+    document.getElementById('czTpl').innerHTML = opts;
+    const f = document.getElementById('czFilterTpl'), cur = f.value;
+    f.innerHTML = '<option value="">全部同意書</option>' + opts; f.value = cur;
+  }
+  async function czOpenScreen(){
+    showScreen('screenConsents');
+    await scEnsureTpls(true);
+    czFillTplSelects();
+    czLoadList();
+  }
+  document.getElementById('menuConsentBtn').addEventListener('click', czOpenScreen);
+  document.getElementById('czBackBtn').addEventListener('click', () => showScreen('screenMenu'));
+
+  document.getElementById('czLookupBtn').addEventListener('click', async () => {
+    const term = document.getElementById('czSearch').value.trim();
+    const note = document.getElementById('czFoundNote');
+    if (!term){ note.textContent = '請先輸入要搜尋的手機、姓名或寶貝名。'; return; }
+    note.textContent = '搜尋中...';
+    try {
+      const found = await findMemberByAnything(term);
+      if (!found){ note.textContent = '找不到這位會員。可以直接在下方手動填寫手機、家長姓名和寶貝名字。'; return; }
+      const np = normalizePhone(found.phone), m = found.member || {};
+      document.getElementById('czPhone').value = np;
+      document.getElementById('czOwner').value = m.name || '';
+      const pets = new Set();
+      (m.history || []).forEach(h => { if (h.petName) pets.add(h.petName); });
+      Object.keys(m.petAvatars || {}).forEach(n => pets.add(n));
+      Object.keys(m.petAgeInfo || {}).forEach(n => pets.add(n));
+      Object.values(allRooms).forEach(r => { if (r.name && normalizePhone(r.phone) === np) pets.add(r.name); });
+      const arr = Array.from(pets);
+      note.textContent = '已帶入:' + (m.name || '(未留姓名)') + ' ' + np + (arr.length ? '。點下面的寶貝名字可直接選取。' : '。沒有找到寶貝名字,請手動填寫。');
+      document.getElementById('czPetChips').innerHTML = arr.map(n => '<span class="cz-pet" data-n="' + scEsc(n) + '" style="cursor:pointer;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;">🐶 ' + scEsc(n) + '</span>').join('');
+      if (arr.length === 1) document.getElementById('czPet').value = arr[0];
+    } catch (e) { note.textContent = '搜尋失敗:' + e.message; }
+  });
+  document.getElementById('czPetChips').addEventListener('click', e => { const t = e.target.closest('.cz-pet'); if (t) document.getElementById('czPet').value = t.dataset.n; });
+
+  async function czEnsureDoc(){
+    await scEnsureTpls(true);
+    const tid = document.getElementById('czTpl').value;
+    const phone = normalizePhone(document.getElementById('czPhone').value);
+    const pet = document.getElementById('czPet').value.trim();
+    const owner = document.getElementById('czOwner').value.trim();
+    if (!phone || !pet){ alert('請先填家長手機和寶貝名字。'); return null; }
+    const tpl = scGetTpl(tid);
+    if (!tpl){ alert('找不到這份同意書範本,請重新選擇。'); return null; }
+    let age = null;
+    try { age = (await scMemberInfo(phone, pet)).age; } catch (e) { /* 沒有會員資料也可以簽 */ }
+    if (tid === 'senior' && age == null){
+      const v = prompt('高齡同意書需要寶貝目前的年齡(歲,數字):');
+      if (v == null) return null;
+      age = Number(v);
+      if (!isFinite(age) || age <= 0 || age > 40){ alert('請輸入正確的年齡(數字)'); return null; }
+      try { await setDoc(doc(db, 'members', phone), { petAgeInfo: { [pet]: { age, atMs: Date.now() } } }, { merge: true }); } catch (e) { /* ignore */ }
+    }
+    const filled = scFill(tpl, owner || '家長', pet, age);
+    // 同一位家長＋同一隻寶貝＋同一種同意書,若已有「待簽署」就沿用,避免重複
+    const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', phone), where('petName', '==', pet)));
+    let exist = null;
+    snap.forEach(x => { const v = { id: x.id, ...x.data() }; if (v.status === 'pending' && (v.templateId || 'senior') === tid && !exist) exist = v; });
+    if (exist){
+      const upd = { tplJson: JSON.stringify(filled), templateName: tpl.name || filled.title, ownerName: owner || exist.ownerName || '', petAge: age };
+      await setDoc(doc(db, 'seniorConsents', exist.id), upd, { merge: true });
+      return Object.assign(exist, upd);
+    }
+    const room = Object.values(allRooms).find(r => r.stayId && r.name === pet && normalizePhone(r.phone) === phone && !r.mergedInto);
+    const id = 'sc-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    const base = { templateId: tid, templateName: tpl.name || filled.title, tplJson: JSON.stringify(filled), stayId: room ? room.stayId : null, roomId: room ? roomId(room.area, room.no) : null, phone, petName: pet, ownerName: owner, petAge: age, status: 'pending', createdAtMs: Date.now(), createdBy: currentStaffName || '' };
+    await setDoc(doc(db, 'seniorConsents', id), base);
+    return { id, ...base };
+  }
+  async function czOpenDoc(d, viewOnly){
+    scZone = true; scDocData = d; scRoom = null;
+    const body = document.getElementById('scBody');
+    document.getElementById('scSaveBtn').style.display = viewOnly ? 'none' : 'block';
+    document.getElementById('scPrintBtn').style.display = viewOnly ? 'block' : 'none';
+    if (viewOnly) body.innerHTML = scSignedHtml(d);
+    else { body.innerHTML = scFormHtml(d); scWireCanvas(); scApplyPrev(await scLoadPrev(d.phone, d.petName, d.id, d.templateId || 'senior')); }
+    document.getElementById('seniorModal').style.display = 'flex';
+    document.getElementById('seniorModal').scrollTop = 0;
+  }
+  function czCopyLink(d){
+    const url = SC_PARENT_URL + '?consent=' + encodeURIComponent(d.id);
+    const nm = d.templateName || '同意書';
+    openLineCopyModal({
+      title: '📋 複製「' + nm + '」簽署連結',
+      hint: '系統不會自動傳送,請複製後貼到家長的 LINE。這份是給「' + d.petName + '」的,家長簽署完成後,會顯示在「線上同意書專區」的紀錄裡。',
+      text: (d.ownerName || '家長') + ' 您好,' + d.petName + ' 需要請您閱讀並電子簽署「' + nm + '」,請點下方連結,用手指簽名即可完成:\n' + url + '\n\n(一隻寶貝一份,有多隻寶貝時請分別簽署。)謝謝您的配合!'
+    });
+  }
+  document.getElementById('czOnsiteBtn').addEventListener('click', async () => { const d = await czEnsureDoc(); if (d){ czOpenDoc(d, false); czLoadList(); } });
+  document.getElementById('czLineBtn').addEventListener('click', async () => { const d = await czEnsureDoc(); if (d){ czCopyLink(d); czLoadList(); } });
+
+  async function czLoadList(){
+    const el = document.getElementById('czList');
+    el.innerHTML = '<div class="status-msg">讀取中...</div>';
+    try {
+      const snap = await getDocs(query(collection(db, 'seniorConsents'), orderBy('createdAtMs', 'desc'), limit(150)));
+      czRows = [];
+      snap.forEach(x => czRows.push({ id: x.id, ...x.data() }));
+      czRender();
+    } catch (e) { el.innerHTML = '<div class="status-msg" style="color:var(--danger);">讀取失敗:' + scEsc(e.message) + '</div>'; }
+  }
+  function czName(d){ return d.templateName || ((d.templateId || 'senior') === 'senior' ? '高齡住宿同意書' : '同意書'); }
+  function czRender(){
+    const el = document.getElementById('czList');
+    const ft = document.getElementById('czFilterTpl').value, fs = document.getElementById('czFilterStatus').value, tx = document.getElementById('czFilterText').value.trim();
+    const rows = czRows.filter(d => (!ft || (d.templateId || 'senior') === ft) && (!fs || d.status === fs) && (!tx || [d.petName, d.ownerName, d.phone].some(v => String(v || '').includes(tx))));
+    if (!rows.length){ el.innerHTML = '<div class="empty-note">沒有符合的簽署紀錄</div>'; return; }
+    el.innerHTML = rows.map(d => {
+      const signed = d.status === 'signed';
+      const btn = (act, label, st) => '<button class="small-btn cz-act" data-act="' + act + '" data-id="' + d.id + '" style="' + st + '">' + label + '</button>';
+      return '<div class="log-entry"><div style="font-weight:700;">🐶 ' + scEsc(d.petName) + '　<span style="font-weight:500;font-size:11.5px;">' + scEsc(d.ownerName || '') + ' ' + scEsc(d.phone || '') + '</span></div>'
+        + '<div class="meta">' + scEsc(czName(d)) + '・' + (signed ? '✅ 已簽署 ' + czFmt(d.signedAtMs) + (d.signedVia === 'line' ? '(LINE)' : '(現場)') : '⏳ 待簽署(建立於 ' + czFmt(d.createdAtMs) + ')') + '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">'
+        + (signed ? btn('view', '查看／列印', 'background:var(--card);color:var(--ink);border:1px solid var(--line);')
+          : btn('onsite', '現場簽署', 'background:var(--pine);color:#fff;') + btn('link', '複製連結', 'background:#6C8EBF;color:#fff;') + btn('del', '刪除', 'background:var(--danger-soft);color:var(--danger);'))
+        + '</div></div>';
+    }).join('');
+  }
+  ['czFilterTpl', 'czFilterStatus'].forEach(id => document.getElementById(id).addEventListener('change', czRender));
+  document.getElementById('czFilterText').addEventListener('input', czRender);
+  document.getElementById('czList').addEventListener('click', async e => {
+    const b = e.target.closest('.cz-act'); if (!b) return;
+    const d = czRows.find(x => x.id === b.dataset.id); if (!d) return;
+    if (b.dataset.act === 'view') czOpenDoc(d, true);
+    else if (b.dataset.act === 'onsite') czOpenDoc(d, false);
+    else if (b.dataset.act === 'link') czCopyLink(d);
+    else if (b.dataset.act === 'del'){
+      if (!confirm('刪除「' + d.petName + '」這份待簽署的' + czName(d) + '?(連結也會失效)')) return;
+      try { await deleteDoc(doc(db, 'seniorConsents', d.id)); } catch (err) { alert('刪除失敗:' + err.message); return; }
+      czLoadList();
+    }
+  });
+
+  // ================= 後台:同意書內容編輯 =================
+  let ce = null;   // { id, tpl, builtin }
+  function cePathGet(o, path){ return path.split('.').reduce((a, k) => (a == null ? a : a[k]), o); }
+  function ceSetPath(o, path, v){ const ks = path.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
+  function ceCapture(){ document.querySelectorAll('#ceBody [data-p]').forEach(el => ceSetPath(ce.tpl, el.dataset.p, el.value)); }
+  function ceIn(path, label, multi, rows){
+    const v = cePathGet(ce.tpl, path);
+    return '<div style="margin:8px 0 2px;font-size:11.5px;color:var(--ink-soft);">' + label + '</div>'
+      + (multi ? '<textarea data-p="' + path + '" rows="' + (rows || 3) + '" style="width:100%;font-size:12.5px;">' + scEsc(v) + '</textarea>' : '<input type="text" data-p="' + path + '" value="' + scEsc(v) + '" style="width:100%;font-size:12.5px;">');
+  }
+  function ceSelectRefresh(){
+    const list = scTplList();
+    if (!list.some(t => t.id === ce.id)) list.push({ id: ce.id, name: (ce.tpl.name || '新同意書') + '(尚未儲存)' });
+    document.getElementById('ceSelect').innerHTML = list.map(t => '<option value="' + t.id + '"' + (t.id === ce.id ? ' selected' : '') + '>' + scEsc(t.name) + '</option>').join('');
+    document.getElementById('ceResetBtn').style.display = ce.builtin ? 'block' : 'none';
+    document.getElementById('ceDeleteBtn').style.display = ce.builtin ? 'none' : 'block';
+  }
+  function ceRender(){
+    const t = ce.tpl, generic = !t.med;
+    let h = '<div style="font-size:11px;color:var(--ink-soft);line-height:1.6;">文字裡可以使用 <b>{家長}</b>、<b>{寶貝}</b>、<b>{年齡}</b>,簽署時會自動換成那位家長與那隻寶貝的資料。修改後只有<b>之後新建立</b>的簽署會用新內容,已簽署的紀錄不會被改動。</div>';
+    h += ceIn('name', '列表上顯示的簡稱') + ceIn('title', '同意書標題') + ceIn('intro', '開頭說明', true, 4);
+    t.sections.forEach((sec, i) => {
+      h += '<div style="margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:12px;">' + ceIn('sections.' + i + '.h', '段落標題');
+      (sec.items || []).forEach((it, j) => {
+        h += ceIn('sections.' + i + '.items.' + j + '.t', '條款 ' + (j + 1) + '(家長需逐條勾選)', true, 4)
+          + (generic ? '<div style="text-align:right;"><span data-del="' + i + '.' + j + '" style="cursor:pointer;font-size:11px;color:#d9534f;text-decoration:underline;">🗑 刪除這條</span></div>' : '');
+      });
+      if (sec.cpr){
+        h += ceIn('sections.' + i + '.cpr.q', '選擇題題目(家長單選)', true, 3);
+        sec.cpr.opts.forEach((o, k) => { h += ceIn('sections.' + i + '.cpr.opts.' + k + '.1', '選項 ' + (k + 1) + ' 文字', true, 2); });
+      }
+      if (generic) h += '<div style="margin-top:8px;display:flex;gap:8px;"><button class="small-btn" data-additem="' + i + '" style="background:var(--pine);color:#fff;">＋ 新增條款</button><button class="small-btn" data-delsec="' + i + '" style="background:transparent;color:#d9534f;border:1px solid #d9534f;">刪除整段</button></div>';
+      h += '</div>';
+    });
+    if (generic) h += '<button class="small-btn" data-addsec="1" style="margin-top:10px;background:var(--pine);color:#fff;">＋ 新增段落</button>';
+    if (t.med){
+      h += '<div style="margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:12px;">' + ceIn('med.h', '「藥物與餵藥」段落標題')
+        + ceIn('med.q1', '第 1 題題目') + ceIn('med.q1hint', '第 1 題提示', true, 2) + ceIn('med.q2', '第 2 題題目', true, 2);
+      t.med.feedOpts.forEach((o, k) => { h += ceIn('med.feedOpts.' + k + '.1', '第 2 題選項 ' + (k + 1), true, 3); });
+      h += ceIn('med.q3', '第 3 題題目', true, 2);
+      t.med.lifeOpts.forEach((o, k) => { h += ceIn('med.lifeOpts.' + k + '.1', '第 3 題選項 ' + (k + 1), true, 2); });
+      h += ceIn('med.c5', '餵藥風險同意(勾選項)', true, 4) + '</div>';
+    }
+    h += ceIn('agree', '最後的同意聲明(家長最後一個勾選)', true, 3);
+    document.getElementById('ceBody').innerHTML = h;
+    ceSelectRefresh();
+  }
+  function ceLoad(id){
+    const t = scGetTpl(id); if (!t) return;
+    ce = { id, tpl: JSON.parse(JSON.stringify(t)), builtin: id === 'senior' || id === 'cohabit' };
+    ceRender();
+  }
+  function ceOpen(id){ ceLoad(id); document.getElementById('consentTplModal').style.display = 'flex'; document.getElementById('consentTplModal').scrollTop = 0; }
+  const ceUid = () => 'g' + Math.random().toString(36).slice(2, 8);
+  document.getElementById('ceSelect').addEventListener('change', e => ceLoad(e.target.value));
+  document.getElementById('ceNewBtn').addEventListener('click', () => {
+    ce = { id: 'ct_' + Math.random().toString(36).slice(2, 8), builtin: false, tpl: { name: '新的同意書', title: '新的同意書', intro: '親愛的家長 {家長} 您好:\n請詳細閱讀並逐項勾選確認以下事項:', sections: [{ h: '一、 注意事項', items: [{ k: ceUid(), t: '' }] }], agree: '本人已詳細閱讀並完全理解上述所有條款。', custom: true } };
+    ceRender();
+  });
+  document.getElementById('ceBody').addEventListener('click', e => {
+    const t = e.target.closest('[data-del],[data-additem],[data-delsec],[data-addsec]'); if (!t || !ce) return;
+    ceCapture();
+    if (t.dataset.del){ const [i, j] = t.dataset.del.split('.').map(Number); if (ce.tpl.sections[i].items.length <= 1){ alert('每一段至少要有一條條款;不需要的話請刪除整段。'); return; } ce.tpl.sections[i].items.splice(j, 1); }
+    else if (t.dataset.additem != null && t.dataset.additem !== '') ce.tpl.sections[Number(t.dataset.additem)].items.push({ k: ceUid(), t: '' });
+    else if (t.dataset.delsec != null && t.dataset.delsec !== ''){ if (ce.tpl.sections.length <= 1){ alert('至少要保留一段。'); return; } if (!confirm('刪除整段?')) return; ce.tpl.sections.splice(Number(t.dataset.delsec), 1); }
+    else if (t.dataset.addsec) ce.tpl.sections.push({ h: '新的段落', items: [{ k: ceUid(), t: '' }] });
+    ceRender();
+  });
+  document.getElementById('ceSaveBtn').addEventListener('click', () => guardedSubmit(document.getElementById('ceSaveBtn'), '儲存', async () => {
+    ceCapture();
+    const t = ce.tpl;
+    if (!t.title.trim()){ alert('請填寫同意書標題'); return; }
+    if (!t.med && t.sections.some(sec => (sec.items || []).some(i => !String(i.t).trim()))){ alert('有空白的條款,請填寫或刪除。'); return; }
+    if (!String(t.name || '').trim()) t.name = t.title;
+    await setDoc(doc(db, 'settings', 'global'), { consentTemplates: { [ce.id]: { json: JSON.stringify(t), name: t.name, custom: !!t.custom, deleted: false, updatedAtMs: Date.now() } } }, { merge: true });
+    await scEnsureTpls(true);
+    ceSelectRefresh();
+    alert('已儲存「' + t.name + '」。之後新建立的簽署會用新內容。');
+  }));
+  document.getElementById('ceResetBtn').addEventListener('click', async () => {
+    if (!confirm('還原成內建內容?你修改過的文字會被清除(已簽署的不受影響)。')) return;
+    await setDoc(doc(db, 'settings', 'global'), { consentTemplates: { [ce.id]: { json: null, updatedAtMs: Date.now() } } }, { merge: true });
+    await scEnsureTpls(true); ceLoad(ce.id);
+  });
+  document.getElementById('ceDeleteBtn').addEventListener('click', async () => {
+    if (!confirm('刪除這份自訂同意書?(已經簽署的紀錄會保留)')) return;
+    await setDoc(doc(db, 'settings', 'global'), { consentTemplates: { [ce.id]: { json: null, deleted: true, updatedAtMs: Date.now() } } }, { merge: true });
+    await scEnsureTpls(true); ceLoad('senior');
+  });
+  document.getElementById('ceCloseBtn').addEventListener('click', () => { document.getElementById('consentTplModal').style.display = 'none'; });
+
   document.getElementById('menuDaycareBtn').addEventListener('click', () => { showScreen('screenDaycareList'); loadDaycareList(); });
   document.getElementById('daycareBackBtn').addEventListener('click', () => showScreen('screenMenu'));
   document.getElementById('daycareCiBackBtn').addEventListener('click', () => showScreen('screenDaycareList'));
@@ -21114,7 +21551,7 @@ var qrcode = function() {
     return true;
   }
   async function openPriceEditor(){
-    if (!(await askAdminPassword())) return;
+    if (!adminAuthed && !(await askAdminPassword())) return;
     await teLoadPrice();
     pe = JSON.parse(JSON.stringify(tePrice));
     peRender();
@@ -21209,7 +21646,6 @@ var qrcode = function() {
     }
     alert('價目表已儲存。');
   }));
-  document.getElementById('priceListLink').addEventListener('click', openPriceEditor);
   document.getElementById('teFeeEditPriceLink').addEventListener('click', openPriceEditor);
 
   function teCollect(){
