@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-6</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-04-8</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -120,6 +120,7 @@
       <button class="login-btn" id="menuInhomeBtn" style="margin-top:0;background:#6C8EBF;">到府照護紀錄</button>
       <button class="login-btn" id="menuTrialEvalBtn" style="margin-top:0;background:#6C8EBF;display:none;">寶貝安親評估表</button>
       <button class="login-btn" id="menuHistoryBtn" style="margin-top:0;background:var(--ochre);">過往住宿與安親紀錄</button>
+      <button class="login-btn" id="menuConsentsBtn" style="margin-top:0;background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 我的同意書</button>
       <div id="menuLogoutLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:6px;">綁定的電話錯了?請聯繫店家協助更改</div>
     </div>
   </div>
@@ -148,7 +149,15 @@
   </div>
 
   <div class="screen" id="screenConsent">
+    <div id="scBackRow" style="display:none;padding:14px 22px 0;"><span id="scBackLink" style="text-decoration:underline;cursor:pointer;font-size:12px;color:var(--ink-soft);">← 返回我的同意書</span></div>
     <div id="scParentBody" style="padding:18px 22px 40px;"></div>
+  </div>
+
+  <div class="screen" id="screenMyConsents">
+    <div class="topbar"><span id="myConsBackLink" style="text-decoration:underline;cursor:pointer;">← 返回選單</span><span id="phoneEcho7"></span></div>
+    <div style="padding:16px 22px 0;font-size:16px;font-weight:700;">📝 我的同意書</div>
+    <div style="padding:4px 22px 0;font-size:11.5px;color:var(--ink-soft);line-height:1.6;">這裡會保存您簽過的所有同意書(每隻寶貝各一份),也可以查看店家請您簽、但還沒簽的。</div>
+    <div id="myConsList" style="padding:14px 22px 40px;display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
   <div class="screen" id="screenInhome">
@@ -368,6 +377,7 @@
     document.getElementById('phoneEcho3').textContent = '家長 ' + phone;
     document.getElementById('phoneEcho5').textContent = '家長 ' + phone;
     document.getElementById('phoneEcho6').textContent = '家長 ' + phone;
+    document.getElementById('phoneEcho7').textContent = '家長 ' + phone;
     document.getElementById('menuTrialEvalBtn').style.display = Object.keys(myTrialEvals).length ? 'block' : 'none';
     document.getElementById('screenLogin').classList.remove('active');
     document.getElementById('screenMenu').classList.add('active');
@@ -985,24 +995,20 @@
     return {
       name: '寵物同室(混住)切結書',
       title: '寵物同室(混住)風險告知暨切結書',
-      intro: '親愛的家長 {家長} 您好:\n感謝您信任並將 {寶貝} 託付給我們。本館提供「同室(混住)」住宿方式,讓毛孩在同一個空間與其他寶貝互動、作伴。動物之間的互動具有不可預期性,為保障每一位寶貝的安全,請您詳細閱讀並逐項勾選確認以下事項:',
+      intro: '本館基於動物行為學與安全考量,原則上不建議且不同意多隻寵物同室居住(混住),即便為同一家庭成員或具血緣關係亦同。因寵物在陌生環境中容易產生壓力反應,即使平時在家相處融洽,仍可能因環境變動、資源競爭或突發緊迫而引發衝突、打鬥、互咬甚至更嚴重之意外。\n\n立切結書人(飼主)已充分閱讀並理解上述風險說明,經審慎評估後,仍主動要求並決定讓以下寶貝於住宿／安親期間居住於同一空間:',
+      askPets: true,
+      staffBox: true,
       sections: [
-        { h: '一、 混住方式與風險告知', items: [
-          { k: 'm1', t: '同室安排說明:本人同意 {寶貝} 於住宿期間,依館方評估與其他寶貝共用同一個空間(同室/混住)。同室對象由館方依個性、體型、年齡與健康狀況審慎配對,並於入住期間持續觀察互動情形。' },
-          { k: 'm2', t: '互動風險告知:本人理解動物於同室期間,即使事前評估良好,仍可能因追逐、玩耍、爭奪資源(食物、玩具、空間)或情緒變化,而發生吠叫、低吼、推擠、碰撞、抓傷、咬傷或過度興奮等情形,並可能因此造成擦傷、瘀傷等意外或緊迫反應。' },
-          { k: 'm3', t: '疾病與寄生蟲風險:本人理解群體生活存在傳染性疾病及體內外寄生蟲(如跳蚤、黴菌、犬舍咳、腸胃道傳染病等)交叉感染之可能。本人保證 {寶貝} 已依規定完成預防針與體內外驅蟲,且入住前並無已知之傳染性疾病。' },
-          { k: 'm4', t: '結紮與生理狀態:本人確認 {寶貝} 已完成結紮,或已如實告知館方其生理狀態(如發情、未結紮),並同意館方依此評估是否適合同室。' }
+        { h: '一、 風險認知與責任歸屬', items: [
+          { k: 'm1', t: '突發衝突與傷亡風險:立切結書人明確知悉,寵物於同室期間若因壓力、情緒波動或突發狀況發生互相攻擊、抓咬傷、緊迫休克或其他不可預期之意外,均屬寵物自身行為與同住風險所致。' },
+          { k: 'm2', t: '免責聲明:凡非因本館((inn)heart 放心小寶貝)設施瑕疵或人員故意、重大過失所導致之同室寵物間相互傷害或意外,本館及工作人員均不負任何損害賠償或法律責任。' },
+          { k: 'm3', t: '醫療處置與費用負擔:若同住期間發生寵物受傷或身體不適之緊急狀況,立切結書人同意本館依住宿契約之緊急醫療授權程序立即送醫(優先送往本館合作動物醫院或飼主指定醫院),相關就醫、檢查、手術、交通及照護等衍生費用,概由立切結書人全額負擔。' }
         ] },
-        { h: '二、 個性告知與館方照護授權', items: [
-          { k: 'm5', t: '個性據實告知:本人確認已如實告知 {寶貝} 的個性與行為習慣(如護食、護玩具、怕生、攻擊或咬人紀錄、對特定體型或性別寶貝的反應等),無任何隱瞞。' },
-          { k: 'm6', t: '觀察與分開處置:館方將於住宿期間持續觀察互動情形;如發現 {寶貝} 或同室寶貝出現明顯攻擊行為、持續緊迫、護食或身體不適,館方得隨時調整為單獨安置,並於必要時通知本人(如有費用差異,將事先與本人確認)。' }
-        ] },
-        { h: '三、 意外事故處理與責任釐清', items: [
-          { k: 'm7', t: '緊急處置:若 {寶貝} 於同室期間發生受傷或身體不適,館方將第一時間進行基本處置並聯繫本人;情況緊急且暫時無法聯繫時,本人授權館方送往合作或就近動物醫院就醫,所需醫療費用由本人負擔(館方已盡善良管理人注意義務之情形下)。' },
-          { k: 'm8', t: '責任釐清:若因 {寶貝} 的個性、行為或健康狀況未據實告知,而造成同室其他寶貝受傷或感染疾病,本人同意依法負擔相關責任(含醫療費用);反之,若因其他寶貝所致,館方將協助雙方家長溝通處理,並提供當時之觀察紀錄供參考。' }
+        { h: '二、 館內緊急分房授權', items: [
+          { k: 'm4', t: '為確保寵物生命安全,住宿期間若本館人員觀察到同住寶貝出現低吼、哈氣、僵硬對峙、追逐、過度焦慮或任何攻擊前兆時,本館有權不經事前通知,立即將寵物進行獨立分房隔離。分房後所產生之額外房費差額,立切結書人同意依本館當期公告價目表補足。' }
         ] }
       ],
-      agree: '本人已詳細閱讀並完全理解上述所有條款,同意 {寶貝} 以同室(混住)方式住宿,並以此作為一般住宿契約之補充附約。'
+      agree: '立切結書人已詳細審閱以上全部條款,充分理解同住之潛在風險並自願簽署本切結書。'
     };
   }
   async function scEnsureTpls(force){
@@ -1165,6 +1171,7 @@
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
       + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    if (c.askPets) h += '<div style="font-size:12px;margin:6px 0 4px;font-weight:700;">同室的寶貝名字(所有一起住的寶貝,必填):</div><input type="text" id="scPets" value="' + scEsc(d.petName) + '" placeholder="例如:' + scEsc(d.petName) + '、米糕" style="width:100%;font-size:13px;">';
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
       (s.items || []).forEach(i => {
@@ -1188,12 +1195,17 @@
     if (!signer) throw new Error('請填寫簽署人姓名');
     const cv = document.getElementById('scCanvas');
     if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
-    return { checks, note: document.getElementById('scNote').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
+    const petsEl = document.getElementById('scPets');
+    if (petsEl && !petsEl.value.trim()) throw new Error('請填寫「同室的寶貝名字」');
+    const out = { checks, note: document.getElementById('scNote').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
+    if (petsEl) out.roommates = petsEl.value.trim();
+    return out;
   }
   function scSignedGenericHtml(d, c){
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
       + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
-      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+      + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>'
+      + (c.askPets ? '<div style="font-size:12.5px;line-height:1.7;font-weight:700;">同室寶貝:' + scEsc(d.roommates || d.petName) + '</div>' : '');
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
       (s.items || []).forEach(i => { h += '<div style="font-size:12.5px;line-height:1.7;margin-bottom:8px;">☑ ' + scEsc(i.t) + '</div>'; });
@@ -1201,7 +1213,8 @@
     h += '<div style="font-size:12.5px;line-height:1.7;margin-top:6px;">補充說明:' + scEsc(d.note || '無') + '</div>'
       + '<div style="font-size:12.5px;line-height:1.7;margin-top:8px;">☑ ' + scEsc(c.agree) + '</div>'
       + '<div style="margin-top:12px;font-size:12px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + (d.signedVia === 'line' ? '(LINE 連結簽署)' : '(現場簽署)') + '</div>'
-      + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">';
+      + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">'
+      + (c.staffBox ? '<div id="scCfBox" style="margin-top:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px;line-height:1.9;"><b>館方確認欄</b><br>經辦人員:' + scEsc(d.confirmStaff || '') + '<br>房號／空間配置:' + scEsc(d.confirmRoom || '') + '<br>備註事項:' + scEsc(d.confirmNote || '') + '</div>' : '');
     return h;
   }
   // ---- 依範本種類分派(有「藥物」區塊 = 高齡同意書,其餘為一般同意書) ----
@@ -1214,6 +1227,7 @@
     if (!id) return;
     document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
     document.getElementById('screenConsent').classList.add('active');
+    try { if (sessionStorage.getItem('fromMyConsents')){ document.getElementById('scBackRow').style.display = 'block'; sessionStorage.removeItem('fromMyConsents'); } } catch (x) { /* ignore */ }
     const body = document.getElementById('scParentBody');
     body.innerHTML = '<div class="status-msg">讀取中...</div>';
     let data = null;
@@ -1248,6 +1262,39 @@
       });
     }
   })();
+  // ----- 我的同意書(家長端清單) -----
+  document.getElementById('menuConsentsBtn').addEventListener('click', async () => {
+    document.getElementById('screenMenu').classList.remove('active');
+    document.getElementById('screenMyConsents').classList.add('active');
+    const list = document.getElementById('myConsList');
+    list.innerHTML = '<div class="status-msg">讀取中...</div>';
+    try {
+      const phoneNow = normalizePhone(document.getElementById('phoneEcho2').textContent.replace('家長 ', ''));
+      const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', phoneNow)));
+      const rows = [];
+      snap.forEach(x => rows.push({ id: x.id, ...x.data() }));
+      rows.sort((a, b) => ((b.signedAtMs || b.createdAtMs || 0) - (a.signedAtMs || a.createdAtMs || 0)));
+      if (!rows.length){ list.innerHTML = '<div class="status-msg">目前還沒有同意書。</div>'; return; }
+      const fmt = ms => { const d = new Date(ms); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); };
+      list.innerHTML = rows.map(d => {
+        const signed = d.status === 'signed';
+        return '<div class="my-cons" data-id="' + d.id + '" style="background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;">'
+          + '<div style="font-size:13.5px;font-weight:700;">🐶 ' + scEsc(d.petName) + '</div>'
+          + '<div style="font-size:12.5px;margin-top:2px;">' + scEsc(d.templateName || ((d.templateId || 'senior') === 'senior' ? '高齡住宿同意書' : '同意書')) + '</div>'
+          + '<div style="font-size:11.5px;margin-top:4px;color:' + (signed ? 'var(--pine)' : 'var(--danger)') + ';">' + (signed ? '✅ 已簽署 ' + fmt(d.signedAtMs) + ' ・點開查看' : '⏳ 尚未簽署 ・點開前往簽署') + '</div></div>';
+      }).join('');
+    } catch (e) { list.innerHTML = '<div class="status-msg" style="color:var(--danger);">讀取失敗:' + scEsc(e.message) + '</div>'; }
+  });
+  document.getElementById('myConsList').addEventListener('click', e => {
+    const t = e.target.closest('.my-cons'); if (!t) return;
+    try { sessionStorage.setItem('fromMyConsents', '1'); } catch (x) { /* ignore */ }
+    window.location.href = window.location.pathname + '?consent=' + encodeURIComponent(t.dataset.id);
+  });
+  document.getElementById('myConsBackLink').addEventListener('click', () => {
+    document.getElementById('screenMyConsents').classList.remove('active');
+    document.getElementById('screenMenu').classList.add('active');
+  });
+  document.getElementById('scBackLink').addEventListener('click', () => { window.location.href = window.location.pathname; });
   document.getElementById('menuHistoryBtn').addEventListener('click', () => enterMenuView('history'));
   document.getElementById('menuDaycareBtn').addEventListener('click', () => enterDaycareView());
   document.getElementById('daycareBackLink').addEventListener('click', () => {
