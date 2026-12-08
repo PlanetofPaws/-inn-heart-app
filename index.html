@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-08-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-08-3</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -891,7 +891,8 @@
           }
           const grand = (fe.grand != null) ? fe.grand : Math.max(0, sub + discL.reduce((a, l) => a + l.amount, 0));
           body += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;border-top:2px dashed #4b4580;font-weight:900;font-size:20px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:14px;padding:3px 16px;">試算總計' + (multi ? '(' + dogs.length + '隻)' : '') + '</span><span>$' + grand.toLocaleString() + '</span></div>'
-            + '<div style="font-size:11px;color:#B0402A;font-weight:700;line-height:1.5;margin-top:6px;background:#E4E1F0;border-top:1.5px solid #1d1b26;border-bottom:1.5px solid #1d1b26;padding:5px 8px;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>';
+            + '<div style="font-size:11px;color:#B0402A;font-weight:700;line-height:1.5;margin-top:6px;background:#E4E1F0;border-top:1.5px solid #1d1b26;border-bottom:1.5px solid #1d1b26;padding:5px 8px;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>'
+            + (fe.deposit > 0 ? '<div style="display:flex;justify-content:space-between;padding:8px 0 2px;font-weight:900;font-size:14px;color:#4b4580;"><span>應付訂金' + (fe.depMode === 'pct' ? '(' + fe.depVal + '%)' : '') + '</span><span>' + mny(fe.deposit) + '</span></div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;"><span>尾款(退房時結算)</span><span>' + mny(grand - fe.deposit) + '</span></div>' : '');
           const secT = (ic, tt) => '<div style="margin:14px 0 4px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px;font-size:12.5px;">' + ic + ' ' + tt + '</span></div>';
           const rowH = (a, b) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;"><span>' + a + '</span><span style="text-align:right;word-break:break-all;">' + b + '</span></div>';
           const dcs = (fe.showDc && Array.isArray(fe.dcSnap) ? fe.dcSnap : []).filter(x => x && String(x.name || '').trim());
