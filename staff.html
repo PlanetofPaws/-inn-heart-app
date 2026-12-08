@@ -253,7 +253,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-08-3</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-08-4</div>
     </div>
   </div>
 
@@ -19235,7 +19235,7 @@ var qrcode = function() {
       + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin:14px 0 8px;cursor:pointer;"><input type="checkbox" id="scAgree" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(c.agree) + '</span></label>'
       + '<div style="font-size:12px;margin:10px 0 4px;">簽署人姓名(家長):</div><input type="text" id="scSigner" value="' + scEsc(d.ownerName || '') + '" style="width:100%;font-size:13px;">'
       + '<div style="font-size:12px;margin:10px 0 4px;">電子簽名(請用手指或滑鼠在下方簽名):</div>'
-      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;"></canvas>'
+      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;"></canvas>'
       + '<button type="button" id="scClearBtn" style="margin-top:6px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;">清除重簽</button>';
     return h;
   }
@@ -19245,6 +19245,18 @@ var qrcode = function() {
     const reset = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111'; cv._dirty = false; cv._len = 0; };
     reset();
     let drawing = false, lastP = null;
+    // 手指按住/停頓時,手機瀏覽器會誤判成「長按選取文字」→ 簽名時全面禁止選取與長按選單
+    const noSel = e => { e.preventDefault(); };
+    ['touchstart', 'touchmove'].forEach(ev => cv.addEventListener(ev, noSel, { passive: false }));
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(ev => cv.addEventListener(ev, noSel));
+    const lock = on => {
+      const wrap = cv.parentNode;
+      [document.body, wrap].forEach(el => { if (!el) return; el.style.webkitUserSelect = on ? 'none' : ''; el.style.userSelect = on ? 'none' : ''; el.style.webkitTouchCallout = on ? 'none' : ''; });
+      if (on){ try { const sel = window.getSelection(); if (sel) sel.removeAllRanges(); } catch (x) { /* ignore */ } document.addEventListener('selectstart', noSel); }
+      else document.removeEventListener('selectstart', noSel);
+    };
+    cv.addEventListener('pointerdown', () => lock(true));
+    ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => lock(false)));
     const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
     cv.addEventListener('pointerdown', e => { drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} const p = pos(e); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + 0.1, p.y + 0.1); g.stroke(); lastP = p; e.preventDefault(); });
     cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); g.lineTo(p.x, p.y); g.stroke(); if (lastP) cv._len += Math.hypot(p.x - lastP.x, p.y - lastP.y); lastP = p; if (cv._len >= 80) cv._dirty = true; e.preventDefault(); });
@@ -19333,7 +19345,7 @@ var qrcode = function() {
       + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin:14px 0 8px;cursor:pointer;"><input type="checkbox" id="scAgree" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(c.agree) + '</span></label>'
       + '<div style="font-size:12px;margin:10px 0 4px;">簽署人姓名(家長):</div><input type="text" id="scSigner" value="' + scEsc(d.ownerName || '') + '" style="width:100%;font-size:13px;">'
       + '<div style="font-size:12px;margin:10px 0 4px;">電子簽名(請用手指或滑鼠在下方簽名):</div>'
-      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;"></canvas>'
+      + '<canvas id="scCanvas" width="640" height="240" style="width:100%;height:150px;background:#fff;border-radius:10px;touch-action:none;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;"></canvas>'
       + '<button type="button" id="scClearBtn" style="margin-top:6px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;">清除重簽</button>';
     return h;
   }
