@@ -253,7 +253,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-08-4</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-10-1</div>
     </div>
   </div>
 
@@ -18720,6 +18720,7 @@ var qrcode = function() {
     document.getElementById('staffLabel').textContent = '登打人員:' + currentStaffName;
     document.getElementById('staffBar').style.display = 'flex';
     await startApp();
+    dcFixLastCleanOnce();
   });
 
   // ================= 安親照護 (daycare) =================
@@ -21151,7 +21152,7 @@ var qrcode = function() {
         const snapFinal = await getDoc(doc(db, 'daycare', currentDaycareId));
         const dataFinal = snapFinal.exists() ? snapFinal.data() : {};
         const newEntries = (dataFinal.entries || []).map(e => e.id === dcEditingEntryId ? entry : e);
-        await updateDoc(doc(db, 'daycare', currentDaycareId), { ...docUpdates, entries: newEntries });
+        await updateDoc(doc(db, 'daycare', currentDaycareId), { ...docUpdates, ...dcLastClean(newEntries), entries: newEntries });
         finalEntriesForRefresh = newEntries;
         dcEditingEntryId = null;
         if (pendingWasSkipped){
@@ -21162,7 +21163,7 @@ var qrcode = function() {
         const snapBefore = await getDoc(doc(db, 'daycare', currentDaycareId));
         const dataBefore = snapBefore.exists() ? snapBefore.data() : {};
         finalEntriesForRefresh = [...(dataBefore.entries || []), entry];
-        await updateDoc(doc(db, 'daycare', currentDaycareId), { ...docUpdates, entries: arrayUnion(entry) });
+        await updateDoc(doc(db, 'daycare', currentDaycareId), { ...docUpdates, ...dcLastClean(finalEntriesForRefresh), entries: arrayUnion(entry) });
         const slotChips = Array.from(document.querySelectorAll('#dcSlotTabs .chip'));
         const curIdx = slotChips.findIndex(c => c.dataset.slot === slot);
         const nextChip = (curIdx !== -1 && slotChips.length) ? slotChips[(curIdx + 1) % slotChips.length] : null;
@@ -21172,6 +21173,30 @@ var qrcode = function() {
     });
   }
 
+  // 「最後清潔尿尿/大便時間」以工作人員自己填的紀錄時間為準(不是按儲存的時間),取所有紀錄中最晚的一筆
+  function dcLastClean(entries){
+    const sorted = (entries || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    const pee = sorted.find(e => (e.peeGrams || 0) > 0 || (e.peeDiaperGrams || 0) > 0 || (e.peeCount || 0) > 0 || (e.peeTimes || 0) > 0);
+    const poop = sorted.find(e => (e.poopGrams || 0) > 0 || (e.poopCount || 0) > 0);
+    return { lastPeeCleanTime: pee ? (pee.time || null) : null, lastPoopCleanTime: poop ? (poop.time || null) : null };
+  }
+  // 一次性修正:把既有安親紀錄的「最後清潔時間」改成依填寫的紀錄時間
+  async function dcFixLastCleanOnce(){
+    try {
+      if (localStorage.getItem('dcLastCleanFix1')) return;
+      const snap = await getDocs(collection(db, 'daycare'));
+      let n = 0;
+      for (const d of snap.docs){
+        const data = d.data(), lc = dcLastClean(data.entries || []), upd = {};
+        if (lc.lastPeeCleanTime && lc.lastPeeCleanTime !== data.lastPeeCleanTime) upd.lastPeeCleanTime = lc.lastPeeCleanTime;
+        if (lc.lastPoopCleanTime && lc.lastPoopCleanTime !== data.lastPoopCleanTime) upd.lastPoopCleanTime = lc.lastPoopCleanTime;
+        if (Object.keys(upd).length){ await updateDoc(d.ref, upd); n++; }
+      }
+      localStorage.setItem('dcLastCleanFix1', '1');
+      if (n) console.log('安親最後清潔時間已修正 ' + n + ' 筆');
+      if (n) alert('已把 ' + n + ' 筆既有安親紀錄的「最後清潔尿尿/大便時間」,改成依你填寫的紀錄時間。');
+    } catch (e) { console.warn('dcFixLastCleanOnce failed', e); }
+  }
   async function refreshDcLog(providedEntries){
     let rawEntries = providedEntries;
     if (!rawEntries){
@@ -21262,7 +21287,7 @@ var qrcode = function() {
         }
       }
       const newEntries = entries.filter(e => (e.id || ('legacy_' + e.createdAtMs)) !== key);
-      await updateDoc(doc(db, 'daycare', currentDaycareId), { entries: newEntries });
+      await updateDoc(doc(db, 'daycare', currentDaycareId), { entries: newEntries, ...dcLastClean(newEntries) });
       await refreshDcLog(newEntries);
     }
   });
