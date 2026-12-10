@@ -253,7 +253,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-10-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-10-2</div>
     </div>
   </div>
 
@@ -1862,6 +1862,7 @@
       </div>
     </div>
 
+    <button class="small-btn" id="mhTrialEvalBtn" style="width:100%;margin-bottom:10px;background:var(--pine);color:#fff;font-size:12.5px;padding:10px 6px;">🐾 安親評估表(查看／修改／新增)</button>
     <div class="field">
       <select id="mhTypeFilter" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;">
         <option value="all">全部紀錄</option>
@@ -22138,6 +22139,10 @@ var qrcode = function() {
   document.getElementById('dcTrialEvalBtn').addEventListener('click', () => {
     if (!currentDaycareId) return;
     getDoc(doc(db, 'daycare', currentDaycareId)).then(snap => { const d = snap.data(); openTrialEval(d.phone, d.name, currentDaycareId); });
+  });
+  document.getElementById('mhTrialEvalBtn').addEventListener('click', () => {
+    const p = mhPets[mhPetIdx]; if (!p) return;
+    openTrialEval(document.getElementById('mhName').textContent.trim(), p.name, null);
   });
   document.getElementById('recTrialEvalBtn').addEventListener('click', () => {
     const r = allRooms[currentRoomId]; if (r) openTrialEval(r.phone, r.name, null);
