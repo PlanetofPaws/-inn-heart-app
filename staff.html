@@ -253,7 +253,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-10-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-11-1</div>
     </div>
   </div>
 
@@ -2005,6 +2005,12 @@
       </div>
       <div id="teFeeGrand" style="font-size:12.5px;line-height:1.7;margin-top:6px;"></div>
       <div style="font-size:11px;color:#C0562B;margin-top:6px;line-height:1.5;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>
+      <div id="teCxBox" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;">
+        <div style="font-weight:700;font-size:13px;">➕ 自訂收費項目(選填)</div>
+        <div style="font-size:11px;color:var(--ink-soft);line-height:1.5;margin:2px 0 4px;">自己輸入項目名稱、單價、數量,會算進總額並印在估價單上。例如:洗澡、接送費、加購零食。</div>
+        <div id="teCxRows"></div>
+        <button class="small-btn" id="teCxAddBtn" style="width:100%;margin-top:4px;background:#9A92C9;color:#fff;">➕ 新增收費項目</button>
+      </div>
       <div id="teDepBox" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;">
         <div style="font-weight:700;font-size:13px;">💰 訂金(選填)</div>
         <div style="display:flex;gap:8px;margin-top:6px;">
@@ -21511,6 +21517,31 @@ var qrcode = function() {
     const c = teFeeCompute(f); f.lines = c.lines; f.total = c.total;
     return f;
   }
+  let teCxRows = [];   // 自訂收費 [{name,price,qty}]
+  const teCxAmt = r => Math.round((Number(r.price) || 0) * (r.qty === '' || r.qty == null ? 1 : (Number(r.qty) || 0)));
+  function teCxRender(){
+    const box = document.getElementById('teCxRows'); if (!box) return;
+    const st = 'padding:7px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;color:#2A2A2C;';
+    box.innerHTML = teCxRows.map((r, i) => '<div data-i="' + i + '" style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap;">'
+      + '<input data-f="name" type="text" value="' + teEsc(r.name || '') + '" placeholder="項目名稱 例如 洗澡" style="flex:1;min-width:110px;' + st + '">'
+      + '<input data-f="price" type="number" step="1" value="' + teEsc(r.price == null ? '' : r.price) + '" placeholder="單價" style="width:72px;' + st + '">'
+      + '<span style="font-size:12px;">×</span>'
+      + '<input data-f="qty" type="number" min="0" step="1" value="' + teEsc(r.qty == null ? 1 : r.qty) + '" placeholder="數量" style="width:56px;' + st + '">'
+      + '<span class="cxAmt" style="min-width:58px;text-align:right;font-weight:700;font-size:12.5px;">' + (teCxAmt(r) ? teMoney(teCxAmt(r)) : '') + '</span>'
+      + '<button data-del="1" style="border:none;background:transparent;color:#d9534f;font-size:15px;cursor:pointer;">✕</button></div>').join('');
+  }
+  document.getElementById('teCxAddBtn').addEventListener('click', () => { teCxRows.push({ name: '', price: '', qty: 1 }); teCxRender(); teFeeRender(); });
+  document.getElementById('teCxRows').addEventListener('input', e => {
+    const t = e.target, row = t.closest('[data-i]'); if (!row || !t.dataset.f) return;
+    const r = teCxRows[Number(row.dataset.i)]; if (!r) return;
+    r[t.dataset.f] = t.value;
+    const a = teCxAmt(r); row.querySelector('.cxAmt').textContent = a ? teMoney(a) : '';
+    teFeeRender();
+  });
+  document.getElementById('teCxRows').addEventListener('click', e => {
+    const b = e.target.closest('button[data-del]'); if (!b) return;
+    teCxRows.splice(Number(b.closest('[data-i]').dataset.i), 1); teCxRender(); teFeeRender();
+  });
   let teDcRows = [];   // 安親報價列 [{name,size,hours,rate?}]
   function teDcRates(){ return (tePrice.daycare || []).filter(x => String(x.name || '').trim() && x.price !== '' && x.price != null); }
   function teDcRate(r){ if (r.rate != null && r.rate !== '') return Number(r.rate); const rt = teDcRates().find(x => x.name === r.size); return rt ? Number(rt.price) : 0; }
@@ -21557,15 +21588,17 @@ var qrcode = function() {
     const others = teFeeOthers.map(o => ({ name: o.name, fee: o.fee }));
     const dcItems = teDcRows.filter(r => (Number(r.hours) || 0) > 0 && teDcAmt(r) > 0).map(r => ({ name: String(r.name || '').trim(), size: r.size, hours: Number(r.hours), rate: teDcRate(r), amount: teDcAmt(r) }));
     const dcTotal = dcItems.reduce((a, x) => a + x.amount, 0);
-    if (!cur && !others.length && !dcItems.length) return null;
+    const cxItems = teCxRows.filter(r => String(r.name || '').trim() && teCxAmt(r) !== 0).map(r => ({ name: String(r.name).trim(), price: Number(r.price) || 0, qty: (r.qty === '' || r.qty == null) ? 1 : Number(r.qty), amount: teCxAmt(r) }));
+    const cxTotal = cxItems.reduce((a, x) => a + x.amount, 0);
+    if (!cur && !others.length && !dcItems.length && !cxItems.length) return null;
     const f = cur || { room: '', lines: [], total: 0 };
-    f.dcItems = dcItems; f.dcTotal = dcTotal;
+    f.dcItems = dcItems; f.dcTotal = dcTotal; f.cxItems = cxItems; f.cxTotal = cxTotal;
     f.petName = document.getElementById('teFeeName').value.trim();
     f.others = others;
     f.discount = document.getElementById('teFeeDiscount').value || '';
     f.customDisc = Number(document.getElementById('teFeeCustomDisc').value) || 0;
     f.customDiscName = document.getElementById('teFeeCustomDiscName').value.trim();
-    const sub = (f.total || 0) + others.reduce((a, o) => a + (Number(o.fee.total) || 0), 0) + dcTotal;
+    const sub = (f.total || 0) + others.reduce((a, o) => a + (Number(o.fee.total) || 0), 0) + dcTotal + cxTotal;
     f.discLines = teDiscLines(sub, f);
     f.grand = Math.max(0, sub + f.discLines.reduce((a, l) => a + l.amount, 0));
     const dm = document.getElementById('teDepMode').value, dv = Number(document.getElementById('teDepVal').value) || 0;
@@ -21577,7 +21610,7 @@ var qrcode = function() {
     if (f.showPay) f.paySnap = JSON.parse(JSON.stringify(tePrice.pay || {})); else delete f.paySnap;
     return f;
   }
-  function teFeeHasAny(f){ return !!(f && ((f.lines && f.lines.length) || (f.others && f.others.length) || (f.dcItems && f.dcItems.length))); }
+  function teFeeHasAny(f){ return !!(f && ((f.lines && f.lines.length) || (f.others && f.others.length) || (f.dcItems && f.dcItems.length) || (f.cxItems && f.cxItems.length))); }
   function teFeeRenderOthers(){
     const box = document.getElementById('teFeeOthersBox');
     if (!teFeeOthers.length){ box.innerHTML = ''; return; }
@@ -21629,9 +21662,11 @@ var qrcode = function() {
     const n = f.others.length + (f.lines.length ? 1 : 0);
     const dcI = f.dcItems || [];
     const sub = f.grand - f.discLines.reduce((a, l) => a + l.amount, 0);
+    const cxI = f.cxItems || [];
     let g = '';
+    if (cxI.length) g += '<div style="font-weight:700;margin-top:4px;">➕ 其他收費</div>' + cxI.map(x => row({ label: x.name + (x.qty !== 1 ? ' × ' + x.qty : ''), amount: x.amount })).join('');
     if (dcI.length) g += '<div style="font-weight:700;margin-top:4px;">🐾 安親費用</div>' + dcI.map(x => row({ label: (x.name ? x.name + ' ' : '') + x.size + ' × ' + x.hours + ' 小時(' + teMoney(x.rate) + '/小時)', amount: x.amount })).join('');
-    if (f.discLines.length || n + (dcI.length ? 1 : 0) > 1) g += '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px;margin-top:4px;font-weight:700;"><span>' + (n > 1 ? '全部寶貝小計(' + n + '隻)' : '小計') + '</span><span>' + teMoney(sub) + '</span></div>';
+    if (f.discLines.length || n + (dcI.length ? 1 : 0) + (cxI.length ? 1 : 0) > 1) g += '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px;margin-top:4px;font-weight:700;"><span>' + (n > 1 ? '全部寶貝小計(' + n + '隻)' : '小計') + '</span><span>' + teMoney(sub) + '</span></div>';
     g += f.discLines.map(l => row(l)).join('');
     g += '<div style="display:flex;justify-content:space-between;border-top:2px solid var(--line);margin-top:4px;padding-top:6px;font-weight:900;font-size:15px;"><span>試算總計' + (n > 1 ? '(' + n + '隻)' : '') + '</span><span>' + teMoney(f.grand) + '</span></div>';
     if (f.deposit > 0) g += '<div style="display:flex;justify-content:space-between;margin-top:4px;font-weight:700;color:#6a62a8;"><span>應付訂金' + (f.depMode === 'pct' ? '(' + f.depVal + '%)' : '') + '</span><span>' + teMoney(f.deposit) + '</span></div><div style="display:flex;justify-content:space-between;"><span>尾款(退房結算)</span><span>' + teMoney(f.grand - f.deposit) + '</span></div>';
@@ -21639,9 +21674,9 @@ var qrcode = function() {
   }
   function teFeeFill(f, keepOthers){
     f = f || {};
-    if (!keepOthers){ teFeeOthers = (f.others || []).map(o => ({ name: o.name, fee: o.fee })); teDcRows = (f.dcItems || []).map(x => ({ name: x.name || '', size: x.size, hours: x.hours, rate: x.rate })); }
+    if (!keepOthers){ teFeeOthers = (f.others || []).map(o => ({ name: o.name, fee: o.fee })); teDcRows = (f.dcItems || []).map(x => ({ name: x.name || '', size: x.size, hours: x.hours, rate: x.rate })); teCxRows = (f.cxItems || []).map(x => ({ name: x.name, price: x.price, qty: x.qty })); }
     document.getElementById('teFeeName').value = f.petName || '';
-    teFeeRebuild(); teDcRender();
+    teFeeRebuild(); teDcRender(); teCxRender();
     document.getElementById('teFeeIn').value = f.checkin || ''; document.getElementById('teFeeOut').value = f.checkout || '';
     document.getElementById('teFeeWd').value = f.wd || ''; document.getElementById('teFeeHd').value = f.hd || '';
     document.getElementById('teFeeRoom').value = f.room || '';
@@ -21705,7 +21740,8 @@ var qrcode = function() {
     const others = (f && f.others) || [];
     const hasCur = !!(f && f.lines && f.lines.length);
     const dcI = (f && f.dcItems) || [];
-    if (!hasCur && !others.length && !dcI.length) return '';
+    const cxI = (f && f.cxItems) || [];
+    if (!hasCur && !others.length && !dcI.length && !cxI.length) return '';
     const m = teQuoteMeta();
     const dogs = others.map(o => ({ name: o.name, fee: o.fee }));
     if (hasCur) dogs.push({ name: f.petName || m.pet || (others.length ? '寶貝' + (others.length + 1) : ''), fee: f });
@@ -21714,7 +21750,7 @@ var qrcode = function() {
       const n = (x.wd || 0) + (x.hd || 0);
       return (x.checkin && x.checkout) ? (x.checkin.replace(/-/g, '/') + ' ~ ' + x.checkout.replace(/-/g, '/') + '(' + n + '晚:平日 ' + (x.wd || 0) + '、假日 ' + (x.hd || 0) + ')') : (n ? n + '晚(平日 ' + (x.wd || 0) + '、假日 ' + (x.hd || 0) + ')' : '');
     };
-    const sub = dogs.reduce((a, d) => a + (Number(d.fee.total) || 0), 0) + dcI.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    const sub = dogs.reduce((a, d) => a + (Number(d.fee.total) || 0), 0) + dcI.reduce((a, x) => a + (Number(x.amount) || 0), 0) + cxI.reduce((a, x) => a + (Number(x.amount) || 0), 0);
     const discL = (f && f.discLines) || [];
     const grand = (f && f.grand != null) ? f.grand : Math.max(0, sub + discL.reduce((a, l) => a + l.amount, 0));
     const names = (dogs.length ? dogs.map(d => d.name) : dcI.map(x => x.name)).filter(Boolean).join('、') || m.pet;
@@ -21731,12 +21767,16 @@ var qrcode = function() {
       body += '<div style="margin:12px 0 2px;break-after:avoid;"><span class="pt-pill big" style="font-size:14px;">🐾 安親費用</span></div>'
         + dcI.map(x => '<div class="pt-line" style="break-inside:avoid;"><span>' + teEsc((x.name ? x.name + ' ' : '') + x.size) + ' <span style="font-size:11px;font-weight:600;color:#5b5880;">' + x.hours + ' 小時 × ' + teMoney(x.rate) + '</span></span><span class="amt">' + teMoney(x.amount) + '</span></div>').join('');
     }
+    if (cxI.length){
+      body += '<div style="margin:12px 0 2px;break-after:avoid;"><span class="pt-pill big" style="font-size:14px;">➕ 其他收費</span></div>'
+        + cxI.map(x => '<div class="pt-line" style="break-inside:avoid;"><span>' + teEsc(x.name) + (x.qty !== 1 ? ' <span style="font-size:11px;font-weight:600;color:#5b5880;">' + x.qty + ' × ' + teMoney(x.price) + '</span>' : '') + '</span><span class="amt">' + teMoney(x.amount) + '</span></div>').join('');
+    }
     if (discL.length){
-      if (multi || dcI.length) body += '<div class="pt-line" style="break-inside:avoid;"><span>' + (multi ? '全部寶貝小計(' + dogs.length + '隻)' : '小計') + '</span><span class="amt">' + teMoney(sub) + '</span></div>';
+      if (multi || dcI.length || cxI.length) body += '<div class="pt-line" style="break-inside:avoid;"><span>' + (multi ? '全部寶貝小計(' + dogs.length + '隻)' : '小計') + '</span><span class="amt">' + teMoney(sub) + '</span></div>';
       body += lineHtml({ lines: discL });
     }
     const range = (multi || dcOnly) ? '' : rangeOf(dogs[0].fee);
-    return ptHead(dcOnly ? 'daycare' : 'hotel', dcOnly ? '安親費用估價單' : (dcI.length ? '住宿與安親費用估價單' : '住宿費用估價單'), '汪')
+    return ptHead(dcOnly && dcI.length ? 'daycare' : 'hotel', dcOnly ? (dcI.length ? '安親費用估價單' : '費用估價單') : (dcI.length ? '住宿與安親費用估價單' : '住宿費用估價單'), '汪')
       + '<div class="pt-info">'
       + (names ? '<span>' + pill(multi ? '寶貝(' + dogs.length + '隻)' : '寶貝') + ' <b>' + teEsc(names) + '</b></span>' : '') + (m.phone ? '<span>' + pill('家長電話') + ' ' + teEsc(m.phone) + '</span>' : '')
       + '<span>' + pill('估價日期') + ' ' + teFmtDate(new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">' + pill('預計住宿') + ' ' + teEsc(range) + '</span>' : '') + '</div>'

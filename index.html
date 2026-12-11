@@ -107,7 +107,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-08-4</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-11-1</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
   </div>
@@ -871,9 +871,10 @@
         const fe = ev.fee, dogs = (fe.others || []).map(o => ({ name: o.name, fee: o.fee }));
         if (fe.lines && fe.lines.length) dogs.push({ name: fe.petName || pet, fee: fe });
         const dcI = fe.dcItems || [];
-        if (dogs.length || dcI.length){
+        const cxI = fe.cxItems || [];
+        if (dogs.length || dcI.length || cxI.length){
           const multi = dogs.length > 1, mny = n => (n < 0 ? '-' : '') + '$' + Math.abs(Number(n)).toLocaleString();
-          body += '<div style="margin:16px 0 4px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:12.5px;">💰 ' + (dogs.length ? '住宿費用試算' : '安親費用試算') + '</span></div>';
+          body += '<div style="margin:16px 0 4px;"><span style="display:inline-block;background:#9A92C9;color:#fff;border-radius:999px;padding:1px 13px;font-weight:900;letter-spacing:1px; font-size:12.5px;">💰 ' + (dogs.length ? '住宿費用試算' : (dcI.length ? '安親費用試算' : '費用試算')) + '</span></div>';
           dogs.forEach(dg => {
             if (multi) body += '<div style="margin:10px 0 2px;font-weight:900;font-size:13px;color:#4b4580;">🐶 ' + teX(dg.name || '') + '</div>';
             body += dg.fee.lines.map(l => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;"><span>' + teX(l.label) + '</span><span>' + mny(l.amount) + '</span></div>').join('');
@@ -883,10 +884,14 @@
             body += (dogs.length ? '<div style="margin:10px 0 2px;font-weight:900;font-size:13px;color:#4b4580;">🐾 安親費用</div>' : '')
               + dcI.map(x => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;"><span>' + teX((x.name ? x.name + ' ' : '') + x.size) + ' <span style="font-size:11px;font-weight:600;color:#5b5880;">' + x.hours + ' 小時 × ' + mny(x.rate) + '</span></span><span>' + mny(x.amount) + '</span></div>').join('');
           }
-          const sub = dogs.reduce((a, dg) => a + (Number(dg.fee.total) || 0), 0) + dcI.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+          if (cxI.length){
+            body += '<div style="margin:10px 0 2px;font-weight:900;font-size:13px;color:#4b4580;">➕ 其他收費</div>'
+              + cxI.map(x => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;"><span>' + teX(x.name) + (x.qty !== 1 ? ' <span style="font-size:11px;font-weight:600;color:#5b5880;">' + x.qty + ' × ' + mny(x.price) + '</span>' : '') + '</span><span>' + mny(x.amount) + '</span></div>').join('');
+          }
+          const sub = dogs.reduce((a, dg) => a + (Number(dg.fee.total) || 0), 0) + dcI.reduce((a, x) => a + (Number(x.amount) || 0), 0) + cxI.reduce((a, x) => a + (Number(x.amount) || 0), 0);
           const discL = fe.discLines || [];
           if (discL.length){
-            if (multi || dcI.length) body += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid #1d1b26;font-size:13px;font-weight:900;"><span>' + (multi ? '全部寶貝小計(' + dogs.length + '隻)' : '小計') + '</span><span>' + mny(sub) + '</span></div>';
+            if (multi || dcI.length || cxI.length) body += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid #1d1b26;font-size:13px;font-weight:900;"><span>' + (multi ? '全部寶貝小計(' + dogs.length + '隻)' : '小計') + '</span><span>' + mny(sub) + '</span></div>';
             body += discL.map(l => '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:2px dashed #4b4580;font-size:12.5px;font-weight:700;color:#B0402A;"><span>' + teX(l.label) + '</span><span>' + mny(l.amount) + '</span></div>').join('');
           }
           const grand = (fe.grand != null) ? fe.grand : Math.max(0, sub + discL.reduce((a, l) => a + l.amount, 0));
