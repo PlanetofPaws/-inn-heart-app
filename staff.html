@@ -223,7 +223,7 @@
 </head>
 <body>
 <div class="phone">
-<input type="file" accept="image/*" id="avGlobalInput" style="display:none;">
+<input type="file" accept="image/*" id="avGlobalInput" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;">
 <div id="brandBanner"><img id="brandImg" alt="(inn)heart 放心小寶貝"></div>
 
 
@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-12-4</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-12-5</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -15359,21 +15359,19 @@ var qrcode = function() {
     } catch (err) { alert('更換大頭照失敗:' + err.message); }
   });
   document.getElementById('recAvatarChangeBtn').addEventListener('click', () => {
-    const room = allRooms[currentRoomId]; if (!room) return;
+    const room = allRooms[currentRoomId]; if (!room){ alert('找不到這間房的資料,請返回房間列表再點進來一次。'); return; }
     startAvatarChange({ phone: room.phone, pet: room.name, done: url => { const el = document.getElementById('recordAvatar'); el.src = url; el.style.display = 'block'; } });
   });
-  document.getElementById('dcAvatarChangeBtn').addEventListener('click', async () => {
-    if (!currentDaycareId) return;
-    const sn = await getDoc(doc(db, 'daycare', currentDaycareId)); if (!sn.exists()) return;
-    const d = sn.data();
-    startAvatarChange({ phone: d.phone, pet: d.name, done: url => { const el = document.getElementById('dcRecordAvatar'); el.src = url; el.style.display = 'block'; } });
+  document.getElementById('dcAvatarChangeBtn').addEventListener('click', () => {
+    if (!dcRecCtx){ alert('找不到這筆安親資料,請返回列表再點進來一次。'); return; }
+    startAvatarChange({ phone: dcRecCtx.phone, pet: dcRecCtx.pet, done: url => { const el = document.getElementById('dcRecordAvatar'); el.src = url; el.style.display = 'block'; } });
   });
   document.getElementById('ihAvatarChangeBtn').addEventListener('click', () => {
-    const d = ihCtx && ihCtx.data; if (!d) return;
+    const d = ihCtx && ihCtx.data; if (!d){ alert('找不到這筆到府案件,請返回列表再點進來一次。'); return; }
     startAvatarChange({ phone: d.phone, pet: d.name, done: url => { const el = document.getElementById('ihRecAvatar'); el.src = url; el.style.display = 'block'; d.avatarUrl = url; } });
   });
   document.getElementById('mhAvatarChangeBtn').addEventListener('click', () => {
-    const p = mhPets[mhPetIdx]; if (!p) return;
+    const p = mhPets[mhPetIdx]; if (!p){ alert('請先查詢家長,並選擇寶貝。'); return; }
     startAvatarChange({ phone: normalizePhone(document.getElementById('mhName').textContent), pet: p.name, done: url => {
       p.avatarUrl = url; (p.records || []).forEach(r => { r.avatarUrl = url; });
       const el = document.getElementById('mhAvatar'); el.src = url; el.style.display = 'block';
@@ -18950,6 +18948,7 @@ var qrcode = function() {
 
   // ================= 安親照護 (daycare) =================
   let currentDaycareId = null;
+  let dcRecCtx = null;
   let currentDaycareArea = 'cat';
   function isDcCat(){ return currentDaycareArea === 'cat'; }
   // Separate from boarding's `entryPhotos` so mid-flight photo picks on one side never leak
@@ -21525,6 +21524,7 @@ var qrcode = function() {
     const snap = await getDoc(doc(db, 'daycare', id));
     if (!snap.exists()){ alert('找不到這筆安親資料'); return; }
     const data = snap.data();
+    dcRecCtx = { phone: data.phone, pet: data.name };
     currentDaycareArea = data.area || 'cat';
     document.getElementById('dcRecordLoc').textContent = '安親照護' + (data.roomNo ? ' · ' + data.roomNo : '');
     document.getElementById('dcRecordName').textContent = data.name;
