@@ -223,6 +223,7 @@
 </head>
 <body>
 <div class="phone">
+<input type="file" accept="image/*" id="avGlobalInput" style="display:none;">
 <div id="brandBanner"><img id="brandImg" alt="(inn)heart 放心小寶貝"></div>
 
 
@@ -259,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-12-3</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-12-4</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -425,6 +426,7 @@
         <div class="loc" id="ihRecLoc">到府保母照護</div>
         <h1 id="ihRecName" style="margin:0;">-</h1>
         <div class="loc" id="ihRecMember" style="margin-top:4px;"></div>
+        <button type="button" id="ihAvatarChangeBtn" style="margin-top:6px;background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:11px;cursor:pointer;">📷 更換大頭照</button>
       </div>
     </div>
     <div class="info-card" id="ihRecNoteCard" style="display:none;">
@@ -475,6 +477,7 @@
     </div>
     <div style="padding:16px 22px 0;">
       <button class="submit-btn" id="daycareNewBtn" style="background:var(--pine);color:#F4F1E9;">➕ 新增今日安親</button>
+      <button class="submit-btn" id="daycareDraftListBtn" style="background:#9A92C9;color:#fff;margin-top:8px;">📋 預先登記清單(寶貝還沒到)</button>
     </div>
     <div id="daycareList" style="padding:16px 22px 30px;display:flex;flex-direction:column;gap:10px;"></div>
   </div>
@@ -482,6 +485,7 @@
   <!-- 安親:報到 -->
   <div class="screen" id="screenDaycareCheckin">
     <div class="back-row" id="daycareCiBackBtn">← 返回列表</div>
+    <div class="field"><button type="button" id="dcLoadDraftBtn" class="small-btn" style="width:100%;background:#9A92C9;color:#fff;font-size:12.5px;padding:10px 6px;">📋 從預先登記帶入</button></div>
     <div class="topbar">
       <div class="sub">(inn)heart · 安親照護</div>
       <h1>今日安親報到</h1>
@@ -601,6 +605,7 @@
       <textarea id="dcCheckinNote" placeholder="例如：藥物施用、餵食提醒、關節狀況等"></textarea>
     </div>
     <div class="submit-row">
+      <button class="submit-btn" id="dcSaveDraftBtn" type="button" style="background:#9A92C9;color:#fff;margin-bottom:8px;">💾 先暫存(寶貝還沒到)</button>
       <button class="submit-btn" id="dcCheckinSubmitBtn" style="background:var(--pine);color:#F4F1E9;">完成報到並綁定家長</button>
     </div>
   </div>
@@ -615,6 +620,7 @@
         <h1 id="dcRecordName" style="margin:0;">-</h1>
         <div class="loc" id="dcRecordMember" style="margin-top:4px;"></div>
         <div class="loc" id="dcRecViewedLine" style="margin-top:2px;"></div>
+        <button type="button" id="dcAvatarChangeBtn" style="margin-top:6px;background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:11px;cursor:pointer;">📷 更換大頭照</button>
       </div>
     </div>
 
@@ -738,6 +744,10 @@
     <div class="field">
       <button id="scanPickupQrBtn" class="small-btn" style="background:var(--pine);color:#F4F1E9;width:100%;">📷 掃描接回 QR Code</button>
     </div>
+    <div class="field" style="display:flex;gap:8px;">
+      <button id="roomsDraftBtn" class="small-btn" style="flex:1;background:#9A92C9;color:#fff;font-size:12px;padding:10px 6px;">📝 預先登記新住宿</button>
+      <button id="roomsDraftListBtn" class="small-btn" style="flex:1;background:#9A92C9;color:#fff;font-size:12px;padding:10px 6px;">📋 預先登記清單</button>
+    </div>
     <div class="room-grid" id="roomGrid"></div>
   </div>
 
@@ -854,8 +864,9 @@
     <div class="back-row" id="ciBackBtn">← 返回房間列表</div>
     <div class="record-head">
       <div class="loc" id="ciLoc">貓貓區 · 4 號房</div>
-      <h1>新入住登記</h1>
+      <h1 id="ciTitle">新入住登記</h1>
     </div>
+    <div class="field"><button type="button" id="ciLoadDraftBtn" class="small-btn" style="width:100%;background:#9A92C9;color:#fff;font-size:12.5px;padding:10px 6px;">📋 從預先登記帶入</button></div>
     <div class="field">
       <label>寶貝名字</label>
       <input type="text" id="ciPetName" placeholder="例如：可可">
@@ -1027,6 +1038,7 @@
       <div style="font-size:10.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5;">建立入住後,會自動為這位家長＋這隻寶貝各產生一份,到房間畫面的「本次入住的同意書」就能選擇現場簽署或複製 LINE 連結。滿 12 歲填年齡時會自動勾高齡同意書。</div>
     </div>
     <div class="submit-row">
+      <button class="submit-btn" id="ciSaveDraftBtn" type="button" style="background:#9A92C9;color:#fff;margin-bottom:8px;">💾 先暫存(寶貝還沒到)</button>
       <button class="submit-btn" id="ciSubmitBtn">建立入住並綁定家長</button>
     </div>
   </div>
@@ -1044,6 +1056,7 @@
         </div>
         <div class="loc" id="recordMember" style="margin-top:4px;text-decoration:underline;cursor:pointer;">家長 0912-345-678</div>
         <div class="loc" id="recViewedLine" style="margin-top:2px;"></div>
+        <button type="button" id="recAvatarChangeBtn" style="margin-top:6px;background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:11px;cursor:pointer;">📷 更換大頭照</button>
       </div>
     </div>
 
@@ -1866,6 +1879,7 @@
       <div>
         <div class="loc">家長資料(僅供查詢)</div>
         <h1 id="mhName">查詢結果</h1>
+        <button type="button" id="mhAvatarChangeBtn" style="margin-top:6px;background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:11px;cursor:pointer;">📷 更換大頭照</button>
       </div>
     </div>
 
@@ -14964,8 +14978,11 @@ var qrcode = function() {
   // ---------- check-in ----------
   function openCheckin(id){
     currentRoomId = id;
-    const room = allRooms[id];
-    document.getElementById('ciLoc').textContent = (room.area === 'cat' ? '貓貓區' : '狗狗區') + ' · ' + roomLabel(room);
+    const room = id ? allRooms[id] : null;
+    ciDraftMode = !id; ciActiveDraftId = null;
+    document.getElementById('ciLoc').textContent = room ? ((room.area === 'cat' ? '貓貓區' : '狗狗區') + ' · ' + roomLabel(room)) : '預先登記(尚未指定房間)';
+    document.getElementById('ciTitle').textContent = room ? '新入住登記' : '預先登記(住宿)';
+    document.getElementById('ciSubmitBtn').style.display = room ? '' : 'none';
     document.getElementById('ciPetName').value = '';
     document.getElementById('ciMemberNo').value = '';
     document.getElementById('ciMemberName').value = '';
@@ -14986,6 +15003,7 @@ var qrcode = function() {
     ciNewAvatarFile = null;
     document.getElementById('ciAvatarPreview').style.display = 'none';
     document.getElementById('ciAvatarNote').textContent = '';
+    if (pendingHotelDraft && room){ draftApply('hotel', pendingHotelDraft, false); pendingHotelDraft = null; }
     showScreen('screenCheckin');
   }
 
@@ -15164,10 +15182,202 @@ var qrcode = function() {
     }
     if (ciAgeVal != null && ciAgeVal >= 12 && !ciTicked.includes('senior')) alert('「' + petName + '」已滿 12 歲,屬於高齡毛孩,請在房間紀錄畫面完成「高齡住宿同意書」簽署(現場簽或複製 LINE 連結)。');
 
+    if (ciActiveDraftId){ deleteDoc(doc(db, 'drafts', ciActiveDraftId)).catch(() => {}); ciActiveDraftId = null; }
     await loadRooms();
     openRecord(currentRoomId);
     // Pickup card is no longer auto-sent to LINE at check-in.
     // Staff can send it manually afterward via the "接回小卡管理" panel (resendPickupQrBtn).
+  });
+
+
+  // ================= 預先登記(暫存) + 更換大頭照 =================
+  let ciDraftMode = false, ciActiveDraftId = null, dcActiveDraftId = null, pendingHotelDraft = null;
+  const DRAFT_CFG = {
+    hotel:   { screen: 'screenCheckin',        food: 'ci', name: 'ciPetName', phone: 'ciMemberNo', parent: 'ciMemberName', time: 'ciCheckinTime',       label: '住宿' },
+    daycare: { screen: 'screenDaycareCheckin', food: null, name: 'dcPetName', phone: 'dcMemberNo', parent: 'dcMemberName', time: 'dcCheckinTimeInput', label: '安親' }
+  };
+  const dgv = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  function draftSnapshot(kind){
+    const c = DRAFT_CFG[kind], scr = document.getElementById(c.screen);
+    const vals = {}, chips = {};
+    scr.querySelectorAll('input, textarea, select').forEach(el => {
+      if (!el.id || el.type === 'file' || el.type === 'checkbox' || el.type === 'button') return;
+      vals[el.id] = el.value;
+    });
+    scr.querySelectorAll('.chip-row[data-group], .chip-row[data-multigroup]').forEach(r => {
+      chips[r.dataset.group || r.dataset.multigroup] = Array.from(r.querySelectorAll('.chip.active')).map(x => x.dataset.val);
+    });
+    const snap = { vals, chips };
+    if (c.food) snap.food = collectFoodItems(c.food);
+    if (kind === 'hotel') snap.consents = Array.from(document.querySelectorAll('#ciConsentList input:checked')).map(i => i.value);
+    return snap;
+  }
+  function draftApply(kind, d, keepTime){
+    const c = DRAFT_CFG[kind], scr = document.getElementById(c.screen);
+    let s = {}; try { s = JSON.parse(d.snapshot || '{}'); } catch (e) { s = {}; }
+    Object.keys(s.vals || {}).forEach(id => { const el = document.getElementById(id); if (el) el.value = s.vals[id]; });
+    if (!keepTime) document.getElementById(c.time).value = toDatetimeLocalValue(new Date());   // 到場當下的時間
+    const keys = Object.keys(s.chips || {}).sort((a, b) => (a === 'ciNotes') - (b === 'ciNotes'));   // 注意事項最後套用
+    keys.forEach(g => {
+      const row = scr.querySelector('.chip-row[data-group="' + g + '"], .chip-row[data-multigroup="' + g + '"]'); if (!row) return;
+      const vals = s.chips[g] || [];
+      row.querySelectorAll('.chip').forEach(ch => ch.classList.toggle('active', vals.includes(ch.dataset.val)));
+      row.querySelectorAll('.chip').forEach(ch => ch.dispatchEvent(new Event('chipchange', { bubbles: true })));
+    });
+    if (c.food && s.food) resetFoodItems(c.food, s.food);
+    if (kind === 'hotel') (s.consents || []).forEach(v => { const i = document.querySelector('#ciConsentList input[value="' + v + '"]'); if (i) i.checked = true; });
+    if (kind === 'daycare' && typeof updateDcRoomPrefix === 'function') updateDcRoomPrefix();
+    if (d.avatarUrl){
+      const pv = document.getElementById(kind === 'hotel' ? 'ciAvatarPreview' : 'dcAvatarPreview'), nt = document.getElementById(kind === 'hotel' ? 'ciAvatarNote' : 'dcAvatarNote');
+      if (kind === 'hotel'){ ciExistingAvatarUrl = d.avatarUrl; ciNewAvatarFile = null; } else { dcExistingAvatarUrl = d.avatarUrl; dcAvatarFile = null; }
+      pv.src = d.avatarUrl; pv.style.display = 'block'; nt.textContent = '已帶入預先登記時的照片,可直接更換。';
+    }
+    if (kind === 'hotel') ciActiveDraftId = d.id; else dcActiveDraftId = d.id;
+  }
+  async function draftSave(kind){
+    const c = DRAFT_CFG[kind], name = dgv(c.name);
+    if (!name){ alert('至少要填寶貝名字,才能暫存。'); return; }
+    let avatarUrl = kind === 'hotel' ? ciExistingAvatarUrl : dcExistingAvatarUrl;
+    const file = kind === 'hotel' ? ciNewAvatarFile : dcAvatarFile;
+    if (file){
+      try {
+        const compressed = await compressImage(file, 800, 0.8);
+        const r = ref(storage, 'avatars/draft-' + Date.now() + '.jpg');
+        await uploadBytes(r, compressed); avatarUrl = await getDownloadURL(r);
+        if (kind === 'hotel'){ ciExistingAvatarUrl = avatarUrl; ciNewAvatarFile = null; } else { dcExistingAvatarUrl = avatarUrl; dcAvatarFile = null; }
+      } catch (e) { alert('照片上傳失敗,這次暫存先不含照片。'); }
+    }
+    const payload = { kind, petName: name, phone: normalizePhone(dgv(c.phone)) || '', parentName: dgv(c.parent), plannedTime: dgv(c.time),
+      snapshot: JSON.stringify(draftSnapshot(kind)), avatarUrl: avatarUrl || null, updatedAtMs: Date.now(), by: (auth.currentUser && auth.currentUser.email) || '' };
+    const activeId = kind === 'hotel' ? ciActiveDraftId : dcActiveDraftId;
+    try {
+      if (activeId) await updateDoc(doc(db, 'drafts', activeId), payload);
+      else {
+        const r = await addDoc(collection(db, 'drafts'), { ...payload, createdAtMs: Date.now() });
+        if (kind === 'hotel') ciActiveDraftId = r.id; else dcActiveDraftId = r.id;
+      }
+    } catch (e) { alert('暫存失敗:' + e.message + '\n(如果是「權限不足」,表示資料庫規則還沒開放 drafts,請把這段訊息告訴 Claude。)'); return; }
+    alert('已暫存「' + name + '」的預先登記。\n寶貝到了,從「預先登記清單」或「從預先登記帶入」就能繼續。');
+    if (kind === 'hotel'){ ciActiveDraftId = null; showScreen('screenRooms'); }
+    else { dcActiveDraftId = null; showScreen('screenDaycareList'); }
+  }
+  async function openDraftList(kind){
+    const c = DRAFT_CFG[kind];
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+    const sheet = document.createElement('div');
+    sheet.style.cssText = 'background:#fff;color:#1d1b26;width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 24px;';
+    ov.appendChild(sheet); document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    async function render(){
+      sheet.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="font-size:15px;">📋 預先登記清單(' + c.label + ')</b><span id="dlClose" style="cursor:pointer;font-size:20px;">✕</span></div><div id="dlBody" style="font-size:12.5px;color:#6b6890;">讀取中…</div>';
+      sheet.querySelector('#dlClose').addEventListener('click', close);
+      let list = [];
+      try {
+        const snap = await getDocs(query(collection(db, 'drafts'), where('kind', '==', kind)));
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      } catch (e) { sheet.querySelector('#dlBody').textContent = '讀取失敗:' + e.message; return; }
+      list.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+      const body = sheet.querySelector('#dlBody');
+      if (!list.length){ body.textContent = '目前沒有預先登記。'; return; }
+      body.innerHTML = '';
+      list.forEach(d => {
+        const card = document.createElement('div');
+        card.style.cssText = 'border:1px solid #DAD6EE;background:#F5F3FB;border-radius:12px;padding:10px 12px;margin-bottom:8px;';
+        card.innerHTML = '<div style="font-weight:700;font-size:14px;color:#1d1b26;">' + teEsc(d.petName || '') + '</div>'
+          + '<div style="font-size:11.5px;color:#6b6890;margin-top:2px;">' + teEsc((d.parentName || '') + ' ' + (d.phone || '')) + (d.plannedTime ? ' ・預計 ' + teEsc(String(d.plannedTime).replace('T', ' ')) : '') + '</div>'
+          + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"></div>';
+        const row = card.lastChild;
+        const mk = (t, bg, fn) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border:none;border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;color:#fff;background:' + bg + ';'; b.addEventListener('click', fn); row.appendChild(b); };
+        if (kind === 'hotel'){
+          mk('帶入入住', '#7F76BC', () => {
+            close();
+            if (document.getElementById('screenCheckin').classList.contains('active') && !ciDraftMode){ draftApply('hotel', d, false); }
+            else { pendingHotelDraft = d; showScreen('screenRooms'); alert('已選擇「' + d.petName + '」。\n請點選要入住的空房間,資料會自動帶入。'); }
+          });
+          mk('編輯', '#9A92C9', () => { close(); openCheckin(null); draftApply('hotel', d, true); });
+        } else {
+          mk('帶入報到', '#7F76BC', () => { close(); dcOpenFresh(); draftApply('daycare', d, false); });
+        }
+        mk('刪除', '#D9534F', async () => {
+          if (!confirm('確定刪除「' + d.petName + '」的預先登記?')) return;
+          try { await deleteDoc(doc(db, 'drafts', d.id)); } catch (e) { alert('刪除失敗:' + e.message); return; }
+          render();
+        });
+        body.appendChild(card);
+      });
+    }
+    render();
+  }
+  document.getElementById('roomsDraftBtn').addEventListener('click', () => openCheckin(null));
+  document.getElementById('roomsDraftListBtn').addEventListener('click', () => openDraftList('hotel'));
+  document.getElementById('ciLoadDraftBtn').addEventListener('click', () => openDraftList('hotel'));
+  document.getElementById('ciSaveDraftBtn').addEventListener('click', () => draftSave('hotel'));
+  document.getElementById('daycareDraftListBtn').addEventListener('click', () => openDraftList('daycare'));
+  document.getElementById('dcLoadDraftBtn').addEventListener('click', () => openDraftList('daycare'));
+  document.getElementById('dcSaveDraftBtn').addEventListener('click', () => draftSave('daycare'));
+  document.getElementById('roomsBackBtn').addEventListener('click', () => { pendingHotelDraft = null; });
+
+  // ---- 更換大頭照 ----
+  let avCtx = null;
+  function startAvatarChange(ctx){
+    if (!ctx || !ctx.phone || !ctx.pet){ alert('找不到家長電話或寶貝名字,無法更換。'); return; }
+    avCtx = ctx;
+    const inp = document.getElementById('avGlobalInput'); inp.value = ''; inp.click();
+  }
+  async function applyAvatarEverywhere(phone, pet, url){
+    const mref = doc(db, 'members', phone), ms = await getDoc(mref);
+    const upd = { petAvatars: { [pet]: url } };
+    if (ms.exists()){
+      const hist = ms.data().history || [];
+      if (hist.some(h => h && h.petName === pet)) upd.history = hist.map(h => (h && h.petName === pet) ? { ...h, avatarUrl: url } : h);
+    }
+    await setDoc(mref, upd, { merge: true });
+    for (const id of Object.keys(allRooms)){
+      const r = allRooms[id];
+      if (r && r.name === pet && r.phone === phone){ await updateDoc(doc(db, 'rooms', id), { avatarUrl: url }); r.avatarUrl = url; }
+    }
+    for (const col of ['daycare', 'inhome']){
+      try {
+        const sn = await getDocs(query(collection(db, col), where('phone', '==', phone)));
+        for (const d of sn.docs){ if (d.data().name === pet) await updateDoc(d.ref, { avatarUrl: url }); }
+      } catch (e) { /* 單一集合失敗不影響其他 */ }
+    }
+  }
+  document.getElementById('avGlobalInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0], ctx = avCtx; avCtx = null;
+    if (!file || !ctx) return;
+    try {
+      const compressed = await compressImage(file, 800, 0.8);
+      const r = ref(storage, 'avatars/' + ctx.phone + '-' + Date.now() + '.jpg');
+      await uploadBytes(r, compressed);
+      const url = await getDownloadURL(r);
+      await applyAvatarEverywhere(ctx.phone, ctx.pet, url);
+      if (ctx.done) ctx.done(url);
+      alert('「' + ctx.pet + '」的大頭照已更新(包含歷史紀錄)。');
+    } catch (err) { alert('更換大頭照失敗:' + err.message); }
+  });
+  document.getElementById('recAvatarChangeBtn').addEventListener('click', () => {
+    const room = allRooms[currentRoomId]; if (!room) return;
+    startAvatarChange({ phone: room.phone, pet: room.name, done: url => { const el = document.getElementById('recordAvatar'); el.src = url; el.style.display = 'block'; } });
+  });
+  document.getElementById('dcAvatarChangeBtn').addEventListener('click', async () => {
+    if (!currentDaycareId) return;
+    const sn = await getDoc(doc(db, 'daycare', currentDaycareId)); if (!sn.exists()) return;
+    const d = sn.data();
+    startAvatarChange({ phone: d.phone, pet: d.name, done: url => { const el = document.getElementById('dcRecordAvatar'); el.src = url; el.style.display = 'block'; } });
+  });
+  document.getElementById('ihAvatarChangeBtn').addEventListener('click', () => {
+    const d = ihCtx && ihCtx.data; if (!d) return;
+    startAvatarChange({ phone: d.phone, pet: d.name, done: url => { const el = document.getElementById('ihRecAvatar'); el.src = url; el.style.display = 'block'; d.avatarUrl = url; } });
+  });
+  document.getElementById('mhAvatarChangeBtn').addEventListener('click', () => {
+    const p = mhPets[mhPetIdx]; if (!p) return;
+    startAvatarChange({ phone: normalizePhone(document.getElementById('mhName').textContent), pet: p.name, done: url => {
+      p.avatarUrl = url; (p.records || []).forEach(r => { r.avatarUrl = url; });
+      const el = document.getElementById('mhAvatar'); el.src = url; el.style.display = 'block';
+    } });
   });
 
   // ---------- record page ----------
@@ -19895,7 +20105,9 @@ var qrcode = function() {
     chip.addEventListener('click', () => setTimeout(updateDcRoomPrefix, 0));
   });
 
-  document.getElementById('daycareNewBtn').addEventListener('click', () => {
+  document.getElementById('daycareNewBtn').addEventListener('click', () => dcOpenFresh());
+  function dcOpenFresh(){
+    dcActiveDraftId = null;
     document.getElementById('dcRoomSuffix').value = '';
     document.getElementById('dcRoomPrefix').textContent = 'C/D';
     document.getElementById('dcPetName').value = '';
@@ -19916,7 +20128,7 @@ var qrcode = function() {
     dcExistingAvatarUrl = null;
     document.querySelectorAll('#screenDaycareCheckin .chip').forEach(c => c.classList.remove('active'));
     showScreen('screenDaycareCheckin');
-  });
+  }
 
   document.getElementById('dcPickupNameSameBtn').addEventListener('click', () => {
     document.getElementById('dcPickupName').value = document.getElementById('dcMemberName').value;
@@ -20033,6 +20245,7 @@ var qrcode = function() {
     showPickupCard(docRef.id, verifyToken);
     persistDaycarePickupQrInBackground(docRef.id, verifyToken, qrImageUrl);
 
+    if (dcActiveDraftId){ deleteDoc(doc(db, 'drafts', dcActiveDraftId)).catch(() => {}); dcActiveDraftId = null; }
     await openDaycareRecord(docRef.id);
   }));
 
