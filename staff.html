@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-13-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-13-3</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -844,6 +844,16 @@
         <div id="manageLineIdsList" style="margin-bottom:8px;"></div>
         <button id="mhUnbindLineBtn" style="background:var(--danger-soft);color:var(--danger);border:none;border-radius:12px;padding:9px 16px;font-size:11.5px;cursor:pointer;width:100%;">解除全部 LINE 綁定</button>
         <div style="font-size:10px;color:var(--ink-soft);margin-top:6px;">只解除連結,不影響入住紀錄或姓名資料,家長可以重新綁定。多組綁定時可以上面單獨刪除某一組,不用整批解除。</div>
+      </div>
+
+      <div style="background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:2px;">🐾 修改寶貝名字</div>
+        <div style="font-size:10px;color:var(--ink-soft);margin-bottom:8px;">會把這隻寶貝在住宿、安親、到府、歷史紀錄、大頭照、評估表、同意書、預先登記裡的名字一次改掉,家長已綁定也不受影響。已簽署同意書的內文是當時簽的法律文件,不會改寫。</div>
+        <select id="mhRenamePetSel" style="margin-bottom:8px;"></select>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="mhRenameNew" placeholder="新的名字">
+          <button id="mhRenameBtn" style="background:var(--pine);color:#F4F1E9;border:none;border-radius:12px;padding:0 16px;font-size:11px;cursor:pointer;white-space:nowrap;">改名</button>
+        </div>
       </div>
 
       <div style="background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--danger-soft);">
@@ -18161,7 +18171,70 @@ var qrcode = function() {
     document.getElementById('mhNameInput').value = (member && member.name) || '';
     document.getElementById('mhNewPhoneInput').value = '';
     refreshManageLineIdsList();
+    rnFillPets(phone, member);
   }
+
+  // ----- 修改寶貝名字(同步改所有地方) -----
+  async function rnPetsOf(phone, member){
+    const np = normalizePhone(phone), set = new Set();
+    const m = member || ((await getDoc(doc(db, 'members', phone))).data() || {});
+    (m.history || []).forEach(h => { if (h && h.petName) set.add(h.petName); });
+    Object.keys(m.petAvatars || {}).forEach(n => set.add(n));
+    Object.keys(m.petAgeInfo || {}).forEach(n => set.add(n));
+    Object.values(allRooms).forEach(r => { if (r && r.name && normalizePhone(r.phone) === np) set.add(r.name); });
+    for (const col of ['daycare', 'inhome']){
+      try { const sn = await getDocs(query(collection(db, col), where('phone', '==', np))); sn.forEach(d => { if (d.data().name) set.add(d.data().name); }); } catch (e) { /* ignore */ }
+    }
+    return Array.from(set);
+  }
+  async function rnFillPets(phone, member){
+    const sel = document.getElementById('mhRenamePetSel'); sel.innerHTML = '<option>讀取中…</option>';
+    document.getElementById('mhRenameNew').value = '';
+    try {
+      const pets = await rnPetsOf(phone, member);
+      sel.innerHTML = pets.length ? pets.map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">' + n.replace(/</g, '&lt;') + '</option>').join('') : '<option value="">(沒有寶貝紀錄)</option>';
+    } catch (e) { sel.innerHTML = '<option value="">讀取失敗</option>'; }
+  }
+  async function renamePetEverywhere(phone, oldN, newN){
+    const np = normalizePhone(phone), phones = Array.from(new Set([np, phone]));
+    const plan = [];   // {ref, data, label}
+    // members
+    const mref = doc(db, 'members', phone), ms = await getDoc(mref);
+    if (ms.exists()){
+      const m = ms.data(), upd = {};
+      if (Array.isArray(m.history) && m.history.some(h => h && h.petName === oldN)) upd.history = m.history.map(h => (h && h.petName === oldN) ? { ...h, petName: newN } : h);
+      Object.keys(m).forEach(k => { const v = m[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.prototype.hasOwnProperty.call(v, oldN)) upd[k] = { [newN]: v[oldN], [oldN]: deleteField() }; });
+      if (Object.keys(upd).length) plan.push({ ref: mref, data: upd, label: '會員資料' });
+    }
+    // rooms (目前房間)
+    Object.keys(allRooms).forEach(id => { const r = allRooms[id]; if (r && r.name === oldN && normalizePhone(r.phone) === np) plan.push({ ref: doc(db, 'rooms', id), data: { name: newN }, label: '房間', local: () => { r.name = newN; } }); });
+    for (const [col, field, label] of [['daycare', 'name', '安親紀錄'], ['inhome', 'name', '到府紀錄'], ['seniorConsents', 'petName', '同意書'], ['drafts', 'petName', '預先登記']]){
+      for (const p of phones){
+        const sn = await getDocs(query(collection(db, col), where('phone', '==', p)));
+        sn.forEach(d => { if (d.data()[field] === oldN && !plan.some(x => x.ref.path === d.ref.path)) plan.push({ ref: d.ref, data: { [field]: newN }, label }); });
+      }
+    }
+    return plan;
+  }
+  document.getElementById('mhRenameBtn').addEventListener('click', async () => {
+    if (!currentMemberPhone) return;
+    const oldN = document.getElementById('mhRenamePetSel').value, newN = document.getElementById('mhRenameNew').value.trim();
+    if (!oldN){ alert('請先選要改名的寶貝'); return; }
+    if (!newN){ alert('請輸入新的名字'); return; }
+    if (newN === oldN){ alert('新舊名字一樣,不需要修改'); return; }
+    try {
+      const pets = await rnPetsOf(currentMemberPhone);
+      if (pets.includes(newN)){ alert('這位家長已經有一隻叫「' + newN + '」的寶貝了,為避免兩隻紀錄混在一起,不能改成同名。'); return; }
+      const plan = await renamePetEverywhere(currentMemberPhone, oldN, newN);
+      if (!plan.length){ alert('找不到「' + oldN + '」的任何紀錄,沒有修改。'); return; }
+      const cnt = {}; plan.forEach(p => { cnt[p.label] = (cnt[p.label] || 0) + 1; });
+      if (!confirm('要把「' + oldN + '」改成「' + newN + '」嗎?\n\n會更新:' + Object.keys(cnt).map(k => k + ' ' + cnt[k] + ' 筆').join('、') + '\n\n改完無法自動還原(可以再改回來)。')) return;
+      for (const p of plan){ await setDoc(p.ref, p.data, { merge: true }); if (p.local) p.local(); }
+      alert('已把「' + oldN + '」改成「' + newN + '」,共更新 ' + plan.length + ' 筆。');
+      await renderMemberManageList();
+      openManageEdit(currentMemberPhone, (await getDoc(doc(db, 'members', currentMemberPhone))).data());
+    } catch (err) { alert('改名失敗:' + err.message + '\n(可能只改了一部分,請再執行一次同樣的改名即可補完。)'); }
+  });
 
   document.getElementById('manageLineIdsList').addEventListener('click', async (e) => {
     const btn = e.target.closest('.mhLineIdDeleteBtn');
