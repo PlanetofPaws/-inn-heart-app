@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-12-5</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-13-2</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -630,6 +630,17 @@
 
     <div class="field" id="dcSeniorWrap" style="display:none;">
       <div id="dcSeniorBody" style="background:var(--danger-soft);border-radius:14px;padding:12px 14px;"></div>
+    </div>
+    <div class="field" id="dcConsentWrap">
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;">
+        <div style="font-size:13px;font-weight:700;">📝 本次安親的同意書</div>
+        <div id="dcConsentList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <select id="dcConsentSel" style="flex:1;"></select>
+          <button class="small-btn" id="dcConsentAddBtn" style="background:var(--pine);color:#fff;white-space:nowrap;">＋ 加簽一份</button>
+        </div>
+        <button class="small-btn" id="dcConsentAttachBtn" style="width:100%;margin-top:8px;background:#9A92C9;color:#fff;">📎 帶入已簽的同意書(家長事先填好的)</button>
+      </div>
     </div>
 
     <div class="info-card" id="dcRecordNoteCard" style="display:none;">
@@ -1071,6 +1082,7 @@
           <select id="recConsentSel" style="flex:1;"></select>
           <button class="small-btn" id="recConsentAddBtn" style="background:var(--pine);color:#fff;white-space:nowrap;">＋ 加簽一份</button>
         </div>
+        <button class="small-btn" id="recConsentAttachBtn" style="width:100%;margin-top:8px;background:#9A92C9;color:#fff;">📎 帶入已簽的同意書(家長事先填好的)</button>
       </div>
     </div>
     <div class="field" id="recTrialEvalWrap" style="display:none;">
@@ -15160,6 +15172,7 @@ var qrcode = function() {
       pickupPhone: pickupPhone || null,
       pickupRelation: pickupRelation || null,
       pickupTime: pickupTimeDisplay || null,
+      pickupTimeRaw: pickupTimeRaw || null,
       verifyToken: verifyToken,
       qrImageUrl: qrImageUrl
     });
@@ -15177,7 +15190,7 @@ var qrcode = function() {
     const ciTicked = Array.from(document.querySelectorAll('#ciConsentList input:checked')).map(i => i.value);
     const ciOwner = document.getElementById('ciMemberName').value.trim();
     for (const tid of ciTicked){
-      try { await scCreatePendingDoc(tid, { phone, pet: petName, owner: ciOwner, age: ciAgeVal, stayId, roomId: currentRoomId }); }
+      try { await scCreatePendingDoc(tid, { phone, pet: petName, owner: ciOwner, age: ciAgeVal, stayId, roomId: currentRoomId, use: { kind: 'stay', id: stayId, from: checkinDisplay, to: pickupTimeRaw || '' } }); }
       catch (err) { alert('建立同意書失敗:' + err.message); }
     }
     if (ciAgeVal != null && ciAgeVal >= 12 && !ciTicked.includes('senior')) alert('「' + petName + '」已滿 12 歲,屬於高齡毛孩,請在房間紀錄畫面完成「高齡住宿同意書」簽署(現場簽或複製 LINE 連結)。');
@@ -17781,10 +17794,11 @@ var qrcode = function() {
     const pastStays = (member.history || []).slice().reverse().map(h => ({ ...h, historyType: 'stay' }));
     let pastDaycare = [];
     try {
-      const dcSnap = await getDocs(query(collection(db, 'daycare'), where('phone', '==', phone), where('status', '==', 'done')));
+      const dcSnap = await getDocs(query(collection(db, 'daycare'), where('phone', '==', phone)));
       dcSnap.forEach(d => {
         const data = d.data();
-        pastDaycare.push({ historyType: 'daycare', petName: data.name, avatarUrl: data.avatarUrl, checkinDate: data.checkinDate, checkedOutAt: data.checkoutAt, id: d.id, entries: data.entries || [], area: data.area, checkinTime: data.checkinTime, items: data.items || null, checkinNote: data.checkinNote || '', lastPeeCleanTime: data.lastPeeCleanTime || null, lastPoopCleanTime: data.lastPoopCleanTime || null, dcStaySummary: data.dcStaySummary || null, dcStaySummarySpecialNote: data.dcStaySummarySpecialNote || null });
+        if (data.status !== 'done' && data.status !== 'active') return;
+        pastDaycare.push({ historyType: 'daycare', petName: data.name, avatarUrl: data.avatarUrl, checkinDate: data.checkinDate, checkedOutAt: data.status === 'active' ? '(尚未按離園)' : data.checkoutAt, id: d.id, entries: data.entries || [], area: data.area, checkinTime: data.checkinTime, items: data.items || null, checkinNote: data.checkinNote || '', lastPeeCleanTime: data.lastPeeCleanTime || null, lastPoopCleanTime: data.lastPoopCleanTime || null, dcStaySummary: data.dcStaySummary || null, dcStaySummarySpecialNote: data.dcStaySummarySpecialNote || null });
       });
     } catch (err) { /* daycare history is best-effort; ignore failures here */ }
     let pastInhome = [];
@@ -19438,7 +19452,7 @@ var qrcode = function() {
     return opts.map(o => '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="radio" name="' + name + '" value="' + scEsc(o[0]) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(o[1]) + '</span></label>').join('');
   }
   function scFormSeniorHtml(d, c){
-    let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+    let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
@@ -19532,7 +19546,7 @@ var qrcode = function() {
     document.getElementById('scMeds').parentNode.insertBefore(note, document.getElementById('scMeds').previousElementSibling.previousElementSibling);
   }
   function scSignedSeniorHtml(d, c){
-    let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+    let h = '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
@@ -19557,7 +19571,7 @@ var qrcode = function() {
   // ---- 一般同意書(混住/自訂):逐條勾選 + 補充說明 + 電子簽名 ----
   function scFormGenericHtml(d, c){
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
-      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
     if (c.askPets) h += '<div style="font-size:12px;margin:6px 0 4px;font-weight:700;">同室的寶貝名字(所有一起住的寶貝,必填):</div><input type="text" id="scPets" value="' + scEsc(d.petName) + '" placeholder="例如:' + scEsc(d.petName) + '、米糕" style="width:100%;font-size:13px;">';
     c.sections.forEach(s => {
@@ -19591,7 +19605,7 @@ var qrcode = function() {
   }
   function scSignedGenericHtml(d, c){
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
-      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>'
+      + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>'
       + (c.askPets ? '<div style="font-size:12.5px;line-height:1.7;font-weight:700;">同室寶貝:' + scEsc(d.roommates || d.petName) + '</div>' : '');
     c.sections.forEach(s => {
@@ -19606,6 +19620,11 @@ var qrcode = function() {
     return h;
   }
   // ---- 依範本種類分派(有「藥物」區塊 = 高齡同意書,其餘為一般同意書) ----
+  // ----- 本次適用日期(住宿=區間、安親=單日) -----
+  function scFmtD(s){ if (!s) return ''; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + '/' + m[2] + '/' + m[3] : String(s); }
+  function scUsesList(d){ return (d.uses || []).map(u => u.kind === 'daycare' ? '🐾 安親 ' + scFmtD(u.from) : '🏨 住宿 ' + scFmtD(u.from) + (u.to ? ' ~ ' + scFmtD(u.to) : '')); }
+  function scUsesHtml(d){ const l = scUsesList(d); return l.length ? '<div style="font-size:12px;font-weight:700;margin-top:6px;color:var(--pine);">本次適用:' + l.map(scEsc).join('　／　') + '</div>' : ''; }
+  function scUsesText(d){ const l = scUsesList(d); return l.length ? '<div style="font-size:12px;font-weight:700;margin:2px 0 6px;">本次適用:' + l.map(scEsc).join('　／　') + '</div>' : ''; }
   function scFormHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scFormSeniorHtml(d, c) : scFormGenericHtml(d, c); }
   function scSignedHtml(d){ const c = scClauses(d.ownerName || '家長', d.petName, d.petAge, d); return c.med ? scSignedSeniorHtml(d, c) : scSignedGenericHtml(d, c); }
   function scCollect(){ return document.getElementById('scMeds') ? scCollectSenior() : scCollectGeneric(); }
@@ -19614,7 +19633,9 @@ var qrcode = function() {
   let scRoom = null, scDocData = null, scZone = false;
   async function scFindDoc(stayId){
     if (!stayId) return null;
-    const snap = await getDocs(query(collection(db, 'seniorConsents'), where('stayId', '==', stayId)));
+    const snapA = await getDocs(query(collection(db, 'seniorConsents'), where('stayId', '==', stayId)));
+    const snapB = await getDocs(query(collection(db, 'seniorConsents'), where('useIds', 'array-contains', stayId)));
+    const seenIds = new Set(); const snap = { forEach(fn){ [snapA, snapB].forEach(sn => sn.forEach(d => { if (seenIds.has(d.id)) return; seenIds.add(d.id); fn(d); })); } };
     let best = null; snap.forEach(d => { const x = { id: d.id, ...d.data() }; if ((x.templateId || 'senior') !== 'senior') return; if (!best || (x.status === 'signed' && best.status !== 'signed')) best = x; });
     return best;
   }
@@ -19734,7 +19755,7 @@ var qrcode = function() {
     if ((d.templateId && d.templateId !== 'senior') || !(d.meds != null || d.cprChoice)){
       const cl = scClauses(d.ownerName || '', d.petName, d.petAge, d);
       ptPrint(ptHead('hotel', scEsc(d.templateName || '同意書'), '♥') + '<div style="color:#1d1b26;font-size:12px;line-height:1.7;">'
-        + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(cl.title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
+        + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(cl.title) + '</h2>' + scUsesText(d) + '<div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
         + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge, d)) + '</div>'
         + '<div style="margin-top:10px;"><span class="pt-pill">簽署內容</span></div>'
         + (cl.askPets ? '<div>同室寶貝:<b>' + scEsc(d.roommates || d.petName) + '</b></div>' : '')
@@ -19745,7 +19766,7 @@ var qrcode = function() {
       return;
     }
     const h = ptHead('hotel', '高齡住宿同意書', '♥') + '<div style="color:#1d1b26;font-size:12px;line-height:1.7;">'
-      + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(scClauses(d.ownerName || '', d.petName, d.petAge, d).title) + '</h2><div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
+      + '<h2 style="margin:6px 0 4px;font-size:15px;letter-spacing:1px;">' + scEsc(scClauses(d.ownerName || '', d.petName, d.petAge, d).title) + '</h2>' + scUsesText(d) + '<div class="pt-info" style="margin:4px 0 8px;"><span><span class="pt-pill">寶貝</span> <b>' + scEsc(d.petName) + '</b></span><span><span class="pt-pill">家長</span> ' + scEsc(d.ownerName || d.signerName) + '</span></div>'
       + '<div style="white-space:pre-line;">' + scEsc(d.clausesText || scClausesText(d.ownerName || '家長', d.petName, d.petAge, d)) + '</div>'
       + '<div style="margin-top:10px;"><span class="pt-pill">簽署內容</span></div>'
       + '<div>每日固定服用藥物／保健品明細:' + scEsc(d.meds || '無') + '</div>'
@@ -19822,11 +19843,12 @@ var qrcode = function() {
     if (exist){
       const upd = { tplJson: JSON.stringify(filled), templateName: tpl.name || filled.title, ownerName: owner || exist.ownerName || '', petAge: age == null ? null : age };
       if (c.stayId){ upd.stayId = c.stayId; upd.roomId = c.roomId || null; }
+      if (c.use){ upd.uses = (exist.uses || []).filter(u => u.id !== c.use.id).concat([c.use]); upd.useIds = Array.from(new Set((exist.useIds || []).concat([c.use.id]))); }
       await setDoc(doc(db, 'seniorConsents', exist.id), upd, { merge: true });
       return Object.assign(exist, upd);
     }
     const id = 'sc-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-    const base = { templateId: tid, templateName: tpl.name || filled.title, tplJson: JSON.stringify(filled), stayId: c.stayId || null, roomId: c.roomId || null, phone, petName: pet, ownerName: owner, petAge: age == null ? null : age, status: 'pending', createdAtMs: Date.now(), createdBy: currentStaffName || '' };
+    const base = { templateId: tid, templateName: tpl.name || filled.title, tplJson: JSON.stringify(filled), uses: c.use ? [c.use] : [], useIds: c.use ? [c.use.id] : [], stayId: c.stayId || null, roomId: c.roomId || null, phone, petName: pet, ownerName: owner, petAge: age == null ? null : age, status: 'pending', createdAtMs: Date.now(), createdBy: currentStaffName || '' };
     await setDoc(doc(db, 'seniorConsents', id), base);
     return { id, ...base };
   }
@@ -19933,7 +19955,9 @@ var qrcode = function() {
       await scEnsureTpls();
       document.getElementById('recConsentSel').innerHTML = scTplList().map(t => '<option value="' + t.id + '">' + scEsc(t.name) + '</option>').join('');
       if (!room || !room.stayId){ list.innerHTML = ''; return; }
-      const snap = await getDocs(query(collection(db, 'seniorConsents'), where('stayId', '==', room.stayId)));
+      const snapA = await getDocs(query(collection(db, 'seniorConsents'), where('stayId', '==', room.stayId)));
+      const snapB = await getDocs(query(collection(db, 'seniorConsents'), where('useIds', 'array-contains', room.stayId)));
+      const seenIds = new Set(); const snap = { forEach(fn){ [snapA, snapB].forEach(sn => sn.forEach(d => { if (seenIds.has(d.id)) return; seenIds.add(d.id); fn(d); })); } };
       const seniorShown = document.getElementById('recSeniorWrap').style.display !== 'none';
       rcRows = [];
       snap.forEach(x => { const v = { id: x.id, ...x.data() }; if (seniorShown && (v.templateId || 'senior') === 'senior') return; rcRows.push(v); });
@@ -19943,8 +19967,10 @@ var qrcode = function() {
         const signed = d.status === 'signed';
         const btn = (act, label, st) => '<button class="small-btn rc-act" data-act="' + act + '" data-id="' + d.id + '" style="' + st + '">' + label + '</button>';
         return '<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;"><div style="font-size:12.5px;font-weight:700;">' + scEsc(czName(d)) + '</div>'
+          + (scUsesList(d).length ? '<div style="font-size:11px;color:var(--pine);margin-top:2px;">' + scEsc(scUsesList(d).join('　／　')) + '</div>' : '')
           + '<div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">' + (signed ? '✅ 已簽署 ' + czFmt(d.signedAtMs) + (d.signedVia === 'line' ? '(LINE)' : '(現場)') : '⏳ 尚未簽署') + '</div>'
           + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">'
+          + ((d.useIds || []).includes(room.stayId) && d.stayId !== room.stayId ? btn('unlink', '取消帶入', 'background:var(--card);color:var(--ink-soft);border:1px solid var(--line);') : '')
           + (signed ? btn('view', '查看／列印', 'background:var(--card);color:var(--ink);border:1px solid var(--line);')
             : btn('onsite', '現場簽署', 'background:var(--pine);color:#fff;') + btn('link', '複製 LINE 連結', 'background:#6C8EBF;color:#fff;') + btn('del', '刪除', 'background:var(--danger-soft);color:var(--danger);'))
           + '</div></div>';
@@ -19957,6 +19983,11 @@ var qrcode = function() {
     if (b.dataset.act === 'view') czOpenDoc(d, true);
     else if (b.dataset.act === 'onsite') czOpenDoc(d, false);
     else if (b.dataset.act === 'link') czCopyLink(d);
+    else if (b.dataset.act === 'unlink'){
+      const room = allRooms[currentRoomId]; if (!room || !confirm('取消這次住宿使用「' + czName(d) + '」?(同意書本身不會刪除)')) return;
+      try { await scUnattach(d, room.stayId); } catch (err) { alert('取消失敗:' + err.message); return; }
+      refreshConsentCard(room);
+    }
     else if (b.dataset.act === 'del'){
       if (!confirm('刪除這份待簽署的「' + czName(d) + '」?(連結也會失效)')) return;
       try { await deleteDoc(doc(db, 'seniorConsents', d.id)); } catch (err) { alert('刪除失敗:' + err.message); return; }
@@ -19968,9 +19999,115 @@ var qrcode = function() {
     const tid = document.getElementById('recConsentSel').value;
     try {
       const mi = await scMemberInfo(room.phone, room.name);
-      const d = await scCreatePendingDoc(tid, { phone: room.phone, pet: room.name, owner: mi.ownerName, age: mi.age, stayId: room.stayId, roomId: currentRoomId });
+      const d = await scCreatePendingDoc(tid, { phone: room.phone, pet: room.name, owner: mi.ownerName, age: mi.age, stayId: room.stayId, roomId: currentRoomId, use: scRoomUse(room) });
       if (d) await refreshConsentCard(room);
     } catch (err) { alert('建立同意書失敗:' + err.message); }
+  });
+
+
+  // ================= 同意書:帶入既有的 + 安親同意書卡片 =================
+  function scRoomUse(room){ return { kind: 'stay', id: room.stayId, from: room.checkinDate || '', to: room.pickupTimeRaw || room.pickupTime || '' }; }
+  function scDcUse(){ return { kind: 'daycare', id: dcRecCtx.id, from: dcRecCtx.checkinDate || '', to: '' }; }
+  async function scAttach(d, use){
+    const uses = (d.uses || []).filter(u => u.id !== use.id).concat([use]);
+    const useIds = Array.from(new Set((d.useIds || []).concat([use.id])));
+    await updateDoc(doc(db, 'seniorConsents', d.id), { uses, useIds });
+    d.uses = uses; d.useIds = useIds;
+  }
+  async function scUnattach(d, id){
+    const uses = (d.uses || []).filter(u => u.id !== id), useIds = (d.useIds || []).filter(x => x !== id);
+    await updateDoc(doc(db, 'seniorConsents', d.id), { uses, useIds });
+  }
+  async function openConsentAttach(ctx){
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+    const sheet = document.createElement('div');
+    sheet.style.cssText = 'background:#fff;color:#1d1b26;width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 24px;';
+    ov.appendChild(sheet); document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    sheet.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="font-size:15px;">📎 帶入「' + scEsc(ctx.pet) + '」已有的同意書</b><span id="caClose" style="cursor:pointer;font-size:20px;">✕</span></div>'
+      + '<div style="font-size:11.5px;color:#6b6890;margin-bottom:10px;line-height:1.5;">帶入後,同意書上會自動標示「本次適用」的日期。同一份可以同時給安親試住和住宿使用。</div><div id="caBody" style="font-size:12.5px;color:#6b6890;">讀取中…</div>';
+    sheet.querySelector('#caClose').addEventListener('click', close);
+    let rows = [];
+    try {
+      const snap = await getDocs(query(collection(db, 'seniorConsents'), where('phone', '==', normalizePhone(ctx.phone)), where('petName', '==', ctx.pet)));
+      snap.forEach(x => rows.push({ id: x.id, ...x.data() }));
+    } catch (e) { sheet.querySelector('#caBody').textContent = '讀取失敗:' + e.message; return; }
+    rows = rows.filter(d => !((d.useIds || []).includes(ctx.use.id)) && d.stayId !== ctx.use.id);
+    rows.sort((a, b) => ((b.status === 'signed') - (a.status === 'signed')) || ((b.signedAtMs || b.createdAtMs || 0) - (a.signedAtMs || a.createdAtMs || 0)));
+    const body = sheet.querySelector('#caBody');
+    if (!rows.length){ body.textContent = '這位家長這隻寶貝,沒有其他可以帶入的同意書。'; return; }
+    body.innerHTML = '';
+    rows.forEach(d => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #DAD6EE;background:#F5F3FB;border-radius:12px;padding:10px 12px;margin-bottom:8px;';
+      const signed = d.status === 'signed';
+      card.innerHTML = '<div style="font-weight:700;font-size:13.5px;color:#1d1b26;">' + scEsc(czName(d)) + '</div>'
+        + '<div style="font-size:11.5px;color:#6b6890;margin-top:2px;">' + (signed ? '✅ 已簽署 ' + czFmt(d.signedAtMs) + (d.signedVia === 'line' ? '(LINE)' : '(現場)') : '⏳ 尚未簽署') + '</div>'
+        + (scUsesList(d).length ? '<div style="font-size:11px;color:#7F76BC;margin-top:2px;">已用於:' + scEsc(scUsesList(d).join('、')) + '</div>' : '')
+        + '<div style="margin-top:8px;"></div>';
+      const b = document.createElement('button'); b.textContent = '帶入這次使用';
+      b.style.cssText = 'border:none;border-radius:10px;padding:7px 14px;font-size:12px;cursor:pointer;color:#fff;background:#7F76BC;';
+      b.addEventListener('click', async () => {
+        try { await scAttach(d, ctx.use); } catch (e) { alert('帶入失敗:' + e.message); return; }
+        close(); if (ctx.onDone) ctx.onDone();
+      });
+      card.lastChild.appendChild(b); body.appendChild(card);
+    });
+  }
+  document.getElementById('recConsentAttachBtn').addEventListener('click', () => {
+    const room = allRooms[currentRoomId]; if (!room){ alert('找不到這間房的資料'); return; }
+    openConsentAttach({ phone: room.phone, pet: room.name, use: scRoomUse(room), onDone: () => refreshConsentCard(allRooms[currentRoomId]) });
+  });
+  let dcCsRows = [];
+  async function refreshDcConsentCard(){
+    const list = document.getElementById('dcConsentList'), ctx = dcRecCtx; if (!ctx) return;
+    try {
+      await scEnsureTpls();
+      document.getElementById('dcConsentSel').innerHTML = scTplList().map(t => '<option value="' + t.id + '">' + scEsc(t.name) + '</option>').join('');
+      const snap = await getDocs(query(collection(db, 'seniorConsents'), where('useIds', 'array-contains', ctx.id)));
+      dcCsRows = []; snap.forEach(x => dcCsRows.push({ id: x.id, ...x.data() }));
+      dcCsRows.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+      if (!dcCsRows.length){ list.innerHTML = '<div style="font-size:11.5px;color:var(--ink-soft);">還沒有指定同意書。家長事先簽好的,可以按下面「帶入」。</div>'; return; }
+      list.innerHTML = dcCsRows.map(d => {
+        const signed = d.status === 'signed';
+        const btn = (act, label, st) => '<button class="small-btn dc-act" data-act="' + act + '" data-id="' + d.id + '" style="' + st + '">' + label + '</button>';
+        return '<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;"><div style="font-size:12.5px;font-weight:700;">' + scEsc(czName(d)) + '</div>'
+          + (scUsesList(d).length ? '<div style="font-size:11px;color:var(--pine);margin-top:2px;">' + scEsc(scUsesList(d).join('　／　')) + '</div>' : '')
+          + '<div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">' + (signed ? '✅ 已簽署 ' + czFmt(d.signedAtMs) + (d.signedVia === 'line' ? '(LINE)' : '(現場)') : '⏳ 尚未簽署') + '</div>'
+          + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">'
+          + (signed ? btn('view', '查看／列印', 'background:var(--card);color:var(--ink);border:1px solid var(--line);')
+            : btn('onsite', '現場簽署', 'background:var(--pine);color:#fff;') + btn('link', '複製 LINE 連結', 'background:#6C8EBF;color:#fff;'))
+          + btn('unlink', '取消帶入', 'background:var(--card);color:var(--ink-soft);border:1px solid var(--line);')
+          + '</div></div>';
+      }).join('');
+    } catch (e) { list.innerHTML = '<div style="font-size:11.5px;color:var(--danger);">讀取同意書失敗:' + scEsc(e.message) + '</div>'; }
+  }
+  document.getElementById('dcConsentList').addEventListener('click', async e => {
+    const b = e.target.closest('.dc-act'); if (!b) return;
+    const d = dcCsRows.find(x => x.id === b.dataset.id); if (!d) return;
+    if (b.dataset.act === 'view') czOpenDoc(d, true);
+    else if (b.dataset.act === 'onsite') czOpenDoc(d, false);
+    else if (b.dataset.act === 'link') czCopyLink(d);
+    else if (b.dataset.act === 'unlink'){
+      if (!dcRecCtx || !confirm('取消這次安親使用「' + czName(d) + '」?(同意書本身不會刪除)')) return;
+      try { await scUnattach(d, dcRecCtx.id); } catch (err) { alert('取消失敗:' + err.message); return; }
+      refreshDcConsentCard();
+    }
+  });
+  document.getElementById('dcConsentAddBtn').addEventListener('click', async () => {
+    if (!dcRecCtx){ alert('找不到這筆安親資料'); return; }
+    const tid = document.getElementById('dcConsentSel').value;
+    try {
+      const mi = await scMemberInfo(dcRecCtx.phone, dcRecCtx.pet);
+      const d = await scCreatePendingDoc(tid, { phone: dcRecCtx.phone, pet: dcRecCtx.pet, owner: mi.ownerName, age: mi.age, use: scDcUse() });
+      if (d) await refreshDcConsentCard();
+    } catch (err) { alert('建立同意書失敗:' + err.message); }
+  });
+  document.getElementById('dcConsentAttachBtn').addEventListener('click', () => {
+    if (!dcRecCtx){ alert('找不到這筆安親資料'); return; }
+    openConsentAttach({ phone: dcRecCtx.phone, pet: dcRecCtx.pet, use: scDcUse(), onDone: () => refreshDcConsentCard() });
   });
 
   // ================= 後台:同意書內容編輯 =================
@@ -20073,20 +20210,21 @@ var qrcode = function() {
     const listEl = document.getElementById('daycareList');
     listEl.innerHTML = '<div class="status-msg">讀取中...</div>';
     const today = dateStrOf(new Date());
-    const snap = await getDocs(query(collection(db, 'daycare'), where('checkinDate', '==', today), where('status', '==', 'active')));
+    // 顯示「所有還沒按離園」的安親(包含前幾天忘記離園的),不再只顯示今天報到的
+    const snap = await getDocs(query(collection(db, 'daycare'), where('status', '==', 'active')));
     const items = [];
     snap.forEach(d => items.push({ id: d.id, ...d.data() }));
     if (!items.length){
-      listEl.innerHTML = '<div class="empty-note">今天還沒有安親寶貝報到</div>';
+      listEl.innerHTML = '<div class="empty-note">目前沒有在園的安親寶貝</div>';
       return;
     }
-    items.sort((a,b) => (a.checkinTime || '').localeCompare(b.checkinTime || ''));
+    items.sort((a,b) => ((a.checkinDate || '') + (a.checkinTime || '')).localeCompare((b.checkinDate || '') + (b.checkinTime || '')));
     listEl.innerHTML = items.map(it => `
       <div class="log-entry" data-id="${it.id}" style="cursor:pointer;display:flex;align-items:center;gap:12px;">
         ${it.avatarUrl ? '<img src="'+it.avatarUrl+'" style="width:48px;height:48px;border-radius:12px;object-fit:cover;flex-shrink:0;">' : '<div style="width:48px;height:48px;border-radius:12px;background:var(--line);flex-shrink:0;"></div>'}
         <div>
           <div style="font-weight:700;">${it.roomNo ? '<span style="color:var(--ochre);">' + it.roomNo + '</span>・' : ''}${it.name}</div>
-          <div class="meta">報到時間 ${it.checkinTime || ''}</div>
+          <div class="meta">${it.checkinDate && it.checkinDate !== today ? '<span style="color:#D9534F;font-weight:700;">⚠️ ' + it.checkinDate + ' 報到,還沒按離園</span><br>' : ''}報到時間 ${it.checkinTime || ''}</div>
         </div>
       </div>
     `).join('');
@@ -21524,7 +21662,8 @@ var qrcode = function() {
     const snap = await getDoc(doc(db, 'daycare', id));
     if (!snap.exists()){ alert('找不到這筆安親資料'); return; }
     const data = snap.data();
-    dcRecCtx = { phone: data.phone, pet: data.name };
+    dcRecCtx = { id, phone: data.phone, pet: data.name, checkinDate: data.checkinDate };
+    refreshDcConsentCard();
     currentDaycareArea = data.area || 'cat';
     document.getElementById('dcRecordLoc').textContent = '安親照護' + (data.roomNo ? ' · ' + data.roomNo : '');
     document.getElementById('dcRecordName').textContent = data.name;
