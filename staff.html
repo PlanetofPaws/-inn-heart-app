@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-14-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-16-1</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -2040,11 +2040,9 @@
       <button class="small-btn" id="teFeeAddPetBtn" style="width:100%;margin-top:8px;background:#9A92C9;color:#fff;">➕ 加入這隻,再算另一隻寶貝</button>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
         <div style="font-weight:700;font-size:13px;margin-bottom:6px;">🏷 整筆折扣(套用在全部寶貝的合計,不是單隻折扣)</div>
-        <div style="display:flex;gap:8px;">
-          <div class="field" style="flex:1;margin-bottom:8px;"><label>折扣</label><select id="teFeeDiscount"></select></div>
-          <div class="field" style="flex:1;margin-bottom:8px;"><label>自訂折扣金額(元,選填)</label><input type="number" min="0" id="teFeeCustomDisc" placeholder="例如 200"></div>
-        </div>
-        <div class="field" style="margin-bottom:8px;"><label>自訂折扣名稱(選填)</label><input type="text" id="teFeeCustomDiscName" placeholder="例如 老客戶優惠"></div>
+        <div id="teDiscList"></div>
+        <button class="small-btn" id="teDiscAddBtn" type="button" style="width:100%;background:#9A92C9;color:#fff;margin-bottom:4px;">＋ 新增一個折扣</button>
+        <div style="font-size:10.5px;color:var(--ink-soft);line-height:1.5;">可以加很多個。百分比折扣都以折扣前的合計計算,依序扣除,不會扣成負數。</div>
       </div>
       <div id="teFeeGrand" style="font-size:12.5px;line-height:1.7;margin-top:6px;"></div>
       <div style="font-size:11px;color:#C0562B;margin-top:6px;line-height:1.5;">※ 此為試算價格,不含商品/食物等加購及臨時產生的費用,實際價格以最後退房結算金額為主。</div>
@@ -21875,9 +21873,43 @@ var qrcode = function() {
     document.getElementById('teFeeAddons').innerHTML = (tePrice.addons || []).map(a =>
       '<div class="field" style="flex:1 1 44%;margin-bottom:8px;"><label>' + teEsc(a.name) + '(+$' + Number(a.price).toLocaleString() + '/' + teEsc(a.unit || '次') + ')</label><input type="number" min="0" data-aid="' + teEsc(a.id) + '" placeholder="不需要請留空"></div>').join('');
     document.getElementById('teFeeAddons').querySelectorAll('input').forEach(i => { i.addEventListener('input', teFeeRender); });
-    document.getElementById('teFeeDiscount').innerHTML = '<option value="">不折扣</option>' + (tePrice.discounts || []).map(d =>
-      '<option value="' + teEsc(d.id) + '">' + teEsc(d.name) + '(' + (d.type === 'pct' ? '-' + d.value + '%' : '-$' + Number(d.value).toLocaleString()) + ')</option>').join('');
+    teDiscRender();
   }
+  // ----- 多個整筆折扣 -----
+  let teDiscRows = [];   // {sel:'' | 價目表折扣id | '__c', name, amt}
+  function teDiscRender(){
+    const box = document.getElementById('teDiscList'); if (!box) return;
+    const opts = '<option value="">請選擇折扣</option>' + ((tePrice && tePrice.discounts) || []).map(d =>
+      '<option value="' + teEsc(d.id) + '">' + teEsc(d.name) + '(' + (d.type === 'pct' ? '-' + d.value + '%' : '-$' + Number(d.value).toLocaleString()) + ')</option>').join('') + '<option value="__c">✏️ 自訂金額</option>';
+    box.innerHTML = teDiscRows.map((r, i) => '<div data-i="' + i + '" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;">'
+      + '<div style="display:flex;gap:6px;align-items:center;"><select class="td-sel" style="flex:1;">' + opts.replace('value="' + teEsc(r.sel) + '"', 'value="' + teEsc(r.sel) + '" selected') + '</select>'
+      + '<button type="button" class="td-del" style="border:none;background:var(--danger-soft);color:var(--danger);border-radius:10px;padding:8px 12px;cursor:pointer;">刪除</button></div>'
+      + (r.sel === '__c' ? '<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" class="td-name" placeholder="折扣名稱,例如 老客戶優惠" value="' + teEsc(r.name || '') + '" style="flex:1.4;"><input type="number" min="0" class="td-amt" placeholder="金額(元)" value="' + (r.amt || '') + '" style="flex:1;"></div>' : '')
+      + '</div>').join('');
+  }
+  function teDiscRowsFrom(f){
+    if (Array.isArray(f.discs)) return f.discs.map(r => ({ sel: r.sel || '', name: r.name || '', amt: r.amt || '' }));
+    const rows = [];   // 舊版估價單:一個價目表折扣 + 一個自訂金額
+    if (f.discount) rows.push({ sel: f.discount, name: '', amt: '' });
+    if (Number(f.customDisc) > 0) rows.push({ sel: '__c', name: f.customDiscName || '', amt: f.customDisc });
+    return rows;
+  }
+  document.getElementById('teDiscAddBtn').addEventListener('click', () => { teDiscRows.push({ sel: '', name: '', amt: '' }); teDiscRender(); });
+  document.getElementById('teDiscList').addEventListener('change', e => {
+    const row = e.target.closest('[data-i]'); if (!row) return; const r = teDiscRows[+row.dataset.i];
+    if (e.target.classList.contains('td-sel')){ r.sel = e.target.value; teDiscRender(); teFeeRender(); }
+  });
+  document.getElementById('teDiscList').addEventListener('input', e => {
+    const row = e.target.closest('[data-i]'); if (!row) return; const r = teDiscRows[+row.dataset.i];
+    if (e.target.classList.contains('td-name')) r.name = e.target.value;
+    else if (e.target.classList.contains('td-amt')) r.amt = e.target.value;
+    else return;
+    teFeeRender();
+  });
+  document.getElementById('teDiscList').addEventListener('click', e => {
+    if (!e.target.classList.contains('td-del')) return;
+    const row = e.target.closest('[data-i]'); teDiscRows.splice(+row.dataset.i, 1); teDiscRender(); teFeeRender();
+  });
   function teFeeParse(v){ if (!v) return null; const a = v.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
   function teFeeAutoNights(){
     const a = teFeeParse(document.getElementById('teFeeIn').value), b = teFeeParse(document.getElementById('teFeeOut').value);
@@ -21904,13 +21936,17 @@ var qrcode = function() {
   // 整筆折扣:套用在「全部寶貝的合計」上(百分比折扣先算,再扣自訂金額)
   function teDiscLines(subtotal, f){
     const lines = []; let rest = subtotal;
-    const dc = (tePrice.discounts || []).find(d => d.id === f.discount);
-    if (dc && rest > 0){
+    teDiscRowsFrom(f).forEach(r => {
+      if (rest <= 0) return;
+      if (r.sel === '__c'){
+        const cd = Math.max(0, Number(r.amt) || 0);
+        if (cd > 0){ const v = Math.min(cd, rest); lines.push({ label: '整筆折扣:' + (r.name || '其他折扣'), amount: -v }); rest -= v; }
+        return;
+      }
+      const dc = (tePrice.discounts || []).find(d => d.id === r.sel); if (!dc) return;
       const amt = dc.type === 'pct' ? Math.round(subtotal * Number(dc.value) / 100) : Number(dc.value);
       const v = Math.min(amt, rest); lines.push({ label: '整筆折扣:' + dc.name + (dc.type === 'pct' ? '(' + dc.value + '%)' : ''), amount: -v }); rest -= v;
-    }
-    const cd = Math.max(0, Number(f.customDisc) || 0);
-    if (cd > 0 && rest > 0) lines.push({ label: '整筆折扣:' + (f.customDiscName || '其他折扣'), amount: -Math.min(cd, rest) });
+    });
     return lines;
   }
   function teFeeCompute(f){
@@ -22028,9 +22064,8 @@ var qrcode = function() {
     f.dcItems = dcItems; f.dcTotal = dcTotal; f.cxItems = cxItems; f.cxTotal = cxTotal;
     f.petName = document.getElementById('teFeeName').value.trim();
     f.others = others;
-    f.discount = document.getElementById('teFeeDiscount').value || '';
-    f.customDisc = Number(document.getElementById('teFeeCustomDisc').value) || 0;
-    f.customDiscName = document.getElementById('teFeeCustomDiscName').value.trim();
+    f.discs = teDiscRows.filter(r => r.sel && (r.sel !== '__c' || Number(r.amt) > 0)).map(r => ({ sel: r.sel, name: r.sel === '__c' ? String(r.name || '').trim() : '', amt: r.sel === '__c' ? Number(r.amt) : 0 }));
+    f.discount = ''; f.customDisc = 0; f.customDiscName = '';
     const sub = (f.total || 0) + others.reduce((a, o) => a + (Number(o.fee.total) || 0), 0) + dcTotal + cxTotal;
     f.discLines = teDiscLines(sub, f);
     f.grand = Math.max(0, sub + f.discLines.reduce((a, l) => a + l.amount, 0));
@@ -22118,9 +22153,7 @@ var qrcode = function() {
     const ad = f.addons || { sleep: f.sleep, curtain: f.curtain };
     document.querySelectorAll('#teFeeAddons input[data-aid]').forEach(i => { i.value = ad[i.dataset.aid] || ''; });
     if (!keepOthers){
-      document.getElementById('teFeeDiscount').value = f.discount || '';
-      document.getElementById('teFeeCustomDisc').value = f.customDisc || '';
-      document.getElementById('teFeeCustomDiscName').value = f.customDiscName || '';
+      teDiscRows = teDiscRowsFrom(f); teDiscRender();
       document.getElementById('teDepMode').value = f.depMode || ''; document.getElementById('teDepVal').value = f.depVal || '';
       document.getElementById('teFeeShowDc').checked = !!f.showDc;
       document.getElementById('teFeeShowPay').checked = !!f.showPay;
@@ -22129,7 +22162,7 @@ var qrcode = function() {
   }
   ['teFeeIn', 'teFeeOut'].forEach(id => document.getElementById(id).addEventListener('change', () => { teFeeAutoNights(); teFeeRender(); }));
   document.getElementById('teFeeRoom').addEventListener('change', () => { teFeeRefreshOptions(); teFeeRender(); });
-  ['teFeeWd', 'teFeeHd', 'teFeeMode', 'teFeeJoin', 'teFeeDiscount', 'teFeeCustomDisc', 'teFeeCustomDiscName'].forEach(id => { const e = document.getElementById(id); e.addEventListener('input', teFeeRender); e.addEventListener('change', teFeeRender); });
+  ['teFeeWd', 'teFeeHd', 'teFeeMode', 'teFeeJoin'].forEach(id => { const e = document.getElementById(id); e.addEventListener('input', teFeeRender); e.addEventListener('change', teFeeRender); });
   // 建議入住房間的勾選 → 自動帶入費用試算(只在欄位還是空的時候)
   function teRowOptions(r, sel){
     if (!r.dyn) return r.o;
