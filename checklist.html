@@ -15,9 +15,8 @@ ul{list-style:none;margin:0 18px;padding:0;border:1px solid #8c86b8;border-radiu
 li+li{border-top:1px solid #8c86b8}li:has(.t input:checked){background:#F0EEF8}
 .t{display:flex;gap:13px;padding:13px 14px;cursor:pointer}
 .t input{flex:none;width:26px;height:26px;margin:0;accent-color:#7F76BC}
+.n{padding:13px 14px}
 small{display:block;font-size:14.5px;color:#3a3750}
-.d{display:flex;align-items:center;gap:10px;padding:0 14px 13px 53px;font-size:14.5px;font-weight:700}
-.d input{flex:1;min-width:0;max-width:190px;height:44px;font:inherit;font-size:16px;color:inherit;border:1px solid #8c86b8;border-radius:8px;padding:0 10px;background:#fff}
 button{display:block;margin:24px auto 0;min-height:44px;padding:0 22px;border:1px solid #8c86b8;border-radius:99px;background:#fff;color:#4b4580;font:inherit;font-weight:700;cursor:pointer}
 :focus-visible{outline:3px solid #9A92C9;outline-offset:2px}
 </style></head><body><main>
@@ -25,7 +24,7 @@ button{display:block;margin:24px auto 0;min-height:44px;padding:0 22px;border:1p
 <h1>安親行前準備確認表</h1>
 <p id="msg">打勾會自動存在這支手機，隨時可以再打開繼續。</p>
 <div class="bar" id="bar" aria-live="polite"></div>
-<h2>行前準備</h2><ul><li><label class="t"><input type="checkbox" id="c1"><span><b>三天內洗澡</b><small>不便洗澡時，也請先簡單清潔。</small></span></label><label class="d">洗澡日期<input type="date" id="d1"></label></li><li><label class="t"><input type="checkbox" id="c2"><span><b>除蟲點藥／給藥</b></span></label><label class="d">使用日期<input type="date" id="d2"></label></li></ul><h2>攜帶物品</h2><ul><li><label class="t"><input type="checkbox" id="c3"><span><b>平常吃的飼料</b><small>安親時段需要用餐，請準備足夠份量；不用餐則免帶。館內不提供餐點，避免突然換食造成腸胃不適。</small></span></label></li><li><label class="t"><input type="checkbox" id="c4"><span><b>平常愛吃的零食</b><small>可自備，方便我們在陌生環境給予正向獎勵、放鬆心情。</small></span></label></li><li><label class="t"><input type="checkbox" id="c5"><span><b>熟悉的氣味小物</b><small>小被被、小枕頭、小窩、小睡墊或家長的衣服，幫寶貝快速建立安全感。</small></span></label></li><li><label class="t"><input type="checkbox" id="c6"><span><b>喜歡的玩具</b><small>在家常玩的玩具，一起帶來陪伴牠。</small></span></label></li><li><label class="t"><input type="checkbox" id="c7"><span><b>尿布／尿盤</b><small>平時習慣使用的寶貝，請自備慣用的用品。館內僅提供尿布墊。</small></span></label></li></ul><h2>注意事項（閱讀後打勾）</h2><ul><li><label class="t"><input type="checkbox" id="c8"><span><b>清潔與除蟲</b><small>安親時間雖短，寶貝仍會進入 2 樓旅館區，請於安親前三天內洗澡。照護過程中如發現跳蚤，需立即帶回，並酌收額外清潔費用。</small></span></label></li><li><label class="t"><input type="checkbox" id="c9"><span><b>情緒與狀態</b><small>若寶貝出現嚴重分離焦慮或持續吠叫，經安撫後仍無法緩解，為了寶貝的身心健康，我們會立即聯繫家長提前接回。</small></span></label></li></ul>
+<h2>行前準備</h2><ul><li><label class="t"><input type="checkbox" id="c1"><span><b>三天內洗澡</b><small>不便洗澡時，也請先簡單清潔。</small></span></label></li><li><label class="t"><input type="checkbox" id="c2"><span><b>除蟲</b><small>點藥／給藥</small></span></label></li></ul><h2>攜帶物品</h2><ul><li><label class="t"><input type="checkbox" id="c3"><span><b>平常吃的飼料</b><small>安親時段需要用餐，請準備足夠份量；不用餐則免帶。館內不提供餐點，避免突然換食造成腸胃不適。</small></span></label></li><li><label class="t"><input type="checkbox" id="c4"><span><b>平常愛吃的零食</b><small>可自備，方便我們在陌生環境給予正向獎勵、放鬆心情。</small></span></label></li><li><label class="t"><input type="checkbox" id="c5"><span><b>熟悉的氣味小物</b><small>小被被、小枕頭、小窩、小睡墊或家長的衣服，幫寶貝快速建立安全感。</small></span></label></li><li><label class="t"><input type="checkbox" id="c6"><span><b>喜歡的玩具</b><small>在家常玩的玩具，一起帶來陪伴牠。</small></span></label></li><li><label class="t"><input type="checkbox" id="c7"><span><b>尿布／尿盤</b><small>平時習慣使用的寶貝，請自備慣用的用品。館內僅提供尿布墊。</small></span></label></li></ul><h2>注意事項</h2><ul><li class="n"><b>清潔與除蟲</b><small>安親時間雖短，寶貝仍會進入 2 樓旅館區，請於安親前三天內洗澡。照護過程中如發現跳蚤，需立即帶回，並酌收額外清潔費用。</small></li><li class="n"><b>情緒與狀態</b><small>若寶貝出現嚴重分離焦慮或持續吠叫，經安撫後仍無法緩解，為了寶貝的身心健康，我們會立即聯繫家長提前接回。</small></li></ul>
 <button id="reset">清空，下次安親重新勾選</button>
 </main><script>
 {
