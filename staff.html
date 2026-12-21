@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-21-3</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-21-4</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -1905,6 +1905,7 @@
       </div>
     </div>
 
+    <button class="small-btn" id="mhReceiptBtn" style="width:100%;margin-bottom:10px;background:var(--ochre);color:#2A2A2C;font-size:12.5px;padding:10px 6px;">🧾 收據紀錄(補印)</button>
     <button class="small-btn" id="mhTrialEvalBtn" style="width:100%;margin-bottom:10px;background:var(--pine);color:#fff;font-size:12.5px;padding:10px 6px;">🐾 安親評估表(查看／修改／新增)</button>
     <div class="field">
       <select id="mhTypeFilter" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;">
@@ -2081,6 +2082,7 @@
           <select id="teRcW" style="flex:1;"><option value="58">58mm(你的出單機)</option><option value="80">80mm</option></select>
         </div>
         <textarea id="teRcHead" rows="2" placeholder="收據抬頭補充(電話、地址,選填;每行會各印一行)" style="width:100%;margin-top:8px;font-size:12px;"></textarea>
+ <button class="small-btn" id="teReceiptSaveBtn" style="width:100%;margin-top:10px;background:var(--ochre);color:#2A2A2C;">💾 儲存這份收據(記在家長歷史,之後可補印)</button>
         <button class="small-btn" id="teReceiptDirectBtn" style="width:100%;margin-top:8px;background:var(--pine);color:#fff;">🖨 直接用出單機列印(需先開橋接程式)</button>
         <button class="small-btn" id="teReceiptBtn" style="width:100%;margin-top:8px;background:#9A92C9;color:#fff;">🧾 改用瀏覽器列印視窗(備用)</button>
         <div id="teRcMsg" style="font-size:11px;color:var(--ink-soft);margin-top:4px;line-height:1.5;">「直接列印」要在 MacBook 的 Chrome 使用,而且要先開好橋接程式。紙寬、抬頭會記住。</div>
@@ -22219,7 +22221,7 @@ var qrcode = function() {
     const dcI = (f && f.dcItems) || [];
     const cxI = (f && f.cxItems) || [];
     if (!hasCur && !others.length && !dcI.length && !cxI.length) return '';
-    const m = teQuoteMeta();
+    const m = (f && f.__meta) || teQuoteMeta();
     const dogs = others.map(o => ({ name: o.name, fee: o.fee }));
     if (hasCur) dogs.push({ name: f.petName || m.pet || (others.length ? '寶貝' + (others.length + 1) : ''), fee: f });
     const multi = dogs.length > 1;
@@ -22256,7 +22258,7 @@ var qrcode = function() {
     return ptHead(dcOnly && dcI.length ? 'daycare' : 'hotel', dcOnly ? (dcI.length ? '安親費用估價單' : '費用估價單') : (dcI.length ? '住宿與安親費用估價單' : '住宿費用估價單'), '汪')
       + '<div class="pt-info">'
       + (names ? '<span>' + pill(multi ? '寶貝(' + dogs.length + '隻)' : '寶貝') + ' <b>' + teEsc(names) + '</b></span>' : '') + (m.phone ? '<span>' + pill('家長電話') + ' ' + teEsc(m.phone) + '</span>' : '')
-      + '<span>' + pill('估價日期') + ' ' + teFmtDate(new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">' + pill('預計住宿') + ' ' + teEsc(range) + '</span>' : '') + '</div>'
+      + '<span>' + pill('估價日期') + ' ' + teFmtDate(f && f.__ts ? new Date(f.__ts) : new Date()) + '</span>' + (range ? '<span style="flex-basis:100%;">' + pill('預計住宿') + ' ' + teEsc(range) + '</span>' : '') + '</div>'
       + (dcOnly ? '' : '<div class="pt-size">小型犬(10Kg以下) | 中型犬(10.1Kg以上-15Kg以下) | 中大型犬(15Kg以上) | 大型犬(20Kg以上)</div>')
       + body
       + '<div class="pt-total" style="break-inside:avoid;"><span class="pt-pill big">' + (multi ? '試算總計(' + dogs.length + '隻)' : '試算總計') + '</span><span>' + teMoney(grand) + '</span></div>'
@@ -22284,7 +22286,7 @@ var qrcode = function() {
   // ================= 收據機(熱感紙)版面 =================
   function teReceiptHtml(f, wmm){
     const others = (f && f.others) || [], hasCur = !!(f && f.lines && f.lines.length), dcI = (f && f.dcItems) || [], cxI = (f && f.cxItems) || [];
-    const m = teQuoteMeta();
+    const m = (f && f.__meta) || teQuoteMeta();
     const dogs = others.map(o => ({ name: o.name, fee: o.fee }));
     if (hasCur) dogs.push({ name: f.petName || m.pet || (others.length ? '寶貝' + (others.length + 1) : ''), fee: f });
     const multi = dogs.length > 1, dcOnly = !dogs.length;
@@ -22301,7 +22303,7 @@ var qrcode = function() {
     const headExtra = String((document.getElementById('teRcHead') || {}).value || '').split('\n').map(x => x.trim()).filter(Boolean);
     let h = '<img class="rc-logo" src="' + PT_LOGO + '">' + headExtra.map(x => '<div class="rc-c">' + teEsc(x) + '</div>').join('')
       + '<div class="rc-ttl"><span>' + title + '</span><span class="rc-bub">' + (dcOnly ? '♥' : '汪') + '</span></div>'
-      + info('估價日期', teFmtDate(new Date()))
+      + info('估價日期', teFmtDate(f && f.__ts ? new Date(f.__ts) : new Date()))
       + (names ? info('寶貝', '<b>' + teEsc(names) + '</b>') : '') + (m.phone ? info('家長電話', teEsc(m.phone)) : '')
       + ((!multi && !dcOnly && rangeOf(dogs[0].fee)) ? '<div class="rc-s" style="margin:2px 0 0;">' + pill('預計住宿') + '<div style="margin-top:2px;">' + teEsc(rangeOf(dogs[0].fee)) + '</div></div>' : '') + eq;
     dogs.forEach((d, i) => {
@@ -22415,6 +22417,83 @@ var qrcode = function() {
       teReceiptPrint(teReceiptHtml(f, Number(w.value)), Number(w.value));
     });
   })();
+
+
+  // ================= 收據儲存與補印(記在家長歷史) =================
+  async function rcMemberKey(phone){
+    for (const k of Array.from(new Set([phone, normalizePhone(phone)])).filter(Boolean)){
+      if ((await getDoc(doc(db, 'members', k))).exists()) return k;
+    }
+    return null;
+  }
+  function rcLabelOf(f){
+    const hasLodge = !!((f.lines && f.lines.length) || (f.others && f.others.length)), hasDc = !!(f.dcItems && f.dcItems.length);
+    const kind = hasLodge && hasDc ? '住宿+安親' : hasLodge ? '住宿' : hasDc ? '安親' : '收費項目';
+    const rng = (hasLodge && f.checkin && f.checkout) ? ' ' + f.checkin.slice(5).replace('-', '/') + '~' + f.checkout.slice(5).replace('-', '/') : '';
+    return kind + rng;
+  }
+  document.getElementById('teReceiptSaveBtn').addEventListener('click', async () => {
+    const f = teFeeCollect();
+    if (!teFeeHasAny(f)){ alert('請先填好房型和日期(或安親時數),才能儲存收據。'); return; }
+    const m = teQuoteMeta();
+    if (!m.phone){ alert('找不到家長電話,請先填家長手機號碼。'); return; }
+    const btn = document.getElementById('teReceiptSaveBtn'); btn.disabled = true;
+    try {
+      const key = await rcMemberKey(m.phone);
+      if (!key){ alert('找不到這位家長的會員資料(' + m.phone + '),請先建立會員或住宿資料後再儲存。'); return; }
+      const now = Date.now();
+      const pets = ((f.others || []).map(o => o.name).concat(f.lines && f.lines.length ? [f.petName || m.pet] : [], (f.dcItems || []).map(x => x.name))).filter(Boolean);
+      const snap = JSON.parse(JSON.stringify(f)); snap.__meta = { pet: m.pet || '', phone: m.phone }; snap.__ts = now;
+      const rec = { id: 'rc_' + now.toString(36), ts: now, label: rcLabelOf(f), pets: Array.from(new Set(pets.length ? pets : [m.pet || ''])), grand: Number(f.grand) || 0, json: JSON.stringify(snap) };
+      await updateDoc(doc(db, 'members', key), { receipts: arrayUnion(rec) });
+      alert('已儲存:' + rec.label + '(' + teMoney(rec.grand) + ')\n之後到「家長歷史 → 🧾 收據紀錄」可以補印。');
+    } catch (e) { alert('儲存失敗:' + e.message); }
+    finally { btn.disabled = false; }
+  });
+  async function openReceiptList(phone){
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+    const sheet = document.createElement('div');
+    sheet.style.cssText = 'background:#fff;color:#1d1b26;width:100%;max-width:520px;max-height:84vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 24px;';
+    ov.appendChild(sheet); document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    sheet.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="font-size:15px;">🧾 收據紀錄</b><span id="rlClose" style="cursor:pointer;font-size:20px;">✕</span></div><div id="rlBody" style="font-size:12.5px;color:#6b6890;">讀取中…</div>';
+    sheet.querySelector('#rlClose').addEventListener('click', close);
+    const body = sheet.querySelector('#rlBody');
+    let key, list;
+    try {
+      key = await rcMemberKey(phone);
+      list = key ? ((await getDoc(doc(db, 'members', key))).data().receipts || []) : [];
+    } catch (e) { body.textContent = '讀取失敗:' + e.message; return; }
+    const render = () => {
+      list.sort((a, b) => b.ts - a.ts);
+      if (!list.length){ body.textContent = '還沒有儲存過收據。到估價單畫面按「💾 儲存這份收據」就會記在這裡。'; return; }
+      body.innerHTML = '';
+      list.forEach(r => {
+        const card = document.createElement('div');
+        card.style.cssText = 'border:1px solid #DAD6EE;background:#F5F3FB;border-radius:12px;padding:10px 12px;margin-bottom:8px;';
+        const dt = new Date(r.ts);
+        card.innerHTML = '<div style="font-weight:700;font-size:13.5px;color:#1d1b26;">' + scEsc(r.label || '收據') + '　' + teMoney(r.grand) + '</div>'
+          + '<div style="font-size:11.5px;color:#6b6890;margin-top:2px;">' + scEsc((r.pets || []).join('、')) + '　・　儲存於 ' + teFmtDate(dt) + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + '</div>'
+          + '<div class="rl-btns" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;"></div>';
+        const mk = (txt, st, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'border:none;border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;' + st; b.addEventListener('click', fn); card.querySelector('.rl-btns').appendChild(b); };
+        mk('🖨 出單機', 'color:#fff;background:#7F76BC;', async e => {
+          const b = e.currentTarget, old = b.textContent; b.disabled = true; b.textContent = '傳送中…';
+          try { await teLoadPrice(); const f = JSON.parse(r.json); await teReceiptDirect(f, Number(localStorage.getItem('rcW')) || 58); b.textContent = '✅ 已送出'; setTimeout(() => { b.textContent = old; b.disabled = false; }, 2500); }
+          catch (err) { alert(err.message); b.textContent = old; b.disabled = false; }
+        });
+        mk('🖨 A4', 'color:#1d1b26;background:#fff;border:1px solid #DAD6EE;', async () => { try { await teLoadPrice(); close(); ptPrint(teQuoteHtml(JSON.parse(r.json))); } catch (err) { alert('列印失敗:' + err.message); } });
+        mk('刪除', 'color:#B0402A;background:#fff;border:1px solid #DAD6EE;', async () => {
+          if (!confirm('刪除這份收據紀錄?(刪除後無法復原)')) return;
+          try { const nl = list.filter(x => x.id !== r.id); await updateDoc(doc(db, 'members', key), { receipts: nl }); list = nl; render(); } catch (err) { alert('刪除失敗:' + err.message); }
+        });
+        body.appendChild(card);
+      });
+    };
+    render();
+  }
+  document.getElementById('mhReceiptBtn').addEventListener('click', () => { openReceiptList(document.getElementById('mhName').textContent.trim()); });
 
   // ----- 只出估價單(不用先填評估) -----
   let teQuoteOnly = false;
