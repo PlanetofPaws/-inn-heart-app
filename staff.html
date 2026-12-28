@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-21-4</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-28-1</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -890,7 +890,9 @@
     <div class="field"><button type="button" id="ciLoadDraftBtn" class="small-btn" style="width:100%;background:#9A92C9;color:#fff;font-size:12.5px;padding:10px 6px;">📋 從預先登記帶入</button></div>
     <div class="field">
       <label>寶貝名字</label>
-      <input type="text" id="ciPetName" placeholder="例如：可可">
+      <input type="text" id="ciPetName" placeholder="例如：可可(輸入後會跳出住過的寶貝,點選就帶入上次資料)" autocomplete="off">
+      <div id="ciPetSuggest" style="display:none;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;"></div>
+      <div id="ciAutoNote" style="display:none;margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--pine);background:#F1EEF9;border-radius:10px;padding:8px 10px;"></div>
     </div>
     <div class="field">
       <label>寶貝年齡(歲)</label>
@@ -15021,6 +15023,7 @@ var qrcode = function() {
     document.getElementById('ciMemberName').value = '';
     document.getElementById('ciPetAge').value = '';
     ciRenderConsentList();
+    ciAutoReset();
     document.getElementById('ciCheckinTime').value = toDatetimeLocalValue(new Date());
     document.getElementById('ciItemsOther').value = '';
     document.getElementById('ciNotesOther').value = '';
@@ -15223,6 +15226,108 @@ var qrcode = function() {
     // Staff can send it manually afterward via the "接回小卡管理" panel (resendPickupQrBtn).
   });
 
+
+
+  // ================= 輸入寶貝名字 → 自動帶入上次住宿的資料 =================
+  let ciMemIdx = null, ciMemIdxAt = 0, ciAutoKey = null, ciSugHits = [], ciSugTimer = null;
+  function ciAutoReset(){
+    ciAutoKey = null; ciSugHits = [];
+    const sg = document.getElementById('ciPetSuggest'), nt = document.getElementById('ciAutoNote');
+    if (sg){ sg.style.display = 'none'; sg.innerHTML = ''; } if (nt){ nt.style.display = 'none'; nt.textContent = ''; }
+  }
+  async function ciLoadMemIdx(){
+    if (ciMemIdx && Date.now() - ciMemIdxAt < 120000) return ciMemIdx;
+    const sn = await getDocs(collection(db, 'members')); const arr = [];
+    sn.forEach(d => arr.push({ phone: d.id, ...d.data() }));
+    ciMemIdx = arr; ciMemIdxAt = Date.now(); return arr;
+  }
+  function ciPetsOfMember(m){
+    const map = {};
+    (m.history || []).forEach(h => {
+      if (!h || !h.petName) return;
+      const o = map[h.petName] || (map[h.petName] = { name: h.petName, last: null, count: 0 });
+      o.count++; if (!o.last || (h.checkedOutAtMs || 0) >= (o.last.checkedOutAtMs || 0)) o.last = h;
+    });
+    Object.keys(m.petAvatars || {}).concat(Object.keys(m.petAgeInfo || {})).forEach(n => { if (!map[n]) map[n] = { name: n, last: null, count: 0 }; });
+    return Object.values(map);
+  }
+  function ciBuildSnap(m, p){
+    const h = p.last || {}, items = h.items || {}, notes = h.notes || {}, idt = items.details || {}, ndt = notes.details || {};
+    const split = x => String(x || '').split('、').map(v => v.trim()).filter(Boolean);
+    const vals = {
+      ciPetName: p.name, ciMemberNo: m.phone, ciMemberName: m.name || '',
+      ciItemsOther: items.other || '', ciNotesOther: notes.other || '',
+      ciSnackAmount: '', ciSnackOther: '', ciMedName: '', ciMedDosage: '', ciMedTime: '', ciMedTips: '',
+      ciSupName: '', ciSupFreq: '', ciSupOther: '', ciChronicDisease: '', ciChronicNote: '', ciDietLimit: '', ciDietReason: ''
+    };
+    const chips = { ciItems: items.list || [], ciMedCategory: [], ciSnackType: [], ciSupMeal: [], ciSupForm: [], ciMedOralType: [], ciMedTopicalType: [], ciPickupRelation: [], ciNotes: notes.list || [] };
+    let ageNote = '';
+    const ai = (m.petAgeInfo || {})[p.name];
+    if (ai && ai.age != null){
+      const est = Math.round((Number(ai.age) + Math.max(0, (Date.now() - (ai.atMs || Date.now())) / 31557600000)) * 2) / 2;
+      vals.ciPetAge = String(est); ageNote = '年齡依上次紀錄(' + ai.age + ' 歲)推算為 ' + est + ' 歲,請確認。';
+    }
+    if (idt['零食']){ const z = idt['零食']; chips.ciSnackType = split(z.類型); vals.ciSnackAmount = z.量 || ''; vals.ciSnackOther = z.其他 || ''; }
+    if (idt['藥品']){
+      const z = idt['藥品'], parts = String(z.項目 || '').split('・');
+      vals.ciMedName = z.藥物名稱 || ''; vals.ciMedDosage = z.劑量 || ''; vals.ciMedTime = z.預定投藥時間 || ''; vals.ciMedTips = z.投藥小技巧 || '';
+      if (parts[0]){ chips.ciMedCategory = [parts[0]]; if (parts[1]) chips[parts[0] === '口服藥' ? 'ciMedOralType' : 'ciMedTopicalType'] = [parts[1]]; }
+    }
+    if (idt['保健食品']){ const z = idt['保健食品']; vals.ciSupName = z.名稱 || ''; vals.ciSupFreq = z.頻率 || ''; vals.ciSupOther = z.其他 || ''; chips.ciSupMeal = split(z.隨餐); chips.ciSupForm = split(z.劑型); }
+    if (ndt['慢性病史']){ vals.ciChronicDisease = ndt['慢性病史'].疾病 || ''; vals.ciChronicNote = ndt['慢性病史'].備註 || ''; }
+    if (ndt['特殊飲食限制']){ vals.ciDietLimit = ndt['特殊飲食限制'].限制 || ''; vals.ciDietReason = ndt['特殊飲食限制'].原因 || ''; }
+    if (h.pickupName){ vals.ciPickupName = h.pickupName; vals.ciPickupPhone = h.pickupPhone || ''; if (h.pickupRelation) chips.ciPickupRelation = [h.pickupRelation]; }
+    const food = Array.isArray(idt['飼料']) ? idt['飼料'] : [];
+    return { snap: { vals, chips, food }, ageNote, avatarUrl: (m.petAvatars || {})[p.name] || h.avatarUrl || null };
+  }
+  function ciApplyPrev(m, p){
+    const b = ciBuildSnap(m, p);
+    draftApply('hotel', { id: ciActiveDraftId, snapshot: JSON.stringify(b.snap), avatarUrl: b.avatarUrl }, true);
+    if (b.avatarUrl) document.getElementById('ciAvatarNote').textContent = '已帶入上次的照片,可直接更換。';
+    ciAutoKey = m.phone + '|' + p.name;
+    const sg = document.getElementById('ciPetSuggest'); sg.style.display = 'none';
+    const nt = document.getElementById('ciAutoNote'), last = p.last;
+    nt.textContent = last
+      ? '✅ 已帶入「' + p.name + '」上次住宿的資料(上次退房 ' + (last.checkedOutAt || last.checkinDate || '') + ',共住過 ' + p.count + ' 次)。' + b.ageNote + '入住與接回的日期時間沒有動,請自己確認;資料有變的地方直接修改即可。'
+      : '✅ 已帶入「' + p.name + '」的家長與年齡資料(這隻還沒有住宿紀錄可帶入)。' + b.ageNote;
+    nt.style.display = 'block';
+  }
+  async function ciShowSuggest(){
+    const q = document.getElementById('ciPetName').value.trim().toLowerCase(), box = document.getElementById('ciPetSuggest');
+    if (!q){ box.style.display = 'none'; return; }
+    let idx; try { idx = await ciLoadMemIdx(); } catch (e) { box.style.display = 'none'; return; }
+    if (document.getElementById('ciPetName').value.trim().toLowerCase() !== q) return;
+    const hits = [];
+    idx.forEach(m => ciPetsOfMember(m).forEach(p => { if (p.name.toLowerCase().includes(q)) hits.push({ m, p }); }));
+    hits.sort((a, b) => ((b.p.name.toLowerCase() === q) - (a.p.name.toLowerCase() === q)) || (((b.p.last && b.p.last.checkedOutAtMs) || 0) - ((a.p.last && a.p.last.checkedOutAtMs) || 0)));
+    ciSugHits = hits.slice(0, 6);
+    if (!ciSugHits.length){ box.style.display = 'none'; return; }
+    box.innerHTML = ciSugHits.map((x, i) => '<div class="ci-sug" data-i="' + i + '" style="padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px;"><b>' + scEsc(x.p.name) + '</b>　' + scEsc(x.m.name || '') + '　<span style="color:var(--ink-soft);">' + scEsc(x.m.phone) + '・' + (x.p.last ? '上次 ' + scEsc(String(x.p.last.checkinDate || x.p.last.checkedOutAt || '').slice(0, 10)) + '(共 ' + x.p.count + ' 次)' : '無住宿紀錄') + '</span></div>').join('');
+    box.style.display = 'block';
+  }
+  async function ciTryAuto(){
+    const name = document.getElementById('ciPetName').value.trim().toLowerCase(), phone = normalizePhone(document.getElementById('ciMemberNo').value);
+    if (!name || phone.length < 9) return;
+    const touched = document.querySelector('#screenCheckin .chip-row[data-multigroup="ciItems"] .chip.active, #screenCheckin .chip-row[data-multigroup="ciNotes"] .chip.active') || document.getElementById('ciItemsOther').value.trim() || document.getElementById('ciNotesOther').value.trim();
+    if (touched) return;   // 已經自己填過就不覆蓋,改用上方清單手動點選
+    let idx; try { idx = await ciLoadMemIdx(); } catch (e) { return; }
+    const m = idx.find(x => normalizePhone(x.phone) === phone); if (!m) return;
+    const p = ciPetsOfMember(m).find(x => x.name.toLowerCase() === name); if (!p) return;
+    if (ciAutoKey === m.phone + '|' + p.name) return;
+    ciApplyPrev(m, p);
+  }
+  (function(){
+    const nm = document.getElementById('ciPetName'), ph = document.getElementById('ciMemberNo'), box = document.getElementById('ciPetSuggest');
+    nm.addEventListener('input', () => { clearTimeout(ciSugTimer); ciSugTimer = setTimeout(() => { ciShowSuggest(); ciTryAuto(); }, 300); });
+    nm.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 250));
+    ph.addEventListener('change', ciTryAuto);
+    ph.addEventListener('blur', ciTryAuto);
+    box.addEventListener('mousedown', e => e.preventDefault());
+    box.addEventListener('click', e => {
+      const row = e.target.closest('.ci-sug'); if (!row) return;
+      const x = ciSugHits[+row.dataset.i]; if (x) ciApplyPrev(x.m, x.p);
+    });
+  })();
 
   // ================= 預先登記(暫存) + 更換大頭照 =================
   let ciDraftMode = false, ciActiveDraftId = null, dcActiveDraftId = null, pendingHotelDraft = null;
@@ -16136,6 +16241,7 @@ var qrcode = function() {
               checkedOutAtMs: Date.now(),
               avatarUrl: room.avatarUrl || null,
               items: room.items || null, notes: room.notes || null,
+              pickupName: room.pickupName || null, pickupPhone: room.pickupPhone || null, pickupRelation: room.pickupRelation || null,
               lastPeeCleanTime: lastCleanTimes.peeText || null,
               lastPoopCleanTime: lastCleanTimes.poopText || null,
               staySummaryAuto: summaryAuto || null,
