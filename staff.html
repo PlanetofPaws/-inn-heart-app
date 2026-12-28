@@ -260,7 +260,7 @@
       <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
       <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
       <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-28-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 2026-12-28-2</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -507,7 +507,9 @@
     </div>
     <div class="field">
       <label>寶貝名字</label>
-      <input type="text" id="dcPetName" placeholder="例如：可可">
+      <input type="text" id="dcPetName" placeholder="例如：可可(輸入後會跳出來過的寶貝,點選就帶入上次資料)" autocomplete="off">
+      <div id="dcPetSuggest" style="display:none;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;"></div>
+      <div id="dcAutoNote" style="display:none;margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--pine);background:#F1EEF9;border-radius:10px;padding:8px 10px;"></div>
     </div>
     <div class="field">
       <label>寶貝年齡(歲)</label>
@@ -20433,8 +20435,89 @@ var qrcode = function() {
   });
 
   document.getElementById('daycareNewBtn').addEventListener('click', () => dcOpenFresh());
+
+  // ================= 安親:輸入寶貝名字 → 自動帶入上次資料 =================
+  let dcDayIdx = null, dcDayIdxAt = 0, dcAutoKey = null, dcSugHits = [], dcSugTimer = null;
+  function dcAutoReset(){
+    dcAutoKey = null; dcSugHits = [];
+    const sg = document.getElementById('dcPetSuggest'), nt = document.getElementById('dcAutoNote');
+    if (sg){ sg.style.display = 'none'; sg.innerHTML = ''; } if (nt){ nt.style.display = 'none'; nt.textContent = ''; }
+  }
+  async function dcLoadDayIdx(){
+    if (dcDayIdx && Date.now() - dcDayIdxAt < 120000) return dcDayIdx;
+    const sn = await getDocs(query(collection(db, 'daycare'), orderBy('createdAtMs', 'desc'), limit(600)));
+    const map = {};   // phone|name -> {last, count}
+    sn.forEach(d => { const r = d.data(); if (!r.name || !r.phone) return; const k = normalizePhone(r.phone) + '|' + r.name;
+      const o = map[k] || (map[k] = { last: r, count: 0 }); o.count++; });
+    dcDayIdx = map; dcDayIdxAt = Date.now(); return map;
+  }
+  function dcBuildSnap(m, p, dd){
+    const r = dd ? dd.last : null, items = (r && r.items) || {};
+    const vals = { dcPetName: p.name, dcMemberNo: m.phone, dcMemberName: m.name || '' };
+    const chips = {};
+    if (r){
+      vals.dcItemsOther = items.other || ''; vals.dcCheckinNote = r.checkinNote || '';
+      vals.dcPickupName = r.pickupName || ''; vals.dcPickupPhone = r.pickupPhone || '';
+      chips.dcItems = items.list || []; chips.dcPickupRelation = r.pickupRelation ? [r.pickupRelation] : [];
+      if (r.area) chips.dcArea = [r.area];
+    }
+    let ageNote = '';
+    const ai = (m.petAgeInfo || {})[p.name];
+    if (ai && ai.age != null){
+      const est = Math.round((Number(ai.age) + Math.max(0, (Date.now() - (ai.atMs || Date.now())) / 31557600000)) * 2) / 2;
+      vals.dcPetAge = String(est); ageNote = '年齡依上次紀錄(' + ai.age + ' 歲)推算為 ' + est + ' 歲,請確認。';
+    }
+    return { snap: { vals, chips }, ageNote, avatarUrl: (m.petAvatars || {})[p.name] || (r && r.avatarUrl) || null };
+  }
+  async function dcApplyPrev(m, p){
+    let dd = null; try { dd = (await dcLoadDayIdx())[normalizePhone(m.phone) + '|' + p.name] || null; } catch (e) {}
+    const b = dcBuildSnap(m, p, dd);
+    draftApply('daycare', { id: dcActiveDraftId, snapshot: JSON.stringify(b.snap), avatarUrl: b.avatarUrl }, true);
+    if (b.avatarUrl) document.getElementById('dcAvatarNote').textContent = '已帶入上次的照片,可直接更換。';
+    dcAutoKey = m.phone + '|' + p.name;
+    document.getElementById('dcPetSuggest').style.display = 'none';
+    const nt = document.getElementById('dcAutoNote');
+    nt.textContent = dd
+      ? '✅ 已帶入「' + p.name + '」上次安親的資料(上次 ' + (dd.last.checkinDate || '') + ',共來過 ' + dd.count + ' 次)。' + b.ageNote + '日期時間、房號、精神與身體檢查沒有動,請自己確認;資料有變直接修改即可。'
+      : '✅ 已帶入「' + p.name + '」的家長與年齡資料(這隻還沒有安親紀錄可帶入)。' + b.ageNote;
+    nt.style.display = 'block';
+  }
+  async function dcShowSuggest(){
+    const q = document.getElementById('dcPetName').value.trim().toLowerCase(), box = document.getElementById('dcPetSuggest');
+    if (!q){ box.style.display = 'none'; return; }
+    let idx, dmap = {}; try { idx = await ciLoadMemIdx(); dmap = await dcLoadDayIdx().catch(() => ({})); } catch (e) { box.style.display = 'none'; return; }
+    if (document.getElementById('dcPetName').value.trim().toLowerCase() !== q) return;
+    const hits = [];
+    idx.forEach(m => ciPetsOfMember(m).forEach(p => { if (p.name.toLowerCase().includes(q)) hits.push({ m, p, dd: dmap[normalizePhone(m.phone) + '|' + p.name] || null }); }));
+    const ts = x => Math.max((x.dd && x.dd.last.createdAtMs) || 0, (x.p.last && x.p.last.checkedOutAtMs) || 0);
+    hits.sort((a, b) => ((b.p.name.toLowerCase() === q) - (a.p.name.toLowerCase() === q)) || (ts(b) - ts(a)));
+    dcSugHits = hits.slice(0, 6);
+    if (!dcSugHits.length){ box.style.display = 'none'; return; }
+    box.innerHTML = dcSugHits.map((x, i) => '<div class="dc-sug" data-i="' + i + '" style="padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px;"><b>' + scEsc(x.p.name) + '</b>　' + scEsc(x.m.name || '') + '　<span style="color:var(--ink-soft);">' + scEsc(x.m.phone) + '・' + (x.dd ? '上次安親 ' + scEsc(x.dd.last.checkinDate || '') + '(共 ' + x.dd.count + ' 次)' : '無安親紀錄') + '</span></div>').join('');
+    box.style.display = 'block';
+  }
+  async function dcTryAuto(){
+    const name = document.getElementById('dcPetName').value.trim().toLowerCase(), phone = normalizePhone(document.getElementById('dcMemberNo').value);
+    if (!name || phone.length < 9) return;
+    if (document.querySelector('#screenDaycareCheckin .chip-row[data-multigroup="dcItems"] .chip.active') || document.getElementById('dcItemsOther').value.trim() || document.getElementById('dcCheckinNote').value.trim()) return;
+    let idx; try { idx = await ciLoadMemIdx(); } catch (e) { return; }
+    const m = idx.find(x => normalizePhone(x.phone) === phone); if (!m) return;
+    const p = ciPetsOfMember(m).find(x => x.name.toLowerCase() === name); if (!p) return;
+    if (dcAutoKey === m.phone + '|' + p.name) return;
+    dcApplyPrev(m, p);
+  }
+  (function(){
+    const nm = document.getElementById('dcPetName'), ph = document.getElementById('dcMemberNo'), box = document.getElementById('dcPetSuggest');
+    nm.addEventListener('input', () => { clearTimeout(dcSugTimer); dcSugTimer = setTimeout(() => { dcShowSuggest(); dcTryAuto(); }, 300); });
+    nm.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 250));
+    ph.addEventListener('change', dcTryAuto); ph.addEventListener('blur', dcTryAuto);
+    box.addEventListener('mousedown', e => e.preventDefault());
+    box.addEventListener('click', e => { const row = e.target.closest('.dc-sug'); if (!row) return; const x = dcSugHits[+row.dataset.i]; if (x) dcApplyPrev(x.m, x.p); });
+  })();
+
   function dcOpenFresh(){
     dcActiveDraftId = null;
+    dcAutoReset();
     document.getElementById('dcRoomSuffix').value = '';
     document.getElementById('dcRoomPrefix').textContent = 'C/D';
     document.getElementById('dcPetName').value = '';
