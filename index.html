@@ -113,7 +113,7 @@
       <div style="text-align:center;margin-top:40px;">
         <a href="https://planetofpaws.github.io/-inn-heart-app/staff.html" style="font-size:9.5px;color:var(--ink-soft);opacity:0.4;text-decoration:underline;">員工後台</a>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-13-1</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:8px;">版本 2026-12-31-2</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
       <div id="liffDebugLine" style="text-align:center;font-size:9px;color:var(--ink-soft);opacity:0.6;margin-top:4px;"></div>
     </div>
@@ -1045,6 +1045,24 @@
       scTplLoadedAt = Date.now();
     } catch (e) { /* 讀不到就用內建範本 */ }
   }
+  function scDefaultPickout(){
+    return {
+      name: '住宿期間暫時接出聲明',
+      title: '住宿期間家長暫時接出寶貝聲明',
+      intro: '為了讓每位寶貝都能安心、穩定地享受住宿,若家長在住宿期間有需要暫時將寶貝接出外出,煩請留意並配合以下事項:',
+      askOut: true,
+      sections: [
+        { h: '接出注意事項', items: [
+          { k: 'p1', t: '接送時間:所有接出與送回皆需於本店營業時間內辦理。' },
+          { k: 'p2', t: '跨日送回:若需跨日才能將寶貝送回,當晚之住宿費用恕不退還;隔日最早可送回時間為 11:00。' },
+          { k: 'p3', t: '責任歸屬:寶貝暫時離開本館期間,所發生的任何狀況(包含但不限於走失、受傷、身體不適或接觸傳染等),皆由家長自行負責,與 放心小寶貝 (INN)HEART 無關。' },
+          { k: 'p4', t: '外傷與傳染病排查:寶貝返回時,若經檢查發現明顯外傷、體外寄生蟲(跳蚤、壁蝨),或出現嘔吐、腹瀉、發燒等身體不適及傳染病疑慮,基於店內所有毛孩的健康與安全考量,本館有權婉拒續住並建議家長立即就醫。因此無法續住之剩餘未入住天數,本館將按比例退還住宿費用(當日費用與已發生之必要清潔消毒費不在此限)。' },
+          { k: 'p5', t: '情緒過度亢奮/緊迫:如果寶貝外出後情緒極度緊迫或激動,可能會影響休息,店員會協助安撫,但若評估不適合繼續留宿,會通知家長接回。因此無法續住之剩餘未入住天數,本館將按比例退還住宿費用(當日費用與已發生之必要清潔消毒費不在此限)。' }
+        ] }
+      ],
+      agree: '本人已閱讀並同意上述內容。'
+    };
+  }
   function scTplParse(id){
     const r = scTplStore[id];
     if (!r || r.deleted || !r.json) return null;
@@ -1054,12 +1072,13 @@
     const t = scTplParse(id); if (t) return t;
     if (id === 'senior') return scDefaultSenior();
     if (id === 'cohabit') return scDefaultCohabit();
+    if (id === 'pickout') return scDefaultPickout();
     return null;
   }
   function scTplList(){
-    const out = [{ id: 'senior', name: scGetTpl('senior').name || '高齡住宿同意書', builtin: true }, { id: 'cohabit', name: scGetTpl('cohabit').name || '寵物同室(混住)切結書', builtin: true }];
+    const out = [{ id: 'senior', name: scGetTpl('senior').name || '高齡住宿同意書', builtin: true }, { id: 'cohabit', name: scGetTpl('cohabit').name || '寵物同室(混住)切結書', builtin: true }, { id: 'pickout', name: scGetTpl('pickout').name || '住宿期間暫時接出聲明', builtin: true }];
     Object.keys(scTplStore).forEach(k => {
-      if (k === 'senior' || k === 'cohabit') return;
+      if (k === 'senior' || k === 'cohabit' || k === 'pickout') return;
       const t = scTplParse(k); if (t) out.push({ id: k, name: t.name || t.title || k });
     });
     return out;
@@ -1205,10 +1224,35 @@
   }
 
   // ---- 一般同意書(混住/自訂):逐條勾選 + 補充說明 + 電子簽名 ----
+  // ---- 自訂額外欄位(同意書範本 questions:[{k,label,type,opts,req}]) ----
+  function scQOpts(q){ return String(q.opts || '').split(/[,,、\n]/).map(x => x.trim()).filter(Boolean); }
+  function scQuestionsHtml(c){
+    return (c.questions || []).map(q => {
+      const lab = '<div style="font-size:12px;margin:12px 0 4px;font-weight:700;">' + scEsc(q.label) + (q.req === '0' ? '(選填)' : '(必填)') + '</div>';
+      const at = ' class="sc-q" data-k="' + scEsc(q.k) + '" data-label="' + scEsc(q.label) + '" data-req="' + (q.req === '0' ? '0' : '1') + '"';
+      if (q.type === 'textarea') return lab + '<textarea' + at + ' rows="2" style="width:100%;font-size:12.5px;"></textarea>';
+      if (q.type === 'choice') return lab + '<select' + at + ' style="width:100%;font-size:13px;"><option value="">請選擇</option>' + scQOpts(q).map(o => '<option value="' + scEsc(o) + '">' + scEsc(o) + '</option>').join('') + '</select>';
+      const ty = q.type === 'datetime' ? 'datetime-local' : (q.type === 'date' ? 'date' : 'text');
+      return lab + '<input type="' + ty + '"' + at + ' style="width:100%;font-size:13px;">';
+    }).join('');
+  }
+  function scQuestionsCollect(){
+    const qa = [];
+    document.querySelectorAll('.sc-q').forEach(el => {
+      const v = String(el.value || '').trim();
+      if (!v && el.dataset.req !== '0') throw new Error('請填寫:' + el.dataset.label);
+      qa.push({ k: el.dataset.k, label: el.dataset.label, v: v.replace('T', ' ') });
+    });
+    return qa;
+  }
+  function scQaHtml(d){
+    return (d.qa || []).length ? '<div style="font-size:12.5px;line-height:1.7;margin-top:10px;">' + d.qa.map(x => '<div><b>' + scEsc(x.label) + ':</b>' + scEsc(x.v || '(未填)') + '</div>').join('') + '</div>' : '';
+  }
   function scFormGenericHtml(d, c){
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
       + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>';
+    if (c.askOut) h += '<div style="font-size:12px;margin:10px 0 4px;font-weight:700;">接出日期／時間(必填):</div><input type="datetime-local" id="scOutAt" value="' + scEsc(d.outAt || '') + '" style="width:100%;font-size:13px;"><div style="font-size:12px;margin:10px 0 4px;font-weight:700;">預計送回日期／時間(必填):</div><input type="datetime-local" id="scBackAt" value="' + scEsc(d.backAt || '') + '" style="width:100%;font-size:13px;">';
     if (c.askPets) h += '<div style="font-size:12px;margin:6px 0 4px;font-weight:700;">同室的寶貝名字(所有一起住的寶貝,必填):</div><input type="text" id="scPets" value="' + scEsc(d.petName) + '" placeholder="例如:' + scEsc(d.petName) + '、米糕" style="width:100%;font-size:13px;">';
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
@@ -1216,7 +1260,7 @@
         h += '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin-bottom:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-k="' + scEsc(i.k) + '" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(i.t) + '</span></label>';
       });
     });
-    h += '<div style="font-size:12px;margin:12px 0 4px;">補充說明(選填,例如 ' + scEsc(d.petName) + ' 與哪些寶貝相處較好或較不合):</div><textarea id="scNote" rows="2" style="width:100%;font-size:12.5px;"></textarea>'
+    h += scQuestionsHtml(c) + ((c.askPets || c.askNote) ? '<div style="font-size:12px;margin:12px 0 4px;">補充說明(選填,例如 ' + scEsc(d.petName) + ' 與哪些寶貝相處較好或較不合):</div><textarea id="scNote" rows="2" style="width:100%;font-size:12.5px;"></textarea>' : '')
       + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.7;margin:14px 0 8px;cursor:pointer;"><input type="checkbox" id="scAgree" style="width:20px;height:20px;margin-top:3px;flex-shrink:0;"><span>' + scEsc(c.agree) + '</span></label>'
       + '<div style="font-size:12px;margin:10px 0 4px;">簽署人姓名(家長):</div><input type="text" id="scSigner" value="' + scEsc(d.ownerName || '') + '" style="width:100%;font-size:13px;">'
       + '<div style="font-size:12px;margin:10px 0 4px;">電子簽名(請用手指或滑鼠在下方簽名):</div>'
@@ -1235,20 +1279,24 @@
     if (!cv._dirty) throw new Error('請在簽名欄用手指或滑鼠完整簽上姓名,沒有簽名不能送出');
     const petsEl = document.getElementById('scPets');
     if (petsEl && !petsEl.value.trim()) throw new Error('請填寫「同室的寶貝名字」');
-    const out = { checks, note: document.getElementById('scNote').value.trim(), signerName: signer, signature: cv.toDataURL('image/png') };
+    const out = { checks, note: (document.getElementById('scNote') ? document.getElementById('scNote').value.trim() : ''), signerName: signer, signature: cv.toDataURL('image/png') };
     if (petsEl) out.roommates = petsEl.value.trim();
+    const qa = scQuestionsCollect(); if (qa.length) out.qa = qa;
+    const outEl = document.getElementById('scOutAt'), backEl = document.getElementById('scBackAt');
+    if (outEl){ if (!outEl.value || !backEl.value) throw new Error('請填寫「接出日期時間」與「預計送回日期時間」'); out.outAt = outEl.value; out.backAt = backEl.value; }
     return out;
   }
   function scSignedGenericHtml(d, c){
     let h = '<div style="display:inline-block;background:var(--pine-soft);color:var(--pine);border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">🐶 ' + scEsc(d.petName) + '・家長 ' + scEsc(d.ownerName || '') + '</div>'
       + '<div style="font-size:16px;font-weight:700;line-height:1.4;">' + scEsc(c.title) + '</div>' + scUsesHtml(d)
       + '<div style="font-size:12.5px;line-height:1.7;margin:10px 0;white-space:pre-line;">' + scEsc(c.intro) + '</div>'
-      + (c.askPets ? '<div style="font-size:12.5px;line-height:1.7;font-weight:700;">同室寶貝:' + scEsc(d.roommates || d.petName) + '</div>' : '');
+      + (c.askPets ? '<div style="font-size:12.5px;line-height:1.7;font-weight:700;">同室寶貝:' + scEsc(d.roommates || d.petName) + '</div>' : '')
+      + (c.askOut ? '<div style="font-size:12.5px;line-height:1.7;font-weight:700;">接出日期／時間:' + scEsc(String(d.outAt || '').replace('T', ' ')) + '<br>預計送回日期／時間:' + scEsc(String(d.backAt || '').replace('T', ' ')) + '</div>' : '');
     c.sections.forEach(s => {
       h += '<div style="font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--pine);">' + scEsc(s.h) + '</div>';
       (s.items || []).forEach(i => { h += '<div style="font-size:12.5px;line-height:1.7;margin-bottom:8px;">☑ ' + scEsc(i.t) + '</div>'; });
     });
-    h += '<div style="font-size:12.5px;line-height:1.7;margin-top:6px;">補充說明:' + scEsc(d.note || '無') + '</div>'
+    h += scQaHtml(d) + ((c.askPets || c.askNote || d.note) ? '<div style="font-size:12.5px;line-height:1.7;margin-top:6px;">補充說明:' + scEsc(d.note || '無') + '</div>' : '')
       + '<div style="font-size:12.5px;line-height:1.7;margin-top:8px;">☑ ' + scEsc(c.agree) + '</div>'
       + '<div style="margin-top:12px;font-size:12px;">簽署人:' + scEsc(d.signerName) + '　簽署時間:' + scEsc(new Date(d.signedAtMs).toLocaleString('zh-TW', { hour12: false })) + (d.signedVia === 'line' ? '(LINE 連結簽署)' : '(現場簽署)') + '</div>'
       + '<img src="' + d.signature + '" style="width:260px;max-width:100%;background:#fff;border-radius:8px;margin-top:6px;display:block;">'
