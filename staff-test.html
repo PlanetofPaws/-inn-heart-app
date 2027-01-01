@@ -258,6 +258,7 @@
     </div>
     <div style="padding:14px 22px 0;">
       <div data-panel="today">
+        <div id="hmView" style="display:flex;gap:6px;margin-bottom:10px;"><span data-v="day" style="flex:1;text-align:center;padding:7px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">日</span><span data-v="week" style="flex:1;text-align:center;padding:7px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">週</span><span data-v="month" style="flex:1;text-align:center;padding:7px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">月</span></div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="hmPrev" style="cursor:pointer;font-size:20px;padding:2px 10px;">‹</span>
           <div style="flex:1;text-align:center;"><b id="hmDateLbl" style="font-size:15px;"></b></div>
@@ -289,7 +290,7 @@
       </button>
       <button class="submit-btn" id="staffManageLink" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</button>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:26px;">版本 測試版 2027-01-01-2</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:26px;">版本 測試版 2027-01-01-3</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -15552,57 +15553,78 @@ function bfVisible(f, svc, sp){
     if (name === 'today') homeRefresh();
   }
   document.getElementById('hmTabs').addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) homeTab(t.dataset.t); });
-  document.getElementById('hmPrev').addEventListener('click', () => { hmDay = hmShiftDay(hmDay, -1); homeRefresh(true); });
-  document.getElementById('hmNext').addEventListener('click', () => { hmDay = hmShiftDay(hmDay, 1); homeRefresh(true); });
+  let hmViewMode = 'day';
+  const hmStep = n => { if (hmViewMode === 'month'){ const d = new Date(hmDay + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() + n); hmDay = hmShiftDay(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01', 0); } else hmDay = hmShiftDay(hmDay, hmViewMode === 'week' ? 7 * n : n); homeRefresh(true); };
+  document.getElementById('hmPrev').addEventListener('click', () => hmStep(-1));
+  document.getElementById('hmNext').addEventListener('click', () => hmStep(1));
+  document.getElementById('hmView').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t){ hmViewMode = t.dataset.v; homeRefresh(true); } });
   document.getElementById('hmToday').addEventListener('click', () => { hmDay = hmTodayStr(); homeRefresh(true); });
   document.getElementById('hmPick').addEventListener('change', e => { if (e.target.value){ hmDay = e.target.value; homeRefresh(true); } });
   document.getElementById('hmAddBtn').addEventListener('click', () => hmSchedForm(null));
   async function homeRefresh(keep){
-    if (!keep && !hmDay) hmDay = hmTodayStr();
     if (!hmDay) hmDay = hmTodayStr();
-    const wd = '日一二三四五六'[new Date(hmDay + 'T12:00:00').getDay()];
-    document.getElementById('hmDateLbl').textContent = hmDay.replace(/-/g, '/') + '(' + wd + ')' + (hmDay === hmTodayStr() ? ' 今天' : '');
-    document.getElementById('hmPick').value = hmDay;
+    const WD = '日一二三四五六', dow = ds => new Date(ds + 'T12:00:00').getDay();
+    const fmtMD = ds => Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10));
+    let start = hmDay, end = hmDay, lbl = '';
+    if (hmViewMode === 'week'){ start = hmShiftDay(hmDay, -dow(hmDay)); end = hmShiftDay(start, 6); lbl = fmtMD(start) + ' ~ ' + fmtMD(end) + '(' + start.slice(0, 4) + ')'; }
+    else if (hmViewMode === 'month'){ const f = hmDay.slice(0, 7) + '-01'; const last = new Date(Number(hmDay.slice(0, 4)), Number(hmDay.slice(5, 7)), 0).getDate(); const l = hmDay.slice(0, 7) + '-' + String(last).padStart(2, '0'); start = hmShiftDay(f, -dow(f)); end = hmShiftDay(l, 6 - dow(l)); lbl = hmDay.slice(0, 4) + ' 年 ' + Number(hmDay.slice(5, 7)) + ' 月'; }
+    else lbl = hmDay.replace(/-/g, '/') + '(' + WD[dow(hmDay)] + ')' + (hmDay === hmTodayStr() ? ' 今天' : '');
+    document.getElementById('hmDateLbl').textContent = lbl; document.getElementById('hmPick').value = hmDay;
+    document.querySelectorAll('#hmView [data-v]').forEach(t => { const on = t.dataset.v === hmViewMode; t.style.background = on ? 'var(--deep)' : 'var(--card)'; t.style.color = on ? '#fff' : 'var(--ink)'; });
     const box = document.getElementById('hmList'); box.innerHTML = '<div style="font-size:12px;color:var(--ink-soft);padding:14px;">讀取中...</div>';
-    const day = hmDay, warn = [];
+    const token = hmDay + hmViewMode, warn = [];
     const [rb, rr, rd, rs] = await Promise.allSettled([
       getDocs(query(collection(db, 'bookings'), where('status', 'in', ['new', 'accepted']))),
       getDocs(collection(db, 'rooms')),
       getDocs(query(collection(db, 'daycare'), where('status', '==', 'active'))),
-      getDocs(query(collection(db, 'schedule'), where('date', '==', day)))
+      getDocs(query(collection(db, 'schedule'), where('date', '>=', start), where('date', '<=', end)))
     ]);
-    if (day !== hmDay) return;   // 使用者已經切到別天
-    const rows = [];
-    const T = s => String(s || '').slice(11, 16);
+    if (token !== hmDay + hmViewMode) return;
+    const rows = [], T = s => String(s || '').slice(11, 16), inR = d => d >= start && d <= end;
     if (rb.status === 'fulfilled'){
-      rb.value.forEach(d => { const r = { id: d.id, ...d.data() }; if (!bkList.find(x => x.id === r.id)) bkList.push(r);
-        if (String(r.checkin || '').slice(0, 10) === day) rows.push({ sec: 1, time: T(r.checkin), ico: r.svc === 'daycare' ? '🐾' : '🏨', ttl: (r.sp === 'dog' ? '🐶 ' : '🐱 ') + (r.petName || ''), sub: (r.svc === 'daycare' ? '預約安親' : '預約入住') + '・' + (r.parentName || '') + '・' + (r.status === 'new' ? '⏳ 待處理' : '✅ 已接受'), bk: r.id }); });
+      rb.value.forEach(d => { const r = { id: d.id, ...d.data() }; if (!bkList.find(x => x.id === r.id)) bkList.push(r); const dt = String(r.checkin || '').slice(0, 10);
+        if (inR(dt)) rows.push({ date: dt, sec: 1, time: T(r.checkin), ico: r.svc === 'daycare' ? '🐾' : '🏨', ttl: (r.sp === 'dog' ? '🐶 ' : '🐱 ') + (r.petName || ''), sub: (r.svc === 'daycare' ? '預約安親' : '預約入住') + '・' + (r.parentName || '') + '・' + (r.status === 'new' ? '⏳ 待處理' : '✅ 已接受'), bk: r.id }); });
     } else warn.push('預約申請');
     if (rr.status === 'fulfilled'){
-      rr.value.forEach(d => { const r = d.data(); if (r.name && String(r.pickupTimeRaw || '').slice(0, 10) === day) rows.push({ sec: 2, time: T(r.pickupTimeRaw), ico: '🚪', ttl: r.name, sub: '預計退房・' + (r.area || '') + (r.no || '') + (r.pickupName ? '・' + r.pickupName + '接' : '') }); });
+      rr.value.forEach(d => { const r = d.data(), dt = String(r.pickupTimeRaw || '').slice(0, 10); if (r.name && inR(dt)) rows.push({ date: dt, sec: 2, time: T(r.pickupTimeRaw), ico: '🚪', ttl: r.name, sub: '預計退房・' + (r.area || '') + (r.no || '') + (r.pickupName ? '・' + r.pickupName + '接' : '') }); });
     } else warn.push('住宿房間');
     if (rd.status === 'fulfilled'){
-      rd.value.forEach(d => { const r = d.data(); const raw = r.pickupTimeRaw || r.expectedCheckoutRaw || ''; if (String(raw).slice(0, 10) === day) rows.push({ sec: 3, time: T(raw), ico: '🐾', ttl: r.name || r.petName || '', sub: '安親預計接回' }); });
+      rd.value.forEach(d => { const r = d.data(), raw = r.pickupTimeRaw || r.expectedCheckoutRaw || '', dt = String(raw).slice(0, 10); if (inR(dt)) rows.push({ date: dt, sec: 3, time: T(raw), ico: '🐾', ttl: r.name || r.petName || '', sub: '安親預計接回' }); });
     } else warn.push('安親');
     hmSchedCache = [];
     if (rs.status === 'fulfilled'){
       rs.value.forEach(d => { const r = { id: d.id, ...d.data() }; hmSchedCache.push(r); const t = HM_TYPES[r.type] || ['📌', '行程'];
-        rows.push({ sec: 4, time: r.time || '', ico: t[0], ttl: (r.title || '(未填名稱)'), sub: t[1] + (r.phone ? '・' + r.phone : '') + (r.addr ? '・' + r.addr : '') + (r.note ? '・' + r.note : '') + (r.done ? '・✔已完成' : ''), sch: r.id, done: r.done }); });
-    } else warn.push('行程(schedule 規則還沒開放)');
+        rows.push({ date: r.date, sec: 4, time: r.time || '', ico: t[0], ttl: (r.title || '(未填名稱)'), sub: t[1] + (r.phone ? '・' + r.phone : '') + (r.addr ? '・' + r.addr : '') + (r.note ? '・' + r.note : '') + (r.done ? '・✔已完成' : ''), sch: r.id, done: r.done }); });
+    } else warn.push('行程(還沒貼 schedule 規則)');
+    const byDay = {}; rows.forEach(x => (byDay[x.date] = byDay[x.date] || []).push(x));
+    const sortDay = l => l.sort((a, b) => (a.sec - b.sec) || (a.time || '99').localeCompare(b.time || '99'));
+    const card = x => '<div ' + (x.bk ? 'data-bk="' + x.bk + '"' : (x.sch ? 'data-sch="' + x.sch + '"' : '')) + ' style="display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;' + ((x.bk || x.sch) ? 'cursor:pointer;' : '') + (x.done ? 'opacity:.55;' : '') + '">'
+      + '<div style="min-width:44px;font-weight:700;font-size:13px;color:var(--deep);">' + (x.time || '—') + '</div><div style="font-size:20px;">' + x.ico + '</div>'
+      + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + scEsc(x.ttl) + '</div><div style="font-size:11.5px;color:var(--ink-soft);">' + scEsc(x.sub) + '</div></div></div>';
     const secName = { 1: '📅 預約', 2: '🚪 住宿預計退房', 3: '🐾 安親預計接回', 4: '📌 參觀・到府・家訪' };
     let h = '';
-    [1, 2, 3, 4].forEach(s => {
-      const list = rows.filter(x => x.sec === s).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); if (!list.length) return;
-      h += '<div style="font-size:12.5px;font-weight:700;color:var(--deep);margin:16px 0 6px;">' + secName[s] + '(' + list.length + ')</div>'
-        + list.map(x => '<div ' + (x.bk ? 'data-bk="' + x.bk + '"' : (x.sch ? 'data-sch="' + x.sch + '"' : '')) + ' style="display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;' + ((x.bk || x.sch) ? 'cursor:pointer;' : '') + (x.done ? 'opacity:.55;' : '') + '">'
-          + '<div style="min-width:44px;font-weight:700;font-size:13px;color:var(--deep);">' + (x.time || '—') + '</div><div style="font-size:20px;">' + x.ico + '</div>'
-          + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + scEsc(x.ttl) + '</div><div style="font-size:11.5px;color:var(--ink-soft);">' + scEsc(x.sub) + '</div></div></div>').join('');
-    });
-    if (!h) h = '<div style="font-size:13px;color:var(--ink-soft);padding:28px 10px;text-align:center;">這天沒有預約、退房或行程 🐾</div>';
-    if (warn.length) h += '<div style="font-size:11px;color:var(--danger);margin-top:10px;line-height:1.6;">⚠️ 這些資料讀取失敗:' + scEsc(warn.join('、')) + '。可能是資料庫規則還沒開放。</div>';
+    if (hmViewMode === 'day'){
+      [1, 2, 3, 4].forEach(sc => { const list = (byDay[hmDay] || []).filter(x => x.sec === sc).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); if (!list.length) return;
+        h += '<div style="font-size:12.5px;font-weight:700;color:var(--deep);margin:16px 0 6px;">' + secName[sc] + '(' + list.length + ')</div>' + list.map(card).join(''); });
+      if (!h) h = '<div style="font-size:13px;color:var(--ink-soft);padding:28px 10px;text-align:center;">這天沒有預約、退房或行程 🐾</div>';
+    } else if (hmViewMode === 'week'){
+      for (let i = 0; i < 7; i++){ const d = hmShiftDay(start, i), l = sortDay(byDay[d] || []), isT = d === hmTodayStr();
+        h += '<div data-day="' + d + '" style="font-size:13px;font-weight:700;margin:14px 0 6px;cursor:pointer;color:' + (isT ? 'var(--pine)' : 'var(--deep)') + ';">' + fmtMD(d) + '(' + WD[i] + ')' + (isT ? ' 今天' : '') + '<span style="font-weight:400;color:var(--ink-soft);font-size:11.5px;"> ' + (l.length ? l.length + ' 項' : '— 沒有') + '</span></div>' + l.map(card).join(''); }
+    } else {
+      h += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;">' + [...WD].map(w => '<div style="text-align:center;font-size:11px;color:var(--ink-soft);padding:2px;">' + w + '</div>').join('');
+      for (let d = start; d <= end; d = hmShiftDay(d, 1)){
+        const l = byDay[d] || [], inM = d.slice(0, 7) === hmDay.slice(0, 7), isT = d === hmTodayStr();
+        const cnt = ico => l.filter(x => x.ico === ico).length;
+        const chips = [['🏨', '🏨'], ['🚪', '🚪'], ['🐾', '🐾'], ['👀', '👀'], ['🏠', '🏠'], ['🩺', '🩺']].map(p => { const n = cnt(p[0]); return n ? '<div style="font-size:10px;line-height:1.3;">' + p[1] + n + '</div>' : ''; }).join('');
+        h += '<div data-day="' + d + '" style="min-height:74px;border-radius:10px;padding:4px;cursor:pointer;background:' + (isT ? '#E6E0F7' : 'var(--card)') + ';opacity:' + (inM ? 1 : .4) + ';border:' + (d === hmDay ? '2px solid var(--pine)' : '2px solid transparent') + ';"><div style="font-size:12px;font-weight:700;">' + Number(d.slice(8, 10)) + '</div>' + chips + '</div>';
+      }
+      h += '</div><div style="font-size:11px;color:var(--ink-soft);margin-top:8px;">🏨預約入住 🚪住宿退房 🐾安親 👀參觀 🏠到府 🩺家訪。點日期可看當天明細。</div>';
+    }
+    if (warn.length) h += '<div style="font-size:11px;color:var(--danger);margin-top:10px;line-height:1.6;">⚠️ 這些資料讀取失敗:' + scEsc(warn.join('、')) + '。請到 Firebase 規則貼上 schedule 那一段並發布。</div>';
     box.innerHTML = h;
   }
   document.getElementById('hmList').addEventListener('click', e => {
+    const dy = e.target.closest('[data-day]'); if (dy){ hmDay = dy.dataset.day; hmViewMode = 'day'; homeRefresh(true); return; }
     const b = e.target.closest('[data-bk]'); if (b){ bkOpenDetail(b.dataset.bk); return; }
     const s = e.target.closest('[data-sch]'); if (s){ const r = hmSchedCache.find(x => x.id === s.dataset.sch); if (r) hmSchedAct(r); }
   });
