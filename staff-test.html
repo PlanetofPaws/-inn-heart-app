@@ -247,21 +247,49 @@
   <div class="screen" id="screenMenu">
     <div class="topbar">
       <div class="sub">(inn)heart · 工作人員後台</div>
-      <h1>請選擇</h1>
+      <h1>今日行事曆</h1>
     </div>
-    <div style="padding:20px 22px 0;display:flex;flex-direction:column;gap:12px;">
-      <button class="submit-btn" id="menuCareBtn">住宿照護紀錄</button>
+    <div id="hmTabs" style="display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;">
+      <span data-t="today" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">🏠 今日</span>
+      <span data-t="care" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">🐾 照護紀錄</span>
+      <span data-t="book" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">📅 預約管理<span id="bookingsTabBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px;">0</span></span>
+      <span data-t="history" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">🗂 歷史紀錄</span>
+      <span data-t="admin" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">⚙️ 後台管理<span id="pendingTabBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px;">0</span></span>
+    </div>
+    <div style="padding:14px 22px 0;">
+      <div data-panel="today">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="hmPrev" style="cursor:pointer;font-size:20px;padding:2px 10px;">‹</span>
+          <div style="flex:1;text-align:center;"><b id="hmDateLbl" style="font-size:15px;"></b></div>
+          <span id="hmNext" style="cursor:pointer;font-size:20px;padding:2px 10px;">›</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="small-btn" id="hmToday" style="background:var(--card);">回到今天</button>
+          <input type="date" id="hmPick" style="flex:1;font-size:13px;">
+          <button class="small-btn" id="hmAddBtn" style="background:var(--pine);color:#fff;">＋ 行程</button>
+        </div>
+        <div id="hmList"></div>
+      </div>
+      <div data-panel="care" style="display:none;flex-direction:column;gap:12px;">
+      <button class="submit-btn" id="menuCareBtn" style="">住宿照護紀錄</button>
       <button class="submit-btn" id="menuDaycareBtn" style="background:var(--pine);color:#F4F1E9;">安親照護紀錄</button>
       <button class="submit-btn" id="menuInhomeBtn" style="background:#6C8EBF;color:#fff;">到府照護紀錄</button>
+      </div>
+      <div data-panel="book" style="display:none;flex-direction:column;gap:12px;">
       <button class="submit-btn" id="menuBookingsBtn" style="background:#E8B86D;color:#2A2A2C;position:relative;">🧪 預約申請(測試)<span id="bookingsBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:6px;">0</span></button>
+      <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
+      <button class="submit-btn" id="quoteOnlyLink" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">🧾 住宿估價單(不用先填評估)</button>
+      </div>
+      <div data-panel="history" style="display:none;flex-direction:column;gap:12px;">
       <button class="submit-btn" id="menuHistoryBtn" style="background:var(--ochre);color:#2A2A2C;">歷史紀錄</button>
+      </div>
+      <div data-panel="admin" style="display:none;flex-direction:column;gap:12px;">
       <button class="submit-btn" id="menuMembersBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);position:relative;">
         會員資料管理<span id="pendingBindingsBadge" style="display:none;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:6px;">0</span>
       </button>
-      <button class="submit-btn" id="menuConsentBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">📝 線上同意書專區</button>
-      <div id="quoteOnlyLink" style="text-align:center;font-size:11px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:4px;">🧾 住宿估價單(不用先填評估)</div>
-      <div id="staffManageLink" style="text-align:center;font-size:11.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:10px;">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:20px;">版本 測試版 2027-01-01-1</div>
+      <button class="submit-btn" id="staffManageLink" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</button>
+      </div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:26px;">版本 測試版 2027-01-01-2</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -14772,6 +14800,7 @@ var qrcode = function() {
   function showScreen(id){
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    if (id === 'screenMenu' && typeof homeTab === 'function'){ homeTab('today'); refreshBookingsBadge(); }
   }
 
   const LINE_PUSH_FUNCTION_URL = 'https://send-line-message-1090283293954.asia-east1.run.app';
@@ -15316,7 +15345,8 @@ function bfVisible(f, svc, sp){
     try {
       const sn = await getDocs(query(collection(db, 'bookings'), where('status', '==', 'new')));
       const b = document.getElementById('bookingsBadge');
-      if (sn.size > 0){ b.textContent = sn.size; b.style.display = 'inline-block'; } else b.style.display = 'none';
+      const tb = document.getElementById('bookingsTabBadge');
+      if (sn.size > 0){ b.textContent = sn.size; b.style.display = 'inline-block'; tb.textContent = sn.size; tb.style.display = 'inline-block'; } else { b.style.display = 'none'; tb.style.display = 'none'; }
     } catch (e) { /* 規則還沒開放時不顯示 */ }
   }
   setInterval(() => { if (document.getElementById('screenMenu').classList.contains('active')) refreshBookingsBadge(); }, 60000);
@@ -15510,6 +15540,100 @@ function bfVisible(f, svc, sp){
     const url = location.href.replace(/[^/]*$/, '') + 'book-test.html';
     try { await navigator.clipboard.writeText(url); alert('已複製預約表單連結:\n' + url); } catch (e) { prompt('預約表單連結:', url); }
   });
+
+  // ================= 後台首頁:今日行事曆 + 上方分頁 =================
+  let hmDay = '', hmSchedCache = [];
+  const hmTodayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const hmShiftDay = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const HM_TYPES = { visit: ['👀', '參觀'], home: ['🏠', '到府照顧'], homevisit: ['🩺', '家訪評估'] };
+  function homeTab(name){
+    document.querySelectorAll('#hmTabs [data-t]').forEach(t => { const on = t.dataset.t === name; t.style.background = on ? 'var(--pine)' : 'var(--card)'; t.style.color = on ? '#fff' : 'var(--ink)'; });
+    document.querySelectorAll('#screenMenu [data-panel]').forEach(p => { p.style.display = p.dataset.panel === name ? (name === 'today' ? 'block' : 'flex') : 'none'; });
+    if (name === 'today') homeRefresh();
+  }
+  document.getElementById('hmTabs').addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) homeTab(t.dataset.t); });
+  document.getElementById('hmPrev').addEventListener('click', () => { hmDay = hmShiftDay(hmDay, -1); homeRefresh(true); });
+  document.getElementById('hmNext').addEventListener('click', () => { hmDay = hmShiftDay(hmDay, 1); homeRefresh(true); });
+  document.getElementById('hmToday').addEventListener('click', () => { hmDay = hmTodayStr(); homeRefresh(true); });
+  document.getElementById('hmPick').addEventListener('change', e => { if (e.target.value){ hmDay = e.target.value; homeRefresh(true); } });
+  document.getElementById('hmAddBtn').addEventListener('click', () => hmSchedForm(null));
+  async function homeRefresh(keep){
+    if (!keep && !hmDay) hmDay = hmTodayStr();
+    if (!hmDay) hmDay = hmTodayStr();
+    const wd = '日一二三四五六'[new Date(hmDay + 'T12:00:00').getDay()];
+    document.getElementById('hmDateLbl').textContent = hmDay.replace(/-/g, '/') + '(' + wd + ')' + (hmDay === hmTodayStr() ? ' 今天' : '');
+    document.getElementById('hmPick').value = hmDay;
+    const box = document.getElementById('hmList'); box.innerHTML = '<div style="font-size:12px;color:var(--ink-soft);padding:14px;">讀取中...</div>';
+    const day = hmDay, warn = [];
+    const [rb, rr, rd, rs] = await Promise.allSettled([
+      getDocs(query(collection(db, 'bookings'), where('status', 'in', ['new', 'accepted']))),
+      getDocs(collection(db, 'rooms')),
+      getDocs(query(collection(db, 'daycare'), where('status', '==', 'active'))),
+      getDocs(query(collection(db, 'schedule'), where('date', '==', day)))
+    ]);
+    if (day !== hmDay) return;   // 使用者已經切到別天
+    const rows = [];
+    const T = s => String(s || '').slice(11, 16);
+    if (rb.status === 'fulfilled'){
+      rb.value.forEach(d => { const r = { id: d.id, ...d.data() }; if (!bkList.find(x => x.id === r.id)) bkList.push(r);
+        if (String(r.checkin || '').slice(0, 10) === day) rows.push({ sec: 1, time: T(r.checkin), ico: r.svc === 'daycare' ? '🐾' : '🏨', ttl: (r.sp === 'dog' ? '🐶 ' : '🐱 ') + (r.petName || ''), sub: (r.svc === 'daycare' ? '預約安親' : '預約入住') + '・' + (r.parentName || '') + '・' + (r.status === 'new' ? '⏳ 待處理' : '✅ 已接受'), bk: r.id }); });
+    } else warn.push('預約申請');
+    if (rr.status === 'fulfilled'){
+      rr.value.forEach(d => { const r = d.data(); if (r.name && String(r.pickupTimeRaw || '').slice(0, 10) === day) rows.push({ sec: 2, time: T(r.pickupTimeRaw), ico: '🚪', ttl: r.name, sub: '預計退房・' + (r.area || '') + (r.no || '') + (r.pickupName ? '・' + r.pickupName + '接' : '') }); });
+    } else warn.push('住宿房間');
+    if (rd.status === 'fulfilled'){
+      rd.value.forEach(d => { const r = d.data(); const raw = r.pickupTimeRaw || r.expectedCheckoutRaw || ''; if (String(raw).slice(0, 10) === day) rows.push({ sec: 3, time: T(raw), ico: '🐾', ttl: r.name || r.petName || '', sub: '安親預計接回' }); });
+    } else warn.push('安親');
+    hmSchedCache = [];
+    if (rs.status === 'fulfilled'){
+      rs.value.forEach(d => { const r = { id: d.id, ...d.data() }; hmSchedCache.push(r); const t = HM_TYPES[r.type] || ['📌', '行程'];
+        rows.push({ sec: 4, time: r.time || '', ico: t[0], ttl: (r.title || '(未填名稱)'), sub: t[1] + (r.phone ? '・' + r.phone : '') + (r.addr ? '・' + r.addr : '') + (r.note ? '・' + r.note : '') + (r.done ? '・✔已完成' : ''), sch: r.id, done: r.done }); });
+    } else warn.push('行程(schedule 規則還沒開放)');
+    const secName = { 1: '📅 預約', 2: '🚪 住宿預計退房', 3: '🐾 安親預計接回', 4: '📌 參觀・到府・家訪' };
+    let h = '';
+    [1, 2, 3, 4].forEach(s => {
+      const list = rows.filter(x => x.sec === s).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); if (!list.length) return;
+      h += '<div style="font-size:12.5px;font-weight:700;color:var(--deep);margin:16px 0 6px;">' + secName[s] + '(' + list.length + ')</div>'
+        + list.map(x => '<div ' + (x.bk ? 'data-bk="' + x.bk + '"' : (x.sch ? 'data-sch="' + x.sch + '"' : '')) + ' style="display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;' + ((x.bk || x.sch) ? 'cursor:pointer;' : '') + (x.done ? 'opacity:.55;' : '') + '">'
+          + '<div style="min-width:44px;font-weight:700;font-size:13px;color:var(--deep);">' + (x.time || '—') + '</div><div style="font-size:20px;">' + x.ico + '</div>'
+          + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + scEsc(x.ttl) + '</div><div style="font-size:11.5px;color:var(--ink-soft);">' + scEsc(x.sub) + '</div></div></div>').join('');
+    });
+    if (!h) h = '<div style="font-size:13px;color:var(--ink-soft);padding:28px 10px;text-align:center;">這天沒有預約、退房或行程 🐾</div>';
+    if (warn.length) h += '<div style="font-size:11px;color:var(--danger);margin-top:10px;line-height:1.6;">⚠️ 這些資料讀取失敗:' + scEsc(warn.join('、')) + '。可能是資料庫規則還沒開放。</div>';
+    box.innerHTML = h;
+  }
+  document.getElementById('hmList').addEventListener('click', e => {
+    const b = e.target.closest('[data-bk]'); if (b){ bkOpenDetail(b.dataset.bk); return; }
+    const s = e.target.closest('[data-sch]'); if (s){ const r = hmSchedCache.find(x => x.id === s.dataset.sch); if (r) hmSchedAct(r); }
+  });
+  function hmSchedAct(r){
+    const S = bkSheet(), sh = S.sh, t = HM_TYPES[r.type] || ['📌', '行程'];
+    sh.innerHTML = '<div style="display:flex;justify-content:space-between;"><b style="font-size:15px;">' + t[0] + ' ' + t[1] + '・' + scEsc(r.title || '') + '</b><span id="saX" style="cursor:pointer;font-size:20px;">✕</span></div>'
+      + '<div style="font-size:12.5px;line-height:1.8;margin:8px 0;">' + scEsc(r.date) + ' ' + scEsc(r.time || '') + (r.phone ? '<br>電話:' + scEsc(r.phone) : '') + (r.addr ? '<br>地址:' + scEsc(r.addr) : '') + (r.note ? '<br>備註:' + scEsc(r.note) : '') + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="small-btn" id="saDone" style="flex:1;background:var(--pine);color:#fff;">' + (r.done ? '改回未完成' : '✔ 標示完成') + '</button><button class="small-btn" id="saEdit" style="flex:1;">✏️ 編輯</button><button class="small-btn" id="saDel" style="flex:1;background:var(--danger);color:#fff;">🗑 刪除</button></div>';
+    sh.querySelector('#saX').onclick = S.close;
+    sh.querySelector('#saDone').onclick = async () => { await updateDoc(doc(db, 'schedule', r.id), { done: !r.done }); S.close(); homeRefresh(true); };
+    sh.querySelector('#saEdit').onclick = () => { S.close(); hmSchedForm(r); };
+    sh.querySelector('#saDel').onclick = async () => { if (!confirm('刪除這個行程?')) return; await deleteDoc(doc(db, 'schedule', r.id)); S.close(); homeRefresh(true); };
+  }
+  function hmSchedForm(r){
+    const S = bkSheet(), sh = S.sh; r = r || {};
+    const inp = (id, lab, val, ph, ty) => '<div class="field"><label>' + lab + '</label><input type="' + (ty || 'text') + '" id="' + id + '" value="' + scEsc(val || '') + '" placeholder="' + (ph || '') + '"></div>';
+    sh.innerHTML = '<div style="display:flex;justify-content:space-between;"><b style="font-size:15px;">' + (r.id ? '編輯行程' : '＋ 新增行程') + '</b><span id="sfX" style="cursor:pointer;font-size:20px;">✕</span></div>'
+      + '<div class="field"><label>類型</label><select id="sfType">' + Object.keys(HM_TYPES).map(k => '<option value="' + k + '"' + ((r.type || 'visit') === k ? ' selected' : '') + '>' + HM_TYPES[k][0] + ' ' + HM_TYPES[k][1] + '</option>').join('') + '</select></div>'
+      + inp('sfDate', '日期', r.date || hmDay, '', 'date') + inp('sfTime', '時間', r.time || '', '', 'time') + inp('sfTitle', '寶貝名字／家長(顯示在行事曆上)', r.title, '例如:可可(陳小姐)')
+      + inp('sfPhone', '電話(選填)', r.phone) + inp('sfAddr', '地址(到府、家訪用,選填)', r.addr) + inp('sfNote', '備註(選填)', r.note)
+      + '<button class="small-btn" id="sfSave" style="width:100%;margin-top:10px;background:var(--pine);color:#fff;">儲存</button>';
+    sh.querySelector('#sfX').onclick = S.close;
+    sh.querySelector('#sfSave').onclick = async () => {
+      const v = id => sh.querySelector('#' + id).value.trim();
+      if (!v('sfDate') || !v('sfTitle')){ alert('請填日期和名稱'); return; }
+      const data = { type: v('sfType'), date: v('sfDate'), time: v('sfTime'), title: v('sfTitle'), phone: v('sfPhone'), addr: v('sfAddr'), note: v('sfNote'), done: !!r.done };
+      try { if (r.id) await updateDoc(doc(db, 'schedule', r.id), data); else await addDoc(collection(db, 'schedule'), { ...data, createdAtMs: Date.now(), by: (auth.currentUser && auth.currentUser.email) || '' }); }
+      catch (e) { alert('儲存失敗:' + e.message + '\n(如果是「權限不足」,請先把 schedule 的規則貼上。)'); return; }
+      S.close(); hmDay = data.date; homeRefresh(true);
+    };
+  }
 
   // ================= 輸入寶貝名字 → 自動帶入上次住宿的資料 =================
   let ciMemIdx = null, ciMemIdxAt = 0, ciAutoKey = null, ciSugHits = [], ciSugTimer = null;
@@ -19147,8 +19271,9 @@ function bfVisible(f, svc, sp){
     try {
       const snap = await getDocs(collection(db, 'pendingLineBindings'));
       const badge = document.getElementById('pendingBindingsBadge');
-      if (snap.size > 0){ badge.textContent = snap.size; badge.style.display = 'inline-block'; }
-      else { badge.style.display = 'none'; }
+      const pt = document.getElementById('pendingTabBadge');
+      if (snap.size > 0){ badge.textContent = snap.size; badge.style.display = 'inline-block'; pt.textContent = snap.size; pt.style.display = 'inline-block'; }
+      else { badge.style.display = 'none'; pt.style.display = 'none'; }
     } catch (err) { /* badge is best-effort */ }
   }
 
