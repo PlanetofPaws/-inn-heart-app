@@ -290,7 +290,7 @@
       </button>
       <button class="submit-btn" id="staffManageLink" style="background:var(--card);color:var(--ink);border:1px solid var(--line);">🔒 管理員後台(房間・價目表・小米連結・同意書內容)</button>
       </div>
-      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:26px;">版本 測試版 2027-01-01-4</div>
+      <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.5;margin-top:26px;">版本 測試版 2027-01-02-1</div>
       <div style="text-align:center;font-size:9.5px;color:var(--ink-soft);opacity:0.7;margin-top:6px;line-height:1.6;">© 2026 (inn)heart 放心小寶貝寵物旅館 版權所有<br>本系統之程式、版面設計、文字內容及圖像均受著作權法保護,未經同意不得複製、轉載或重製。</div>
     </div>
   </div>
@@ -15327,6 +15327,13 @@ const BF_DEFAULT = {
     { k:'message', type:'textarea', label:'有什麼想特別交代給我們的呢～' }
   ]
 };
+const BF_SHARED = ['parentName','phone','checkin','checkout','emName','emPhone','vet','cpr','message','n1','n3'];
+function bfScopes(fields){
+  const sc = fields.map(f => f.type === 'section' ? null : (f.scope || (BF_SHARED.includes(f.k) ? 'shared' : 'pet')));
+  for (let i = 0; i < fields.length; i++){ if (sc[i] !== null) continue; let j = i + 1; while (j < fields.length && fields[j].type === 'section') j++; sc[i] = j < fields.length ? sc[j] : 'shared'; }
+  let lastPet = -1; sc.forEach((x, i) => { if (x === 'pet') lastPet = i; });
+  return fields.map((f, i) => ({ f, i, scope: sc[i], where: sc[i] === 'pet' ? 'pet' : (i > lastPet ? 'bottom' : 'top') }));
+}
 function bfVisible(f, svc, sp){
   if (f.svc && f.svc !== 'both' && f.svc !== svc) return false;
   if (f.sp && f.sp !== 'both' && f.sp !== sp) return false;
@@ -15335,6 +15342,9 @@ function bfVisible(f, svc, sp){
 
   let bkList = [], bkFilter = 'new', BK_DEF = null;
   const bkStatusLabel = { new: '待處理', accepted: '已接受', declined: '已婉拒' };
+  const bkGid = r => r.groupId || r.id;
+  const bkGroupDocs = r => bkList.filter(x => bkGid(x) === bkGid(r)).sort((a, b) => (a.petIndex || 0) - (b.petIndex || 0));
+  const bkNames = r => { const l = bkGroupDocs(r); return (l.length ? l : [r]).map(x => x.petName).join('、'); };
   const bkFmt = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   async function bkLoadDef(force){
     if (BK_DEF && !force) return BK_DEF;
@@ -15344,7 +15354,8 @@ function bfVisible(f, svc, sp){
   }
   async function refreshBookingsBadge(){
     try {
-      const sn = await getDocs(query(collection(db, 'bookings'), where('status', '==', 'new')));
+      const sn0 = await getDocs(query(collection(db, 'bookings'), where('status', '==', 'new')));
+      const gids = new Set(); sn0.forEach(d => gids.add(d.data().groupId || d.id)); const sn = { size: gids.size };
       const b = document.getElementById('bookingsBadge');
       const tb = document.getElementById('bookingsTabBadge');
       if (sn.size > 0){ b.textContent = sn.size; b.style.display = 'inline-block'; tb.textContent = sn.size; tb.style.display = 'inline-block'; } else { b.style.display = 'none'; tb.style.display = 'none'; }
@@ -15361,11 +15372,11 @@ function bfVisible(f, svc, sp){
   }
   function bkRender(){
     document.querySelectorAll('#bkTabs [data-f]').forEach(t => { const on = t.dataset.f === bkFilter; t.style.background = on ? 'var(--pine)' : 'var(--card)'; t.style.color = on ? '#fff' : 'var(--ink)'; });
-    const list = bkList.filter(r => bkFilter === 'all' || (r.status || 'new') === bkFilter);
+    const seen = new Set(), list = bkList.filter(r => bkFilter === 'all' || (r.status || 'new') === bkFilter).filter(r => { const g = bkGid(r); if (seen.has(g)) return false; seen.add(g); return true; });
     const box = document.getElementById('bkListBox');
     if (!list.length){ box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-soft);padding:24px;text-align:center;">這裡目前沒有預約申請</div>'; return; }
     box.innerHTML = list.map(r => '<div data-id="' + r.id + '" style="background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">' + (r.sp === 'dog' ? '🐶 ' : '🐱 ') + scEsc(r.petName || '') + '</b><span style="font-size:11px;padding:2px 9px;border-radius:999px;background:' + ((r.status || 'new') === 'new' ? 'var(--danger)' : ((r.status === 'accepted') ? 'var(--pine)' : '#999')) + ';color:#fff;">' + bkStatusLabel[r.status || 'new'] + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">' + bkGroupDocs(r).map(x => (x.sp === 'dog' ? '🐶' : '🐱')).join('') + ' ' + scEsc(bkNames(r)) + (bkGroupDocs(r).length > 1 ? '(' + bkGroupDocs(r).length + '隻)' : '') + '</b><span style="font-size:11px;padding:2px 9px;border-radius:999px;background:' + ((r.status || 'new') === 'new' ? 'var(--danger)' : ((r.status === 'accepted') ? 'var(--pine)' : '#999')) + ';color:#fff;">' + bkStatusLabel[r.status || 'new'] + '</span></div>'
       + '<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">' + (r.svc === 'daycare' ? '🐾 安親' : '🏨 住宿') + '・' + scEsc(r.parentName || '') + '・' + scEsc(r.phone || '')
       + '<br>預約:' + scEsc(r.checkin || '') + (r.checkout ? ' ~ ' + scEsc(r.checkout) : '') + '<br>送出:' + bkFmt(r.createdAtMs || 0) + (r.lineUserId ? '・已綁 LINE' : '') + '</div></div>').join('');
   }
@@ -15388,10 +15399,10 @@ function bfVisible(f, svc, sp){
   function bkDeadlineText(ms){ const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function bkAcceptText(r){
     const when = r.svc === 'daycare' ? ('安親 ' + (r.checkin || '')) : ('住宿 ' + (r.checkin || '') + (r.checkout ? ' ~ ' + r.checkout : ''));
-    return (r.parentName || '家長') + ' 您好🐾\n「' + (r.petName || '') + '」的預約(' + when + ')我們已經接單了!\n估價單如附件,請於 ' + bkDeadlineText(r.payDeadlineMs || (Date.now() + 8 * 3600 * 1000)) + ' 前完成繳費(接單後 8 小時內),繳費完成才算訂房成功,逾時名額將釋出喔。\n完成繳費後請回覆我們,謝謝您!';
+    return (r.parentName || '家長') + ' 您好🐾\n「' + bkNames(r) + '」的預約(' + when + ')我們已經接單了!\n估價單如附件,請於 ' + bkDeadlineText(r.payDeadlineMs || (Date.now() + 8 * 3600 * 1000)) + ' 前完成繳費(接單後 8 小時內),繳費完成才算訂房成功,逾時名額將釋出喔。\n完成繳費後請回覆我們,謝謝您!';
   }
   function bkDeclineText(r, reason){
-    return (r.parentName || '家長') + ' 您好🐾\n謝謝您預約「' + (r.petName || '') + '」。很抱歉,這次的預約我們無法安排' + (reason ? ('(' + reason + ')') : '') + '。如果想調整日期或有其他問題,歡迎再跟我們聯絡,謝謝您的理解!';
+    return (r.parentName || '家長') + ' 您好🐾\n謝謝您預約「' + bkNames(r) + '」。很抱歉,這次的預約我們無法安排' + (reason ? ('(' + reason + ')') : '') + '。如果想調整日期或有其他問題,歡迎再跟我們聯絡,謝謝您的理解!';
   }
   async function bkPush(r, text){
     const messages = [{ type: 'text', text }];
@@ -15405,13 +15416,18 @@ function bfVisible(f, svc, sp){
     const r = bkList.find(x => x.id === id); if (!r) return;
     const S = bkSheet(), sh = S.sh;
     const st = r.status || 'new';
-    sh.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:16px;">' + (r.sp === 'dog' ? '🐶 ' : '🐱 ') + scEsc(r.petName) + '・' + (r.svc === 'daycare' ? '安親' : '住宿') + '</b><span id="bdClose" style="cursor:pointer;font-size:20px;">✕</span></div>'
+    const gdocs = bkGroupDocs(r).length ? bkGroupDocs(r) : [r];
+    sh.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:16px;">' + gdocs.map(x => (x.sp === 'dog' ? '🐶' : '🐱')).join('') + ' ' + scEsc(bkNames(r)) + '・' + (r.svc === 'daycare' ? '安親' : '住宿') + '</b><span id="bdClose" style="cursor:pointer;font-size:20px;">✕</span></div>'
       + '<div style="font-size:12px;color:var(--ink-soft);margin:4px 0 10px;">編號 ' + r.id.slice(0, 5).toUpperCase() + '・狀態:<b>' + bkStatusLabel[st] + '</b>' + (r.notifiedAtMs ? '・已通知家長' : '') + (r.lineName ? '・LINE:' + scEsc(r.lineName) : '') + '</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">'
       + (st === 'new' ? '<button class="small-btn" id="bdAccept" style="background:var(--pine);color:#fff;flex:1;">✅ 接受</button><button class="small-btn" id="bdDecline" style="background:var(--danger);color:#fff;flex:1;">婉拒</button>' : '')
       + (st === 'accepted' ? '<button class="small-btn" id="bdQuote" style="background:var(--pine);color:#fff;flex:1;">🧾 開估價單</button><button class="small-btn" id="bdNotify" style="background:#9A92C9;color:#fff;flex:1;">📤 通知家長</button>' : '')
       + '<button class="small-btn" id="bdDraft" style="background:var(--ochre);color:#2A2A2C;flex:1;">' + (r.draftId ? '✔ 已帶入預先登記(再帶入一次)' : '📋 帶入' + (r.svc === 'daycare' ? '安親' : '住宿') + '預先登記') + '</button></div>'
-      + '<div style="font-size:12.5px;line-height:1.7;">' + (r.answers || []).map(a => '<div style="padding:5px 0;border-bottom:1px solid var(--line);"><span style="color:var(--ink-soft);font-size:11.5px;">' + scEsc(a.label) + '</span><br><b style="white-space:pre-wrap;">' + scEsc(a.v || '(未填)') + '</b></div>').join('') + '</div>'
+      + (r.sameRoom ? '<div style="font-size:12.5px;margin-bottom:8px;">🏠 房型安排:<b>' + scEsc(r.sameRoom) + '</b>' + (r.sameRoom === '同住一間' ? '(記得補簽同室切結書)' : '') + '</div>' : '')
+      + '<div style="font-size:12.5px;line-height:1.7;">' + (() => { const row = a => '<div style="padding:5px 0;border-bottom:1px solid var(--line);"><span style="color:var(--ink-soft);font-size:11.5px;">' + scEsc(a.label) + '</span><br><b style="white-space:pre-wrap;">' + scEsc(a.v || '(未填)') + '</b></div>';
+        const multi = gdocs.length > 1 && gdocs[0].answers.some(a => a.sc);
+        if (!multi) return (r.answers || []).map(row).join('');
+        return gdocs[0].answers.filter(a => a.sc === 's').map(row).join('') + gdocs.map(x => '<div style="margin:14px 0 4px;font-weight:700;color:var(--deep);font-size:13.5px;">' + (x.sp === 'dog' ? '🐶 ' : '🐱 ') + scEsc(x.petName) + '</div>' + x.answers.filter(a => a.sc !== 's').map(row).join('')).join(''); })() + '</div>'
       + '<div style="margin-top:12px;font-size:12px;color:var(--ink-soft);">定型化契約簽名(契約版本 ' + scEsc(r.contractVersion || '') + ',' + bkFmt(r.signedAtMs || 0) + ')</div>' + (r.signature ? '<img src="' + r.signature + '" style="width:240px;background:#fff;border:1px solid var(--line);border-radius:8px;">' : '')
       + '<div style="margin-top:12px;font-size:12px;font-weight:700;">內部備註(家長看不到)</div><textarea id="bdNote" rows="2" style="width:100%;font-size:13px;">' + scEsc(r.staffNote || '') + '</textarea><button class="small-btn" id="bdNoteSave" style="margin-top:6px;">儲存備註</button>';
     sh.querySelector('#bdClose').onclick = S.close;
@@ -15419,13 +15435,13 @@ function bfVisible(f, svc, sp){
     const bind = (i, fn) => { const b = sh.querySelector('#' + i); if (b) b.onclick = fn; };
     bind('bdAccept', async () => {
       const ms = Date.now() + 8 * 3600 * 1000;
-      await updateDoc(doc(db, 'bookings', r.id), { status: 'accepted', acceptedAtMs: Date.now(), payDeadlineMs: ms });
-      r.status = 'accepted'; r.acceptedAtMs = Date.now(); r.payDeadlineMs = ms; bkRender(); S.close(); bkAcceptSheet(r);
+      for (const x of gdocs){ await updateDoc(doc(db, 'bookings', x.id), { status: 'accepted', acceptedAtMs: Date.now(), payDeadlineMs: ms }); x.status = 'accepted'; x.acceptedAtMs = Date.now(); x.payDeadlineMs = ms; }
+      bkRender(); S.close(); bkAcceptSheet(r);
     });
     bind('bdDecline', async () => {
       const reason = prompt('婉拒原因(選填,會寫進通知文字):', '') ; if (reason === null) return;
-      await updateDoc(doc(db, 'bookings', r.id), { status: 'declined', declinedAtMs: Date.now(), declineReason: reason || '' });
-      r.status = 'declined'; r.declineReason = reason || ''; bkRender(); S.close(); bkDeclineSheet(r);
+      for (const x of gdocs){ await updateDoc(doc(db, 'bookings', x.id), { status: 'declined', declinedAtMs: Date.now(), declineReason: reason || '' }); x.status = 'declined'; x.declineReason = reason || ''; }
+      bkRender(); S.close(); bkDeclineSheet(r);
     });
     bind('bdQuote', () => { S.close(); bkOpenQuote(r); });
     bind('bdNotify', () => { S.close(); bkAcceptSheet(r); });
@@ -15444,19 +15460,19 @@ function bfVisible(f, svc, sp){
     sh.querySelector('#msPush').onclick = async () => {
       const res = sh.querySelector('#msResult'); res.textContent = '傳送中...';
       const out = await bkPush(r, sh.querySelector('#msText').value);
-      if (out.ok){ res.style.color = 'var(--pine)'; res.textContent = '✅ 已用 LINE 傳給家長。'; await updateDoc(doc(db, 'bookings', r.id), { notifiedAtMs: Date.now() }); r.notifiedAtMs = Date.now(); }
+      if (out.ok){ res.style.color = 'var(--pine)'; res.textContent = '✅ 已用 LINE 傳給家長。'; for (const x of bkGroupDocs(r)){ await updateDoc(doc(db, 'bookings', x.id), { notifiedAtMs: Date.now() }); x.notifiedAtMs = Date.now(); } }
       else { res.style.color = 'var(--danger)'; res.textContent = out.why; }
     };
     const q = sh.querySelector('#msQuote'); if (q) q.onclick = () => { S.close(); bkOpenQuote(r); };
   }
   function bkAcceptSheet(r){
-    bkMsgSheet(r, '✅ 已接受「' + scEsc(r.petName) + '」的預約',
-      '<b>下一步:</b><br>① 按下方「開啟估價單」,確認金額後印出或存成圖片<br>② 把估價單跟下面這段文字一起傳給家長(可用 LINE 直接傳文字,估價單圖片請手動傳)<br>⏰ <b>繳費期限:' + bkDeadlineText(r.payDeadlineMs || (Date.now() + 8 * 3600 * 1000)) + '</b>(接單後 8 小時)<br><span style="color:var(--ink-soft);font-size:11.5px;">系統不會自動傳,要你按按鈕才會送出。</span>',
+    bkMsgSheet(r, '✅ 已接受「' + scEsc(bkNames(r)) + '」的預約',
+      '<b>下一步:</b><br>① 按下方「開啟估價單」,確認金額後印出或存成圖片' + (bkGroupDocs(r).length > 1 ? '(共 ' + bkGroupDocs(r).length + ' 隻,已帶入第一隻,其他隻請按估價單裡的「加入這隻,再算另一隻寶貝」)' : '') + '<br>② 把估價單跟下面這段文字一起傳給家長(可用 LINE 直接傳文字,估價單圖片請手動傳)<br>⏰ <b>繳費期限:' + bkDeadlineText(r.payDeadlineMs || (Date.now() + 8 * 3600 * 1000)) + '</b>(接單後 8 小時)<br><span style="color:var(--ink-soft);font-size:11.5px;">系統不會自動傳,要你按按鈕才會送出。</span>',
       bkAcceptText(r), true);
   }
-  function bkDeclineSheet(r){ bkMsgSheet(r, '已婉拒「' + scEsc(r.petName) + '」的預約', '要不要通知家長?可以修改文字後傳出,也可以不傳。', bkDeclineText(r, r.declineReason), false); }
+  function bkDeclineSheet(r){ bkMsgSheet(r, '已婉拒「' + scEsc(bkNames(r)) + '」的預約', '要不要通知家長?可以修改文字後傳出,也可以不傳。', bkDeclineText(r, r.declineReason), false); }
   async function bkOpenQuote(r){
-    await openQuoteOnly(r.petName || '', r.phone || '');
+    await openQuoteOnly((bkGroupDocs(r)[0] || r).petName || '', r.phone || '');
     const d = s => String(s || '').slice(0, 10);
     if (r.svc !== 'daycare'){
       const a = document.getElementById('teFeeIn'), b = document.getElementById('teFeeOut');
@@ -15465,54 +15481,59 @@ function bfVisible(f, svc, sp){
     }
     const nm = document.getElementById('teFeeName'); if (nm) nm.value = r.petName || '';
   }
-  async function bkToDraft(r){
-    const kind = r.svc === 'daycare' ? 'daycare' : 'hotel';
-    const t = String(r.checkin || '').replace(' ', 'T');
-    const snap = kind === 'hotel'
-      ? { vals: { ciPetName: r.petName, ciMemberNo: r.phone, ciMemberName: r.parentName, ciCheckinTime: t }, chips: {}, food: [] }
-      : { vals: { dcPetName: r.petName, dcMemberNo: r.phone, dcMemberName: r.parentName, dcCheckinTimeInput: t }, chips: { dcArea: [r.sp === 'dog' ? 'dog' : 'cat'] } };
-    const payload = { kind, petName: r.petName || '', phone: normalizePhone(r.phone), parentName: r.parentName || '', plannedTime: t, snapshot: JSON.stringify(snap), avatarUrl: null, updatedAtMs: Date.now(), createdAtMs: Date.now(), by: (auth.currentUser && auth.currentUser.email) || '', fromBookingId: r.id };
+  async function bkToDraft(r0){
+    const docs = bkGroupDocs(r0).length ? bkGroupDocs(r0) : [r0], made = [];
     try {
-      const d = await addDoc(collection(db, 'drafts'), payload);
-      await updateDoc(doc(db, 'bookings', r.id), { draftId: d.id, draftKind: kind }); r.draftId = d.id;
-      alert('已建立「' + r.petName + '」的' + (kind === 'hotel' ? '住宿' : '安親') + '預先登記。\n當天寶貝到了,到' + (kind === 'hotel' ? '住宿入住登記' : '安親報到') + '按「從預先登記帶入」即可(日期、家長資料都已先填好)。');
-    } catch (e) { alert('建立失敗:' + e.message + '\n(如果是「權限不足」,請先確認 drafts 規則已開放。)'); }
+      for (const r of docs){
+        const kind = r.svc === 'daycare' ? 'daycare' : 'hotel', t = String(r.checkin || '').replace(' ', 'T');
+        const snap = kind === 'hotel'
+          ? { vals: { ciPetName: r.petName, ciMemberNo: r.phone, ciMemberName: r.parentName, ciCheckinTime: t }, chips: {}, food: [] }
+          : { vals: { dcPetName: r.petName, dcMemberNo: r.phone, dcMemberName: r.parentName, dcCheckinTimeInput: t }, chips: { dcArea: [r.sp === 'dog' ? 'dog' : 'cat'] } };
+        const payload = { kind, petName: r.petName || '', phone: normalizePhone(r.phone), parentName: r.parentName || '', plannedTime: t, snapshot: JSON.stringify(snap), avatarUrl: null, updatedAtMs: Date.now(), createdAtMs: Date.now(), by: (auth.currentUser && auth.currentUser.email) || '', fromBookingId: r.id };
+        const d = await addDoc(collection(db, 'drafts'), payload);
+        await updateDoc(doc(db, 'bookings', r.id), { draftId: d.id, draftKind: kind }); r.draftId = d.id; made.push(r.petName);
+      }
+      alert('已建立預先登記:' + made.join('、') + '\n當天寶貝到了,到' + (docs[0].svc === 'daycare' ? '安親報到' : '住宿入住登記') + '按「從預先登記帶入」,一隻一隻帶入即可(日期、家長資料都已先填好)。');
+    } catch (e) { alert('建立失敗:' + e.message + '\n(如果是「權限不足」,請先確認 drafts 規則已開放。已建立:' + made.join('、') + ')'); }
   }
 
   // ---- 預約表單編輯器 ----
-  let bfW = null;
+  let bfW = null, bfOpen = new Set(), bfDrag = null;
   const BF_CORE = ['parentName', 'phone', 'petName', 'checkin'];
   const bfTypes = [['text', '一行文字'], ['textarea', '多行文字'], ['date', '日期'], ['datetime', '日期+時間'], ['choice', '單選'], ['multi', '多選'], ['section', '── 段落標題'], ['note', '說明框(不用填)']];
   function bfOpenEditor(){
     bkLoadDef(true).then(def => {
-      bfW = JSON.parse(JSON.stringify(def));
+      bfW = JSON.parse(JSON.stringify(def)); bfOpen = new Set();
       const S = bkSheet(); S.sh.style.maxHeight = '94vh';
       const draw = () => {
-        const sh = S.sh;
+        const sh = S.sh, stp = sh.scrollTop;
         sh.innerHTML = '<div style="display:flex;justify-content:space-between;"><b style="font-size:15px;">✏️ 編輯預約表單</b><span id="bfX" style="cursor:pointer;font-size:20px;">✕</span></div>'
           + '<div style="font-size:11.5px;color:var(--ink-soft);line-height:1.6;margin:6px 0;">改完按最下面「儲存」,家長下次開表單就是新的。貓/狗、住宿/安親可以指定題目只出現在哪裡。勾「固定資料」的題目,下次同一位寶貝預約會自動帶入。</div>'
           + '<div class="field"><label>表單最上方說明</label><textarea data-g="intro" rows="3" style="width:100%;font-size:13px;">' + scEsc(bfW.intro || '') + '</textarea></div>'
           + '<div class="field"><label>定型化契約:版本號(改契約內容時請換一個,例如 v2)</label><input type="text" data-g="cver" value="' + scEsc(bfW.contract.version || '') + '"></div>'
           + '<div class="field"><label>定型化契約全文(貼在這裡,家長要滑到最下面才會出現簽名欄)</label><textarea data-g="ctext" rows="6" style="width:100%;font-size:12.5px;">' + scEsc(bfW.contract.text || '') + '</textarea></div>'
           + '<div class="field"><label>契約 PDF 網址(選填;若上面沒貼全文,家長要點開這個連結才會出現簽名欄)</label><input type="text" data-g="curl" value="' + scEsc(bfW.contract.url || '') + '"></div>'
-          + '<div style="font-size:13px;font-weight:700;margin:14px 0 6px;">題目(' + bfW.fields.length + ')</div>'
+          + '<div style="font-size:13px;font-weight:700;margin:14px 0 2px;display:flex;align-items:center;gap:8px;">題目(' + bfW.fields.length + ')<span data-all="close" style="font-size:11.5px;font-weight:400;color:var(--deep);text-decoration:underline;cursor:pointer;margin-left:auto;">全部收合</span><span data-all="open" style="font-size:11.5px;font-weight:400;color:var(--deep);text-decoration:underline;cursor:pointer;">全部展開</span></div><div style="font-size:11px;color:var(--ink-soft);margin-bottom:8px;">按住左邊的 ☰ 往上下拖,放開就排好了;點 ⚙️ 才會展開那題的詳細設定。</div>'
           + bfW.fields.map((f, i) => {
             const isQ = !['section', 'note'].includes(f.type), core = BF_CORE.includes(f.k);
-            return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:' + (f.type === 'section' ? '#EFEAFB' : '#fff') + ';">'
-              + '<div style="display:flex;gap:6px;align-items:center;"><input type="text" data-i="' + i + '" data-p="label" value="' + scEsc(f.label) + '" style="flex:1;font-size:13px;font-weight:700;">'
-              + '<span data-mv="' + i + ':-1" style="cursor:pointer;padding:4px 7px;">↑</span><span data-mv="' + i + ':1" style="cursor:pointer;padding:4px 7px;">↓</span>'
+            const op = bfOpen.has(f.k), tn = (bfTypes.find(t => t[0] === f.type) || ['', f.type])[1];
+            return '<div data-row="' + i + '" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:' + (f.type === 'section' ? '#EFEAFB' : '#fff') + ';">'
+              + '<div style="display:flex;gap:6px;align-items:center;"><span data-h="' + i + '" style="cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:22px;padding:2px 8px;color:var(--ink-soft);" title="按住拖移排序">☰</span><input type="text" data-i="' + i + '" data-p="label" value="' + scEsc(f.label) + '" style="flex:1;font-size:13px;font-weight:700;">'
+              + '<span data-tg="' + i + '" style="cursor:pointer;padding:4px 7px;font-size:15px;" title="展開設定">' + (op ? '▲' : '⚙️') + '</span>'
               + (core ? '' : '<span data-rm="' + i + '" style="cursor:pointer;padding:4px 7px;color:var(--danger);">🗑</span>') + '</div>'
-              + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:12px;align-items:center;">'
+              + (op ? '' : '<div style="font-size:11px;color:var(--ink-soft);margin:2px 0 0 40px;">' + tn + (isQ && f.req ? '・必填' : '') + (f.fixed ? '・固定資料' : '') + (f.sp && f.sp !== 'both' ? (f.sp === 'cat' ? '・只有貓' : '・只有狗') : '') + (f.svc && f.svc !== 'both' ? (f.svc === 'hotel' ? '・只有住宿' : '・只有安親') : '') + '</div>')
+              + (op ? ('<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;font-size:12px;align-items:center;">'
               + '<select data-i="' + i + '" data-p="type">' + bfTypes.map(t => '<option value="' + t[0] + '"' + (f.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select>'
               + (isQ ? '<label><input type="checkbox" data-i="' + i + '" data-p="req"' + (f.req ? ' checked' : '') + '> 必填</label><label><input type="checkbox" data-i="' + i + '" data-p="fixed"' + (f.fixed ? ' checked' : '') + '> 固定資料(下次帶入)</label>' : '')
-              + '<select data-i="' + i + '" data-p="sp"><option value="both"' + ((f.sp || 'both') === 'both' ? ' selected' : '') + '>貓狗都要</option><option value="cat"' + (f.sp === 'cat' ? ' selected' : '') + '>只有貓</option><option value="dog"' + (f.sp === 'dog' ? ' selected' : '') + '>只有狗</option></select>'
+              + (isQ ? '<select data-i="' + i + '" data-p="scope"><option value=""' + (!f.scope ? ' selected' : '') + '>範圍:自動</option><option value="shared"' + (f.scope === 'shared' ? ' selected' : '') + '>全家共用(只填一次)</option><option value="pet"' + (f.scope === 'pet' ? ' selected' : '') + '>每隻各填</option></select>' : '') + '<select data-i="' + i + '" data-p="sp"><option value="both"' + ((f.sp || 'both') === 'both' ? ' selected' : '') + '>貓狗都要</option><option value="cat"' + (f.sp === 'cat' ? ' selected' : '') + '>只有貓</option><option value="dog"' + (f.sp === 'dog' ? ' selected' : '') + '>只有狗</option></select>'
               + '<select data-i="' + i + '" data-p="svc"><option value="both"' + ((f.svc || 'both') === 'both' ? ' selected' : '') + '>住宿安親都要</option><option value="hotel"' + (f.svc === 'hotel' ? ' selected' : '') + '>只有住宿</option><option value="daycare"' + (f.svc === 'daycare' ? ' selected' : '') + '>只有安親</option></select></div>'
               + (['choice', 'multi'].includes(f.type) ? '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">選項(一行一個)</div><textarea data-i="' + i + '" data-p="opts" rows="3" style="width:100%;font-size:12.5px;">' + scEsc((f.opts || []).join('\n')) + '</textarea><label style="font-size:12px;"><input type="checkbox" data-i="' + i + '" data-p="other"' + (f.other ? ' checked' : '') + '> 附「其他:」可自己填</label>' : '')
-              + (f.type !== 'section' ? '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">' + (f.type === 'note' ? '說明內容' : '提示文字(選填)') + '</div><textarea data-i="' + i + '" data-p="help" rows="2" style="width:100%;font-size:12.5px;">' + scEsc(f.help || '') + '</textarea>' : '') + '</div>';
+              + (f.type !== 'section' ? '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">' + (f.type === 'note' ? '說明內容' : '提示文字(選填)') + '</div><textarea data-i="' + i + '" data-p="help" rows="2" style="width:100%;font-size:12.5px;">' + scEsc(f.help || '') + '</textarea>' : '')) : '') + '</div>';
           }).join('')
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="small-btn" data-add="text">＋ 新題目</button><button class="small-btn" data-add="section">＋ 段落</button><button class="small-btn" data-add="note">＋ 說明框</button></div>'
           + '<div style="display:flex;gap:8px;margin-top:16px;"><button class="small-btn" id="bfSave" style="flex:2;background:var(--pine);color:#fff;">💾 儲存表單</button><button class="small-btn" id="bfReset" style="flex:1;">還原預設</button></div>';
         sh.querySelector('#bfX').onclick = S.close;
+        sh.scrollTop = stp;
       };
       draw();
       const sh = S.sh;
@@ -15522,11 +15543,29 @@ function bfVisible(f, svc, sp){
         if (t.type === 'checkbox') f[p] = t.checked; else if (p === 'opts') f.opts = t.value.split('\n').map(x => x.trim()).filter(Boolean); else f[p] = t.value;
       });
       sh.addEventListener('change', e => { const t = e.target; if (t.dataset.p === 'type') draw(); });
+      sh.addEventListener('pointerdown', e => {
+        const h = e.target.closest('[data-h]'); if (!h) return; e.preventDefault();
+        const i = +h.dataset.h, row = sh.querySelector('[data-row="' + i + '"]'); bfDrag = { i, to: i };
+        row.style.opacity = '.45'; try { h.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      sh.addEventListener('pointermove', e => {
+        if (!bfDrag) return; e.preventDefault();
+        sh.querySelectorAll('[data-row]').forEach(x => { x.style.boxShadow = ''; });
+        const el = document.elementFromPoint(e.clientX, e.clientY), r = el && el.closest && el.closest('[data-row]');
+        if (r){ const j = +r.dataset.row; bfDrag.to = j; r.style.boxShadow = j > bfDrag.i ? '0 4px 0 0 var(--pine)' : '0 -4px 0 0 var(--pine)'; }
+        const rect = sh.getBoundingClientRect(); if (e.clientY < rect.top + 60) sh.scrollTop -= 14; else if (e.clientY > rect.bottom - 60) sh.scrollTop += 14;
+      });
+      const bfDragEnd = () => { if (!bfDrag) return; const d = bfDrag; bfDrag = null; if (d.to !== d.i){ const x = bfW.fields.splice(d.i, 1)[0]; bfW.fields.splice(d.to, 0, x); } draw(); };
+      sh.addEventListener('pointerup', bfDragEnd); sh.addEventListener('pointercancel', bfDragEnd);
+
       sh.addEventListener('click', e => {
+        const tg = e.target.closest('[data-tg]'), al = e.target.closest('[data-all]');
         const mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]'), ad = e.target.closest('[data-add]');
-        if (mv){ const [i, d] = mv.dataset.mv.split(':').map(Number), j = i + d; if (j >= 0 && j < bfW.fields.length){ const x = bfW.fields.splice(i, 1)[0]; bfW.fields.splice(j, 0, x); draw(); } }
+        if (tg){ const k = bfW.fields[+tg.dataset.tg].k; if (bfOpen.has(k)) bfOpen.delete(k); else bfOpen.add(k); draw(); }
+        else if (al){ bfOpen = al.dataset.all === 'open' ? new Set(bfW.fields.map(f => f.k)) : new Set(); draw(); }
+        else if (mv){ const [i, d] = mv.dataset.mv.split(':').map(Number), j = i + d; if (j >= 0 && j < bfW.fields.length){ const x = bfW.fields.splice(i, 1)[0]; bfW.fields.splice(j, 0, x); draw(); } }
         else if (rm){ if (confirm('刪除這一題?')){ bfW.fields.splice(+rm.dataset.rm, 1); draw(); } }
-        else if (ad){ bfW.fields.push({ k: 'q' + Math.random().toString(36).slice(2, 7), type: ad.dataset.add, label: ad.dataset.add === 'section' ? '新的段落' : (ad.dataset.add === 'note' ? '說明' : '新題目'), req: false, opts: [] }); draw(); sh.scrollTop = sh.scrollHeight; }
+        else if (ad){ const nk = 'q' + Math.random().toString(36).slice(2, 7); bfOpen.add(nk); bfW.fields.push({ k: nk, type: ad.dataset.add, label: ad.dataset.add === 'section' ? '新的段落' : (ad.dataset.add === 'note' ? '說明' : '新題目'), req: false, opts: [] }); draw(); sh.scrollTop = sh.scrollHeight; }
         else if (e.target.id === 'bfSave'){
           if (bfW.fields.some(f => !String(f.label || '').trim())){ alert('有題目還沒有名稱。'); return; }
           if (bfW.fields.some(f => ['choice', 'multi'].includes(f.type) && !(f.opts || []).length)){ alert('單選/多選題請填選項。'); return; }
@@ -15583,7 +15622,7 @@ function bfVisible(f, svc, sp){
     const rows = [], T = s => String(s || '').slice(11, 16), inR = d => d >= start && d <= end;
     if (rb.status === 'fulfilled'){
       rb.value.forEach(d => { const r = { id: d.id, ...d.data() }; if (!bkList.find(x => x.id === r.id)) bkList.push(r); const dt = String(r.checkin || '').slice(0, 10);
-        if (inR(dt)) rows.push({ date: dt, sec: 1, time: T(r.checkin), ico: r.svc === 'daycare' ? '🐾' : '🏨', ttl: (r.sp === 'dog' ? '🐶 ' : '🐱 ') + (r.petName || ''), sub: (r.svc === 'daycare' ? '預約安親' : '預約入住') + '・' + (r.parentName || '') + '・' + (r.status === 'new' ? '⏳ 待處理' : '✅ 已接受'), bk: r.id }); });
+        if (inR(dt) && (r.petIndex || 0) === 0) rows.push({ date: dt, sec: 1, time: T(r.checkin), ico: r.svc === 'daycare' ? '🐾' : '🏨', ttl: (r.sp === 'dog' ? '🐶 ' : '🐱 ') + (r.petCount > 1 ? (r.groupPets || []).join('、') + '(' + r.petCount + '隻)' : (r.petName || '')), sub: (r.svc === 'daycare' ? '預約安親' : '預約入住') + '・' + (r.parentName || '') + '・' + (r.status === 'new' ? '⏳ 待處理' : '✅ 已接受'), bk: r.id }); });
     } else warn.push('預約申請〔' + String((rb.reason && rb.reason.message) || '').slice(0, 120) + '〕');
     if (rr.status === 'fulfilled'){
       rr.value.forEach(d => { const r = d.data(), dt = String(r.pickupTimeRaw || '').slice(0, 10); if (r.name && inR(dt)) rows.push({ date: dt, sec: 2, time: T(r.pickupTimeRaw), ico: '🚪', ttl: r.name, sub: '預計退房・' + (r.area || '') + (r.no || '') + (r.pickupName ? '・' + r.pickupName + '接' : '') }); });
